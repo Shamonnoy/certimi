@@ -16,7 +16,10 @@ import {
 import { migrateLegacyMappings } from "@/lib/mapping/mappingEngine";
 import { suggestColumnMappings } from "@/lib/participantData";
 import {
+  clearEditorDraft,
+  loadEditorDraft,
   loadLargeProjectPayload,
+  saveEditorDraft,
   useProjectsStore,
   useSettingsStore,
 } from "@/lib/projectsStore";
@@ -130,6 +133,13 @@ export default function EditorWorkspace({
     resolveInitialDocument(initialTemplateId, initialProjectId, projects, settings)
   );
 
+  const draftKey = initialProjectId
+    ? `project:${initialProjectId}`
+    : initialTemplateId
+      ? `template:${initialTemplateId}`
+      : "active-workspace";
+
+  const [projectId, setProjectId] = useState(initialDoc.id);
   const [projectName, setProjectName] = useState(initialDoc.name);
   const [canvasDimensions, setCanvasDimensions] = useState(
     initialDoc.canvasDimensions
@@ -164,6 +174,7 @@ export default function EditorWorkspace({
   const [history, setHistory] = useState([initialDoc.elements]);
   const [historyIndex, setHistoryIndex] = useState(0);
   const clipboardRef = useRef([]);
+  const draftHydratedRef = useRef(false);
 
   const [zoom, setZoom] = useState(0.85);
   const [showGrid, setShowGrid] = useState(Boolean(settings.showGridByDefault));
@@ -179,34 +190,173 @@ export default function EditorWorkspace({
     initialDoc.dataset ? "components" : "data"
   );
 
-  // Load IndexedDB external payload if project was offloaded
+  // Restore saved external payload & active editor draft on mount before enabling auto-save
   useEffect(() => {
-    if (!initialDoc.hasExternalPayload) return;
     let cancelled = false;
-    loadLargeProjectPayload(initialDoc.id).then((payload) => {
-      if (cancelled || !payload) return;
-      if (Array.isArray(payload.elements)) {
-        setElements(payload.elements);
-        setHistory([payload.elements]);
-        setHistoryIndex(0);
+
+    async function hydrateWorkspace() {
+      let restoredElements = null;
+      let restoredDataset = null;
+      let restoredMappings = null;
+      let restoredRecordIdx = null;
+
+      if (initialDoc.hasExternalPayload) {
+        const payload = await loadLargeProjectPayload(initialDoc.id);
+        if (!cancelled && payload) {
+          if (Array.isArray(payload.elements) && payload.elements.length > 0) {
+            restoredElements = payload.elements;
+          }
+          if (payload.dataset && Array.isArray(payload.dataset.headers) && Array.isArray(payload.dataset.rows)) {
+            restoredDataset = payload.dataset;
+          }
+          if (payload.columnMappings && typeof payload.columnMappings === "object") {
+            restoredMappings = payload.columnMappings;
+          }
+          if (typeof payload.selectedRecordIndex === "number") {
+            restoredRecordIdx = payload.selectedRecordIndex;
+          }
+        }
       }
-      if (payload.dataset) setDataset(payload.dataset);
-      if (payload.columnMappings) {
-        setColumnMappings(
-          migrateLegacyMappings(
-            payload.columnMappings,
-            payload.dataset?.headers || []
-          )
-        );
+
+      const draft = await loadEditorDraft(draftKey);
+      if (!cancelled && draft && typeof draft === "object") {
+        if (typeof draft.projectId === "string" && draft.projectId.trim()) {
+          setProjectId(draft.projectId);
+        }
+        if (typeof draft.projectName === "string" && draft.projectName.trim()) {
+          setProjectName(draft.projectName);
+        }
+        if (
+          draft.canvasDimensions &&
+          Number.isFinite(draft.canvasDimensions.width) &&
+          Number.isFinite(draft.canvasDimensions.height) &&
+          draft.canvasDimensions.width >= 100 &&
+          draft.canvasDimensions.height >= 100
+        ) {
+          setCanvasDimensions(draft.canvasDimensions);
+        }
+        if (typeof draft.canvasPreset === "string") {
+          setCanvasPreset(draft.canvasPreset);
+        }
+        if (typeof draft.canvasBackground === "string" && draft.canvasBackground) {
+          setCanvasBackground(draft.canvasBackground);
+        }
+        if (Array.isArray(draft.elements) && draft.elements.length > 0) {
+          restoredElements = draft.elements;
+        }
+        if (
+          draft.dataset &&
+          typeof draft.dataset === "object" &&
+          Array.isArray(draft.dataset.headers) &&
+          Array.isArray(draft.dataset.rows)
+        ) {
+          restoredDataset = draft.dataset;
+        }
+        if (draft.columnMappings && typeof draft.columnMappings === "object") {
+          restoredMappings = draft.columnMappings;
+        }
+        if (typeof draft.selectedRecordIndex === "number") {
+          restoredRecordIdx = draft.selectedRecordIndex;
+        }
+        if (typeof draft.showGrid === "boolean") {
+          setShowGrid(draft.showGrid);
+        }
+        if (typeof draft.snapToGrid === "boolean") {
+          setSnapToGrid(draft.snapToGrid);
+        }
+        if (
+          draft.rightTab === "data" ||
+          draft.rightTab === "components" ||
+          draft.rightTab === "layers"
+        ) {
+          setRightTab(draft.rightTab);
+        }
       }
-      if (typeof payload.selectedRecordIndex === "number") {
-        setSelectedRecordIndex(payload.selectedRecordIndex);
+
+      if (!cancelled) {
+        if (restoredElements) {
+          setElements(restoredElements);
+          setHistory([restoredElements]);
+          setHistoryIndex(0);
+          setSelectedIds(
+            restoredElements[0]?.id ? [restoredElements[0].id] : []
+          );
+        }
+        if (restoredDataset) {
+          setDataset(restoredDataset);
+        }
+        if (restoredMappings) {
+          setColumnMappings(
+            migrateLegacyMappings(
+              restoredMappings,
+              restoredDataset?.headers || []
+            )
+          );
+        }
+        if (typeof restoredRecordIdx === "number") {
+          const maxIdx = Math.max(0, (restoredDataset?.rows?.length || 1) - 1);
+          setSelectedRecordIndex(Math.max(0, Math.min(restoredRecordIdx, maxIdx)));
+        }
+        draftHydratedRef.current = true;
       }
-    });
+    }
+
+    hydrateWorkspace();
     return () => {
       cancelled = true;
     };
-  }, [initialDoc.hasExternalPayload, initialDoc.id]);
+  }, [draftKey, initialDoc.hasExternalPayload, initialDoc.id]);
+
+  // Debounced auto-save to IndexedDB / LocalStorage whenever workspace state changes
+  useEffect(() => {
+    if (!draftHydratedRef.current) return;
+
+    const draftPayload = {
+      projectId,
+      projectName,
+      templateId: initialDoc.templateId,
+      canvasDimensions,
+      canvasPreset,
+      canvasBackground,
+      elements,
+      dataset,
+      columnMappings,
+      selectedRecordIndex,
+      showGrid,
+      snapToGrid,
+      rightTab,
+      updatedAt: Date.now(),
+    };
+
+    const timer = window.setTimeout(() => {
+      saveEditorDraft(draftKey, draftPayload);
+    }, 350);
+
+    const flushDraft = () => {
+      saveEditorDraft(draftKey, draftPayload);
+    };
+    window.addEventListener("pagehide", flushDraft);
+
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("pagehide", flushDraft);
+    };
+  }, [
+    draftKey,
+    projectId,
+    projectName,
+    initialDoc.templateId,
+    canvasDimensions,
+    canvasPreset,
+    canvasBackground,
+    elements,
+    dataset,
+    columnMappings,
+    selectedRecordIndex,
+    showGrid,
+    snapToGrid,
+    rightTab,
+  ]);
 
   const pushHistory = useCallback(
     (nextElements) => {
@@ -335,8 +485,8 @@ export default function EditorWorkspace({
       canvasDimensions.height > canvasDimensions.width
         ? "portrait"
         : "landscape";
-    await saveProjectSnapshot({
-      id: initialDoc.id,
+    const snapshot = {
+      id: projectId,
       name: projectName.trim() || "Untitled Certificate",
       templateId: initialDoc.templateId,
       orientation,
@@ -349,12 +499,30 @@ export default function EditorWorkspace({
       selectedRecordIndex,
       lastModified: "Just now",
       certificatesGenerated: dataset?.rows?.length || 0,
+    };
+    await saveProjectSnapshot(snapshot);
+    await saveEditorDraft(draftKey, {
+      projectId,
+      projectName: snapshot.name,
+      templateId: initialDoc.templateId,
+      canvasDimensions,
+      canvasPreset,
+      canvasBackground,
+      elements,
+      dataset,
+      columnMappings,
+      selectedRecordIndex,
+      showGrid,
+      snapToGrid,
+      rightTab,
+      updatedAt: Date.now(),
     });
     setJustSaved(true);
     window.setTimeout(() => setJustSaved(false), 1800);
   }, [
     saveProjectSnapshot,
-    initialDoc.id,
+    draftKey,
+    projectId,
     initialDoc.templateId,
     projectName,
     canvasDimensions,
@@ -364,7 +532,38 @@ export default function EditorWorkspace({
     dataset,
     columnMappings,
     selectedRecordIndex,
+    showGrid,
+    snapToGrid,
+    rightTab,
   ]);
+
+  const handleResetWorkspace = useCallback(async () => {
+    const confirmed = window.confirm(
+      "Start a fresh certificate? This clears your current workspace draft and imported participant data."
+    );
+    if (!confirmed) return;
+
+    await clearEditorDraft(draftKey);
+    const fresh = resolveInitialDocument(
+      initialTemplateId,
+      initialProjectId,
+      projects,
+      settings
+    );
+    setProjectId(fresh.id);
+    setProjectName(fresh.name);
+    setCanvasDimensions(fresh.canvasDimensions);
+    setCanvasPreset(fresh.canvasPreset);
+    setCanvasBackground(fresh.canvasBackground);
+    setElements(fresh.elements);
+    setSelectedIds(fresh.elements[0]?.id ? [fresh.elements[0].id] : []);
+    setDataset(null);
+    setColumnMappings({});
+    setSelectedRecordIndex(0);
+    setHistory([fresh.elements]);
+    setHistoryIndex(0);
+    setRightTab("data");
+  }, [draftKey, initialTemplateId, initialProjectId, projects, settings]);
 
   // Platform-aware Keyboard Shortcuts (Part 3.12)
   useEffect(() => {
@@ -844,6 +1043,7 @@ export default function EditorWorkspace({
         onOpenPreview={() => setPreviewOpen(true)}
         onSave={handleSave}
         justSaved={justSaved}
+        onResetWorkspace={handleResetWorkspace}
         onOpenExport={() => setExportOpen(true)}
         leftPanelOpen={leftPanelOpen}
         rightPanelOpen={rightPanelOpen}

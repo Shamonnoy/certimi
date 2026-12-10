@@ -58,6 +58,63 @@ export async function loadLargeProjectPayload(projectId) {
   }
 }
 
+const DRAFT_LOCAL_PREFIX = "certimi.draft.v1.";
+
+export async function saveEditorDraft(draftKey, payload) {
+  if (typeof window === "undefined" || !draftKey || !payload) return false;
+  const fullKey = `${DRAFT_LOCAL_PREFIX}${draftKey}`;
+  const idbSaved = await saveLargeProjectPayload(fullKey, payload);
+  if (idbSaved) {
+    return true;
+  }
+  // Fallback to localStorage if IndexedDB is unavailable
+  try {
+    window.localStorage.setItem(fullKey, JSON.stringify(payload));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export async function loadEditorDraft(draftKey) {
+  if (typeof window === "undefined" || !draftKey) return null;
+  const fullKey = `${DRAFT_LOCAL_PREFIX}${draftKey}`;
+  const idbData = await loadLargeProjectPayload(fullKey);
+  if (idbData && typeof idbData === "object") {
+    return idbData;
+  }
+  try {
+    const raw = window.localStorage.getItem(fullKey);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === "object" ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function clearEditorDraft(draftKey) {
+  if (typeof window === "undefined" || !draftKey) return;
+  const fullKey = `${DRAFT_LOCAL_PREFIX}${draftKey}`;
+  try {
+    window.localStorage.removeItem(fullKey);
+  } catch {
+    // Ignore storage errors
+  }
+  try {
+    const db = await openPayloadDb();
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction(IDB_STORE, "readwrite");
+      tx.objectStore(IDB_STORE).delete(fullKey);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+    db.close();
+  } catch {
+    // Ignore IndexedDB delete errors
+  }
+}
+
 function createLocalStore(storageKey, fallbackValue, mergeWithFallback = false) {
   const listeners = new Set();
   let cachedRaw = undefined;

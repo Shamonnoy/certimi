@@ -14,6 +14,7 @@ import {
   PanelLeft,
   PanelRight,
   Redo2,
+  RotateCcw,
   Save,
   Shapes,
   Type,
@@ -57,6 +58,7 @@ export default function EditorToolbar({
   onOpenPreview,
   onSave,
   justSaved,
+  onResetWorkspace,
   onOpenExport,
   leftPanelOpen,
   rightPanelOpen,
@@ -343,6 +345,19 @@ export default function EditorToolbar({
             </span>
           </Button>
         </Tooltip>
+
+        {onResetWorkspace && (
+          <Tooltip label="Start Fresh / Reset Draft">
+            <Button
+              variant="secondary"
+              size="icon-sm"
+              onClick={onResetWorkspace}
+              aria-label="Start fresh project"
+            >
+              <RotateCcw className="h-3.5 w-3.5 text-[#9CA3AF]" aria-hidden="true" />
+            </Button>
+          </Tooltip>
+        )}
 
         <Tooltip label="Export Options">
           <Button
