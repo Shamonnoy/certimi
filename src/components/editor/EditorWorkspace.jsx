@@ -177,6 +177,7 @@ export default function EditorWorkspace({
   const [historyIndex, setHistoryIndex] = useState(0);
   const clipboardRef = useRef([]);
   const draftHydratedRef = useRef(false);
+  const [isWorkspaceReady, setIsWorkspaceReady] = useState(false);
 
   const [zoom, setZoom] = useState(0.85);
   const [canvasScroll, setCanvasScroll] = useState({ left: 0, top: 0 });
@@ -378,6 +379,7 @@ export default function EditorWorkspace({
           setRestoredScroll({ ...restoredScrollPos, token: Date.now() });
         }
         draftHydratedRef.current = true;
+        setIsWorkspaceReady(true);
       }
     }
 
@@ -1138,7 +1140,7 @@ export default function EditorWorkspace({
   return (
     <div className="flex h-screen flex-col bg-[#090B10] text-[#F9FAFB] overflow-hidden">
       <EditorToolbar
-        projectName={projectName}
+        projectName={isWorkspaceReady ? projectName : ""}
         onProjectNameChange={setProjectName}
         activeTool={activeTool}
         onSetTool={setActiveTool}
@@ -1191,34 +1193,36 @@ export default function EditorWorkspace({
             </h2>
           </div>
           <div className="flex-1 overflow-y-auto panel-scroll">
-            <PropertiesPanel
-              selectedElements={selectedElements}
-              canvasDimensions={canvasDimensions}
-              canvasPreset={canvasPreset}
-              canvasBackground={canvasBackground}
-              showGrid={showGrid}
-              snapToGrid={snapToGrid}
-              onChangePreset={handleChangePreset}
-              onChangeDimensions={handleChangeDimensions}
-              onChangeCanvasBackground={setCanvasBackground}
-              onToggleGrid={() => setShowGrid((g) => !g)}
-              onToggleSnap={() => setSnapToGrid((s) => !s)}
-              onChangeElement={handleUpdateSingleElement}
-              onDeleteElements={() => handleDeleteIds(selectedIds)}
-              onDuplicateElements={() => handleDuplicateIds(selectedIds)}
-              onAlign={(alignment) => {
-                const next = alignElements(
-                  elements,
-                  selectedIds,
-                  alignment,
-                  canvasDimensions
-                );
-                commitElements(next);
-              }}
-              onGroup={handleGroupSelected}
-              onUngroup={handleUngroupSelected}
-              compact={settings.compactInspector}
-            />
+            {isWorkspaceReady && (
+              <PropertiesPanel
+                selectedElements={selectedElements}
+                canvasDimensions={canvasDimensions}
+                canvasPreset={canvasPreset}
+                canvasBackground={canvasBackground}
+                showGrid={showGrid}
+                snapToGrid={snapToGrid}
+                onChangePreset={handleChangePreset}
+                onChangeDimensions={handleChangeDimensions}
+                onChangeCanvasBackground={setCanvasBackground}
+                onToggleGrid={() => setShowGrid((g) => !g)}
+                onToggleSnap={() => setSnapToGrid((s) => !s)}
+                onChangeElement={handleUpdateSingleElement}
+                onDeleteElements={() => handleDeleteIds(selectedIds)}
+                onDuplicateElements={() => handleDuplicateIds(selectedIds)}
+                onAlign={(alignment) => {
+                  const next = alignElements(
+                    elements,
+                    selectedIds,
+                    alignment,
+                    canvasDimensions
+                  );
+                  commitElements(next);
+                }}
+                onGroup={handleGroupSelected}
+                onUngroup={handleUngroupSelected}
+                compact={settings.compactInspector}
+              />
+            )}
           </div>
         </aside>
 
@@ -1279,44 +1283,51 @@ export default function EditorWorkspace({
         )}
 
         {/* CENTER PANEL — Dark Workspace + Light White Certificate Canvas */}
-        <CertificateCanvas
-          elements={elements}
-          selectedIds={selectedIds}
-          canvasDimensions={canvasDimensions}
-          canvasPreset={canvasPreset}
-          canvasBackground={canvasBackground}
-          zoom={zoom}
-          showGrid={showGrid}
-          snapToGrid={snapToGrid}
-          activeTool={activeTool}
-          showPlaceholderBadges={settings.showPlaceholderBadges}
-          activeRecord={activeRecord}
-          columnMappings={columnMappings}
-          headers={dataset?.headers || []}
-          onClickUnresolved={(key) => {
-            setRightTab("data");
-            setEditingPlaceholderKey(key);
-          }}
-          editingId={editingId}
-          onStartInlineEdit={(id) => setEditingId(id)}
-          onFinishInlineEdit={(latestElements) => {
-            setEditingId(null);
-            commitElements(latestElements);
-          }}
-          onSelectIds={setSelectedIds}
-          onBatchUpdateElements={handleBatchUpdateElements}
-          onCommitSnapshot={commitElements}
-          onChangePreset={handleChangePreset}
-          onToggleGrid={() => setShowGrid((g) => !g)}
-          onToggleSnap={() => setSnapToGrid((s) => !s)}
-          onSetTool={setActiveTool}
-          onZoomIn={() => setZoom((z) => Math.min(2, +(z + 0.1).toFixed(2)))}
-          onZoomOut={() => setZoom((z) => Math.max(0.25, +(z - 0.1).toFixed(2)))}
-          onZoomActual={() => setZoom(1)}
-          onFitToScreen={handleFitToScreen}
-          restoredScroll={restoredScroll}
-          onScrollPositionChange={setCanvasScroll}
-        />
+        {isWorkspaceReady ? (
+          <CertificateCanvas
+            elements={elements}
+            selectedIds={selectedIds}
+            canvasDimensions={canvasDimensions}
+            canvasPreset={canvasPreset}
+            canvasBackground={canvasBackground}
+            zoom={zoom}
+            showGrid={showGrid}
+            snapToGrid={snapToGrid}
+            activeTool={activeTool}
+            showPlaceholderBadges={settings.showPlaceholderBadges}
+            activeRecord={activeRecord}
+            columnMappings={columnMappings}
+            headers={dataset?.headers || []}
+            onClickUnresolved={(key) => {
+              setRightTab("data");
+              setEditingPlaceholderKey(key);
+            }}
+            editingId={editingId}
+            onStartInlineEdit={(id) => setEditingId(id)}
+            onFinishInlineEdit={(latestElements) => {
+              setEditingId(null);
+              commitElements(latestElements);
+            }}
+            onSelectIds={setSelectedIds}
+            onBatchUpdateElements={handleBatchUpdateElements}
+            onCommitSnapshot={commitElements}
+            onChangePreset={handleChangePreset}
+            onToggleGrid={() => setShowGrid((g) => !g)}
+            onToggleSnap={() => setSnapToGrid((s) => !s)}
+            onSetTool={setActiveTool}
+            onZoomIn={() => setZoom((z) => Math.min(2, +(z + 0.1).toFixed(2)))}
+            onZoomOut={() => setZoom((z) => Math.max(0.25, +(z - 0.1).toFixed(2)))}
+            onZoomActual={() => setZoom(1)}
+            onFitToScreen={handleFitToScreen}
+            restoredScroll={restoredScroll}
+            onScrollPositionChange={setCanvasScroll}
+          />
+        ) : (
+          <section
+            aria-label="Certificate Canvas Workspace"
+            className="relative flex flex-1 flex-col min-w-0 overflow-hidden editor-workspace-grid"
+          />
+        )}
 
         {/* RIGHT PANEL — Data, Components & Layers (Desktop) */}
         <aside
@@ -1352,7 +1363,7 @@ export default function EditorWorkspace({
           </div>
 
           <div className="flex-1 overflow-y-auto panel-scroll">
-            {rightPanelContent}
+            {isWorkspaceReady ? rightPanelContent : null}
           </div>
         </aside>
 

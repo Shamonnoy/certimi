@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   Grid3x3,
   Hand,
@@ -71,14 +71,11 @@ export default function CertificateCanvas({
   const [marquee, setMarquee] = useState(null);
   const [spacePressed, setSpacePressed] = useState(false);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!restoredScroll || !scrollContainerRef.current) return;
     const container = scrollContainerRef.current;
-    const raf = window.requestAnimationFrame(() => {
-      container.scrollLeft = restoredScroll.left || 0;
-      container.scrollTop = restoredScroll.top || 0;
-    });
-    return () => window.cancelAnimationFrame(raf);
+    container.scrollLeft = restoredScroll.left || 0;
+    container.scrollTop = restoredScroll.top || 0;
   }, [restoredScroll]);
 
   useEffect(() => {
