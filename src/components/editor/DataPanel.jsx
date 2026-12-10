@@ -31,7 +31,15 @@ import {
   evaluateMapping,
   validateMappingConfig,
 } from "@/lib/mapping/mappingEngine";
+import {
+  DEFAULT_ID_CONFIG,
+  GENERATED_ID_COLUMN_NAME,
+  detectCertificateIdColumn,
+  generateIdsForDataset,
+  validateCertificateIds,
+} from "@/lib/certificateIdGenerator";
 import MappingEditorModal from "./MappingEditorModal";
+import CertificateIdPanel from "./CertificateIdPanel";
 
 const PAGE_SIZE = 15;
 
@@ -95,6 +103,7 @@ export default function DataPanel({
   const [searchQuery, setSearchQuery] = useState("");
   const [page, setPage] = useState(0);
   const [customFieldName, setCustomFieldName] = useState("");
+  const [selectedRowIndices, setSelectedRowIndices] = useState([]);
 
   const templatePlaceholders = useMemo(
     () => extractPlaceholders(elements),
@@ -110,6 +119,17 @@ export default function DataPanel({
     }
     return Array.from(set);
   }, [templatePlaceholders, columnMappings]);
+
+  const idConfig = dataset?.idConfig || DEFAULT_ID_CONFIG;
+  const activeIdColumn =
+    dataset?.activeIdColumn ||
+    detectCertificateIdColumn(dataset?.headers || []) ||
+    null;
+
+  const idValidation = useMemo(() => {
+    if (!dataset) return null;
+    return validateCertificateIds(dataset.rows, activeIdColumn);
+  }, [dataset, activeIdColumn]);
 
   const validation = useMemo(() => {
     if (!dataset) return null;
@@ -149,22 +169,57 @@ export default function DataPanel({
       const parsed = await parseParticipantFile(file);
       workbookBufferRef.current = parsed.workbookBuffer || null;
       setHasWorkbookBuffer(Boolean(parsed.workbookBuffer));
+
+      const detectedCol = detectCertificateIdColumn(parsed.headers);
+      let finalHeaders = parsed.headers;
+      let finalRows = parsed.rows;
+      let nextIdConfig = { ...DEFAULT_ID_CONFIG };
+      let nextActiveIdCol = detectedCol;
+
+      if (detectedCol) {
+        // Existing Certificate ID column found: preserve existing IDs by default
+        nextIdConfig = { ...DEFAULT_ID_CONFIG, method: "manual" };
+      } else {
+        // No ID column found: auto-generate sequential IDs into "Certificate ID"
+        const generated = generateIdsForDataset(
+          parsed.rows,
+          parsed.headers,
+          DEFAULT_ID_CONFIG,
+          { targetColumn: GENERATED_ID_COLUMN_NAME }
+        );
+        finalHeaders = generated.headers;
+        finalRows = generated.rows;
+        nextActiveIdCol = generated.idColumn;
+      }
+
       const cleanDataset = {
         fileName: parsed.fileName,
         fileSize: parsed.fileSize,
         fileType: parsed.fileType,
         sheets: parsed.sheets,
         activeSheet: parsed.activeSheet,
-        headers: parsed.headers,
-        rows: parsed.rows,
+        headers: finalHeaders,
+        rows: finalRows,
+        idConfig: nextIdConfig,
+        detectedOriginalIdColumn: detectedCol,
+        activeIdColumn: nextActiveIdCol,
       };
       const suggested = suggestColumnMappings(
-        parsed.headers,
+        finalHeaders,
         elements,
         columnMappings
       );
+      if (nextActiveIdCol && !columnMappings.certificate_id?.userDefined) {
+        suggested.certificate_id = createEmptyMapping({
+          type: "single",
+          status: "mapped",
+          sourceColumns: [nextActiveIdCol],
+          userDefined: false,
+        });
+      }
       setPage(0);
       setSearchQuery("");
+      setSelectedRowIndices([]);
       onDatasetLoaded(cleanDataset, suggested);
     } catch (err) {
       setError(err.message || "Unable to parse participant file.");
@@ -180,19 +235,51 @@ export default function DataPanel({
     try {
       const workbook = XLSX.read(buffer, { type: "array" });
       const parsed = parseSheetFromWorkbook(workbook, nextSheetName);
+      const detectedCol = detectCertificateIdColumn(parsed.headers);
+      let finalHeaders = parsed.headers;
+      let finalRows = parsed.rows;
+      let nextIdConfig = { ...DEFAULT_ID_CONFIG };
+      let nextActiveIdCol = detectedCol;
+
+      if (detectedCol) {
+        nextIdConfig = { ...DEFAULT_ID_CONFIG, method: "manual" };
+      } else {
+        const generated = generateIdsForDataset(
+          parsed.rows,
+          parsed.headers,
+          DEFAULT_ID_CONFIG,
+          { targetColumn: GENERATED_ID_COLUMN_NAME }
+        );
+        finalHeaders = generated.headers;
+        finalRows = generated.rows;
+        nextActiveIdCol = generated.idColumn;
+      }
+
       const nextDataset = {
         ...dataset,
         activeSheet: parsed.activeSheet,
         sheets: parsed.sheets,
-        headers: parsed.headers,
-        rows: parsed.rows,
+        headers: finalHeaders,
+        rows: finalRows,
+        idConfig: nextIdConfig,
+        detectedOriginalIdColumn: detectedCol,
+        activeIdColumn: nextActiveIdCol,
       };
       const suggested = suggestColumnMappings(
-        parsed.headers,
+        finalHeaders,
         elements,
         columnMappings
       );
+      if (nextActiveIdCol && !columnMappings.certificate_id?.userDefined) {
+        suggested.certificate_id = createEmptyMapping({
+          type: "single",
+          status: "mapped",
+          sourceColumns: [nextActiveIdCol],
+          userDefined: false,
+        });
+      }
       setPage(0);
+      setSelectedRowIndices([]);
       onDatasetLoaded(nextDataset, suggested);
     } catch (err) {
       setError(err.message || "Failed to switch worksheet.");
@@ -466,6 +553,103 @@ export default function DataPanel({
         </div>
       )}
 
+      {/* Certificate ID Generator */}
+      <CertificateIdPanel
+        config={idConfig}
+        activeIdColumn={activeIdColumn}
+        detectedOriginalColumn={dataset.detectedOriginalIdColumn || null}
+        idValidation={idValidation}
+        selectedRowIndices={selectedRowIndices}
+        currentRecordIndex={safeRecordIdx}
+        onChangeConfig={(nextCfg) => {
+          onDatasetLoaded(
+            {
+              ...dataset,
+              idConfig: nextCfg,
+            },
+            columnMappings
+          );
+        }}
+        onUseExistingColumn={() => {
+          const origCol = dataset.detectedOriginalIdColumn;
+          if (!origCol) return;
+          const nextDataset = {
+            ...dataset,
+            activeIdColumn: origCol,
+            idConfig: { ...idConfig, method: "manual" },
+          };
+          const nextMappings = {
+            ...columnMappings,
+            certificate_id: createEmptyMapping({
+              type: "single",
+              status: "mapped",
+              sourceColumns: [origCol],
+              userDefined: true,
+            }),
+          };
+          onDatasetLoaded(nextDataset, nextMappings);
+        }}
+        onRegenerateAll={() => {
+          const targetColumn = activeIdColumn || GENERATED_ID_COLUMN_NAME;
+          const generated = generateIdsForDataset(
+            dataset.rows,
+            dataset.headers,
+            idConfig,
+            { targetColumn }
+          );
+          const nextDataset = {
+            ...dataset,
+            headers: generated.headers,
+            rows: generated.rows,
+            activeIdColumn: generated.idColumn,
+          };
+          const nextMappings = {
+            ...columnMappings,
+            certificate_id: createEmptyMapping({
+              type: "single",
+              status: "mapped",
+              sourceColumns: [generated.idColumn],
+              userDefined: true,
+            }),
+          };
+          onDatasetLoaded(nextDataset, nextMappings);
+        }}
+        onRegenerateSelected={(indices) => {
+          const targetColumn = activeIdColumn || GENERATED_ID_COLUMN_NAME;
+          const generated = generateIdsForDataset(
+            dataset.rows,
+            dataset.headers,
+            idConfig,
+            { targetColumn, targetIndices: indices }
+          );
+          const nextDataset = {
+            ...dataset,
+            headers: generated.headers,
+            rows: generated.rows,
+            activeIdColumn: generated.idColumn,
+          };
+          const nextMappings = {
+            ...columnMappings,
+            certificate_id: createEmptyMapping({
+              type: "single",
+              status: "mapped",
+              sourceColumns: [generated.idColumn],
+              userDefined: true,
+            }),
+          };
+          onDatasetLoaded(nextDataset, nextMappings);
+        }}
+        onResetConfig={() => {
+          onDatasetLoaded(
+            {
+              ...dataset,
+              idConfig: { ...DEFAULT_ID_CONFIG },
+            },
+            columnMappings
+          );
+        }}
+      />
+
       {/* Unresolved & Validation Summary */}
       {validation &&
         (validation.unresolvedPlaceholders.length > 0 ||
@@ -690,84 +874,160 @@ export default function DataPanel({
           />
         </div>
 
-        <div className="overflow-x-auto rounded-lg border border-[#252D3A] bg-[#0D1117]">
-          <table className="w-full text-left border-collapse text-[11px]">
-            <thead>
-              <tr className="border-b border-[#252D3A] bg-[#161B26] text-[#9CA3AF]">
-                <th className="px-2 py-1.5 font-medium w-8">#</th>
-                {dataset.headers.slice(0, 4).map((h) => (
-                  <th
-                    key={h}
-                    className="px-2 py-1.5 font-medium truncate max-w-[90px]"
-                    title={h}
-                  >
-                    {h}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#252D3A]">
-              {pageRows.map(({ row, originalIndex }) => {
-                const isSelected = originalIndex === safeRecordIdx;
-                const isInvalid = validation?.invalidRowIndices.has(originalIndex);
-                const isDup = validation?.duplicateRowIndices.has(originalIndex);
+        {(() => {
+          const baseCols = dataset.headers.slice(0, 3);
+          const visibleHeaders =
+            activeIdColumn && !baseCols.includes(activeIdColumn)
+              ? [...baseCols, activeIdColumn]
+              : dataset.headers.slice(0, 4);
 
-                return (
-                  <tr
-                    key={originalIndex}
-                    onClick={() => onSelectRecordIndex(originalIndex)}
-                    className={`cursor-pointer transition-colors ${
-                      isSelected
-                        ? "bg-[#3B82F6]/15 text-[#F9FAFB]"
-                        : "text-[#E5E7EB] hover:bg-[#161B26]"
-                    }`}
-                  >
-                    <td className="px-2 py-1.5 font-mono text-[10px] text-[#6B7280] whitespace-nowrap">
-                      {originalIndex + 1}
-                      {isInvalid && (
-                        <span
-                          className="ml-1 inline-block h-1.5 w-1.5 rounded-full bg-amber-400"
-                          title="Missing mapped value"
-                        />
-                      )}
-                      {isDup && (
-                        <span
-                          className="ml-1 inline-block h-1.5 w-1.5 rounded-full bg-[#F87171]"
-                          title="Duplicate certificate identifier"
-                        />
-                      )}
-                    </td>
-                    {dataset.headers.slice(0, 4).map((header) => {
-                      const val = row[header] ?? "";
-                      return (
-                        <td key={header} className="px-1.5 py-1 max-w-[100px]">
-                          <input
-                            type="text"
-                            value={val}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              onSelectRecordIndex(originalIndex);
-                            }}
-                            onChange={(e) =>
-                              onUpdateRecordCell(
-                                originalIndex,
-                                header,
-                                e.target.value
+          return (
+            <div className="overflow-x-auto rounded-lg border border-[#252D3A] bg-[#0D1117]">
+              <table className="w-full text-left border-collapse text-[11px]">
+                <thead>
+                  <tr className="border-b border-[#252D3A] bg-[#161B26] text-[#9CA3AF]">
+                    <th className="px-1.5 py-1.5 w-6">
+                      <input
+                        type="checkbox"
+                        aria-label="Select all visible rows"
+                        checked={
+                          pageRows.length > 0 &&
+                          pageRows.every((p) =>
+                            selectedRowIndices.includes(p.originalIndex)
+                          )
+                        }
+                        onChange={(e) => {
+                          if (e.target.checked) {
+                            setSelectedRowIndices((prev) =>
+                              Array.from(
+                                new Set([
+                                  ...prev,
+                                  ...pageRows.map((p) => p.originalIndex),
+                                ])
                               )
-                            }
-                            placeholder="—"
-                            aria-label={`Row ${originalIndex + 1} ${header}`}
-                            className="w-full truncate rounded px-1 py-0.5 text-[11px] bg-transparent placeholder:text-[#6B7280] focus:bg-[#111827] focus:outline-none focus:ring-1 focus:ring-[#3B82F6]"
+                            );
+                          } else {
+                            const visibleSet = new Set(
+                              pageRows.map((p) => p.originalIndex)
+                            );
+                            setSelectedRowIndices((prev) =>
+                              prev.filter((i) => !visibleSet.has(i))
+                            );
+                          }
+                        }}
+                        className="accent-[#3B82F6] cursor-pointer"
+                      />
+                    </th>
+                    <th className="px-1.5 py-1.5 font-medium w-8">#</th>
+                    {visibleHeaders.map((h) => (
+                      <th
+                        key={h}
+                        className="px-2 py-1.5 font-medium truncate max-w-[90px]"
+                        title={h}
+                      >
+                        {h}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#252D3A]">
+                  {pageRows.map(({ row, originalIndex }) => {
+                    const isSelected = originalIndex === safeRecordIdx;
+                    const isChecked = selectedRowIndices.includes(originalIndex);
+                    const isInvalid =
+                      validation?.invalidRowIndices.has(originalIndex);
+                    const isDup =
+                      validation?.duplicateRowIndices.has(originalIndex) ||
+                      idValidation?.duplicateIndices.has(originalIndex);
+                    const isIdEmpty =
+                      idValidation?.emptyIndices.has(originalIndex);
+                    const isIdBadFormat =
+                      idValidation?.invalidFormatIndices.has(originalIndex);
+
+                    return (
+                      <tr
+                        key={originalIndex}
+                        onClick={() => onSelectRecordIndex(originalIndex)}
+                        className={`cursor-pointer transition-colors ${
+                          isSelected
+                            ? "bg-[#3B82F6]/15 text-[#F9FAFB]"
+                            : "text-[#E5E7EB] hover:bg-[#161B26]"
+                        }`}
+                      >
+                        <td
+                          className="px-1.5 py-1.5"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <input
+                            type="checkbox"
+                            checked={isChecked}
+                            aria-label={`Select row ${originalIndex + 1}`}
+                            onChange={(e) => {
+                              if (e.target.checked) {
+                                setSelectedRowIndices((prev) => [
+                                  ...prev,
+                                  originalIndex,
+                                ]);
+                              } else {
+                                setSelectedRowIndices((prev) =>
+                                  prev.filter((i) => i !== originalIndex)
+                                );
+                              }
+                            }}
+                            className="accent-[#3B82F6] cursor-pointer"
                           />
                         </td>
-                      );
-                    })}
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+                        <td className="px-1.5 py-1.5 font-mono text-[10px] text-[#6B7280] whitespace-nowrap">
+                          {originalIndex + 1}
+                          {(isInvalid || isIdEmpty || isIdBadFormat) && (
+                            <span
+                              className="ml-1 inline-block h-1.5 w-1.5 rounded-full bg-amber-400"
+                              title="Missing or invalid field"
+                            />
+                          )}
+                          {isDup && (
+                            <span
+                              className="ml-1 inline-block h-1.5 w-1.5 rounded-full bg-[#F87171]"
+                              title="Duplicate certificate ID"
+                            />
+                          )}
+                        </td>
+                        {visibleHeaders.map((header) => {
+                          const val = row[header] ?? "";
+                          const isIdCell = header === activeIdColumn;
+                          return (
+                            <td key={header} className="px-1.5 py-1 max-w-[110px]">
+                              <input
+                                type="text"
+                                value={val}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  onSelectRecordIndex(originalIndex);
+                                }}
+                                onChange={(e) =>
+                                  onUpdateRecordCell(
+                                    originalIndex,
+                                    header,
+                                    e.target.value
+                                  )
+                                }
+                                placeholder="—"
+                                aria-label={`Row ${originalIndex + 1} ${header}`}
+                                className={`w-full truncate rounded px-1 py-0.5 text-[11px] bg-transparent placeholder:text-[#6B7280] focus:bg-[#111827] focus:outline-none focus:ring-1 focus:ring-[#3B82F6] ${
+                                  isIdCell ? "font-mono text-[#93C5FD]" : ""
+                                }`}
+                              />
+                            </td>
+                          );
+                        })}
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          );
+        })()}
 
         {totalPages > 1 && (
           <div className="flex items-center justify-between text-[11px] text-[#9CA3AF]">

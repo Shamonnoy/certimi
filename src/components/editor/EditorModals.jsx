@@ -13,6 +13,7 @@ import {
 import Button from "@/components/ui/Button";
 import { CertificateElementContent } from "@/components/templates/CertificatePreview";
 import { getUnresolvedPlaceholders } from "@/lib/mapping/participantPreview";
+import { validateCertificateIds } from "@/lib/certificateIdGenerator";
 
 export function PreviewModal({
   open,
@@ -199,6 +200,9 @@ export function ExportModal({
   const unresolved = dataset
     ? getUnresolvedPlaceholders(elements, columnMappings, dataset.headers)
     : [];
+  const idValidation = dataset
+    ? validateCertificateIds(dataset.rows, dataset.activeIdColumn)
+    : null;
 
   return (
     <div
@@ -243,6 +247,14 @@ export function ExportModal({
               <span className="font-medium text-[#F9FAFB]">Participants:</span>{" "}
               {recordCount > 0 ? `${recordCount} imported records ready` : "Single template"}
             </p>
+            {dataset?.activeIdColumn && (
+              <p>
+                <span className="font-medium text-[#F9FAFB]">Certificate IDs:</span>{" "}
+                {idValidation?.duplicateCount > 0 || idValidation?.emptyCount > 0
+                  ? `${idValidation.duplicateCount} duplicate(s), ${idValidation.emptyCount} empty`
+                  : `${recordCount} unique IDs ready (${dataset.activeIdColumn})`}
+              </p>
+            )}
           </div>
 
           <div className="space-y-2">
