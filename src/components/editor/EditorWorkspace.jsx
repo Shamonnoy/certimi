@@ -1,0 +1,1025 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import { X } from "lucide-react";
+import {
+  CANVAS_DIMENSIONS,
+  CANVAS_PRESETS,
+  CERTIFICATE_TEMPLATES,
+  COMPONENT_PALETTE,
+  DEFAULT_PROJECTS,
+} from "@/lib/mockData";
+import {
+  alignElements,
+  createUniqueId,
+} from "@/lib/canvasGeometry";
+import {
+  loadLargeProjectPayload,
+  useProjectsStore,
+  useSettingsStore,
+} from "@/lib/projectsStore";
+import EditorToolbar from "./EditorToolbar";
+import PropertiesPanel from "./PropertiesPanel";
+import CertificateCanvas from "./CertificateCanvas";
+import ComponentsPanel from "./ComponentsPanel";
+import LayersPanel from "./LayersPanel";
+import DataPanel from "./DataPanel";
+import { ExportModal, PreviewModal } from "./EditorModals";
+
+function resolvePresetFromDimensions(dims, orientation) {
+  for (const preset of Object.values(CANVAS_PRESETS)) {
+    if (preset.width === dims.width && preset.height === dims.height) {
+      return preset.id;
+    }
+  }
+  return orientation === "portrait" ? "a4-portrait" : "a4-landscape";
+}
+
+function resolveInitialDocument(templateId, projectId, storedProjects, settings) {
+  if (projectId) {
+    const project =
+      storedProjects.find((p) => p.id === projectId) ||
+      DEFAULT_PROJECTS.find((p) => p.id === projectId);
+    if (project) {
+      const template =
+        CERTIFICATE_TEMPLATES.find((t) => t.id === project.templateId) ||
+        CERTIFICATE_TEMPLATES[0];
+      const orientation = project.orientation || template.orientation || "landscape";
+      const dims =
+        project.canvasDimensions ||
+        CANVAS_DIMENSIONS[orientation] ||
+        CANVAS_DIMENSIONS.landscape;
+      return {
+        id: project.id,
+        name: project.name,
+        templateId: template.id,
+        orientation,
+        canvasDimensions: dims,
+        canvasPreset:
+          project.canvasPreset || resolvePresetFromDimensions(dims, orientation),
+        canvasBackground: project.canvasBackground || "#FFFFFF",
+        elements: project.elements
+          ? structuredClone(project.elements)
+          : structuredClone(template.elements),
+        dataset: project.dataset || null,
+        columnMappings: project.columnMappings || {},
+        selectedRecordIndex: project.selectedRecordIndex ?? 0,
+        hasExternalPayload: Boolean(project.hasExternalPayload),
+      };
+    }
+  }
+
+  if (templateId) {
+    const template = CERTIFICATE_TEMPLATES.find((t) => t.id === templateId);
+    if (template) {
+      const dims =
+        CANVAS_DIMENSIONS[template.orientation] || CANVAS_DIMENSIONS.landscape;
+      return {
+        id: `proj-${template.id}-${Date.now().toString(36)}`,
+        name: `${template.name} Draft`,
+        templateId: template.id,
+        orientation: template.orientation,
+        canvasDimensions: dims,
+        canvasPreset: resolvePresetFromDimensions(dims, template.orientation),
+        canvasBackground: "#FFFFFF",
+        elements: structuredClone(template.elements),
+        dataset: null,
+        columnMappings: {},
+        selectedRecordIndex: 0,
+        hasExternalPayload: false,
+      };
+    }
+  }
+
+  const defaultOrientation = settings?.defaultOrientation || "landscape";
+  const defaultTemplate =
+    CERTIFICATE_TEMPLATES.find((t) => t.orientation === defaultOrientation) ||
+    CERTIFICATE_TEMPLATES[0];
+  const dims =
+    CANVAS_DIMENSIONS[defaultOrientation] || CANVAS_DIMENSIONS.landscape;
+
+  return {
+    id: `proj-untitled-${Date.now().toString(36)}`,
+    name: "Untitled Certificate",
+    templateId: defaultTemplate.id,
+    orientation: defaultOrientation,
+    canvasDimensions: dims,
+    canvasPreset: resolvePresetFromDimensions(dims, defaultOrientation),
+    canvasBackground: "#FFFFFF",
+    elements: structuredClone(defaultTemplate.elements),
+    dataset: null,
+    columnMappings: {},
+    selectedRecordIndex: 0,
+    hasExternalPayload: false,
+  };
+}
+
+export default function EditorWorkspace({
+  initialTemplateId = null,
+  initialProjectId = null,
+}) {
+  const { settings } = useSettingsStore();
+  const { projects, saveProjectSnapshot } = useProjectsStore();
+
+  const [initialDoc] = useState(() =>
+    resolveInitialDocument(initialTemplateId, initialProjectId, projects, settings)
+  );
+
+  const [projectName, setProjectName] = useState(initialDoc.name);
+  const [canvasDimensions, setCanvasDimensions] = useState(
+    initialDoc.canvasDimensions
+  );
+  const [canvasPreset, setCanvasPreset] = useState(initialDoc.canvasPreset);
+  const [canvasBackground, setCanvasBackground] = useState(
+    initialDoc.canvasBackground
+  );
+  const [elements, setElements] = useState(initialDoc.elements);
+  const [selectedIds, setSelectedIds] = useState(
+    initialDoc.elements[2]?.id
+      ? [initialDoc.elements[2].id]
+      : initialDoc.elements[0]?.id
+        ? [initialDoc.elements[0].id]
+        : []
+  );
+
+  const [editingId, setEditingId] = useState(null);
+  const [activeTool, setActiveTool] = useState("select");
+
+  // Participant Dataset & Mapping state
+  const [dataset, setDataset] = useState(initialDoc.dataset);
+  const [columnMappings, setColumnMappings] = useState(
+    initialDoc.columnMappings
+  );
+  const [selectedRecordIndex, setSelectedRecordIndex] = useState(
+    initialDoc.selectedRecordIndex
+  );
+
+  // History stack
+  const [history, setHistory] = useState([initialDoc.elements]);
+  const [historyIndex, setHistoryIndex] = useState(0);
+  const clipboardRef = useRef([]);
+
+  const [zoom, setZoom] = useState(0.85);
+  const [showGrid, setShowGrid] = useState(Boolean(settings.showGridByDefault));
+  const [snapToGrid, setSnapToGrid] = useState(false);
+  const [justSaved, setJustSaved] = useState(false);
+  const [previewOpen, setPreviewOpen] = useState(false);
+  const [exportOpen, setExportOpen] = useState(false);
+
+  const [leftPanelOpen, setLeftPanelOpen] = useState(false);
+  const [rightPanelOpen, setRightPanelOpen] = useState(false);
+  // Default to "data" tab when no dataset has been imported
+  const [rightTab, setRightTab] = useState(
+    initialDoc.dataset ? "components" : "data"
+  );
+
+  // Load IndexedDB external payload if project was offloaded
+  useEffect(() => {
+    if (!initialDoc.hasExternalPayload) return;
+    let cancelled = false;
+    loadLargeProjectPayload(initialDoc.id).then((payload) => {
+      if (cancelled || !payload) return;
+      if (Array.isArray(payload.elements)) {
+        setElements(payload.elements);
+        setHistory([payload.elements]);
+        setHistoryIndex(0);
+      }
+      if (payload.dataset) setDataset(payload.dataset);
+      if (payload.columnMappings) setColumnMappings(payload.columnMappings);
+      if (typeof payload.selectedRecordIndex === "number") {
+        setSelectedRecordIndex(payload.selectedRecordIndex);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [initialDoc.hasExternalPayload, initialDoc.id]);
+
+  const pushHistory = useCallback(
+    (nextElements) => {
+      setHistory((prev) => {
+        const truncated = prev.slice(0, historyIndex + 1);
+        return [...truncated, nextElements];
+      });
+      setHistoryIndex((prev) => prev + 1);
+    },
+    [historyIndex]
+  );
+
+  const handleUndo = useCallback(() => {
+    if (historyIndex <= 0) return;
+    const nextIndex = historyIndex - 1;
+    setHistoryIndex(nextIndex);
+    setElements(history[nextIndex]);
+  }, [history, historyIndex]);
+
+  const handleRedo = useCallback(() => {
+    if (historyIndex >= history.length - 1) return;
+    const nextIndex = historyIndex + 1;
+    setHistoryIndex(nextIndex);
+    setElements(history[nextIndex]);
+  }, [history, historyIndex]);
+
+  const commitElements = useCallback(
+    (nextElements) => {
+      setElements(nextElements);
+      pushHistory(nextElements);
+    },
+    [pushHistory]
+  );
+
+  const handleBatchUpdateElements = useCallback(
+    (nextElements, recordHistory = true) => {
+      setElements(nextElements);
+      if (recordHistory) {
+        pushHistory(nextElements);
+      }
+    },
+    [pushHistory]
+  );
+
+  const handleUpdateSingleElement = useCallback(
+    (id, patch, recordHistory = true) => {
+      setElements((prev) => {
+        const next = prev.map((el) =>
+          el.id === id ? { ...el, ...patch } : el
+        );
+        if (recordHistory) {
+          pushHistory(next);
+        }
+        return next;
+      });
+    },
+    [pushHistory]
+  );
+
+  const handleDeleteIds = useCallback(
+    (idsToDelete) => {
+      if (!idsToDelete || idsToDelete.length === 0) return;
+      const next = elements.filter((el) => !idsToDelete.includes(el.id));
+      commitElements(next);
+      setSelectedIds((prev) => prev.filter((id) => !idsToDelete.includes(id)));
+    },
+    [elements, commitElements]
+  );
+
+  const handleDuplicateIds = useCallback(
+    (idsToDup) => {
+      if (!idsToDup || idsToDup.length === 0) return;
+      const groupMap = new Map();
+      const clones = [];
+      for (const el of elements) {
+        if (!idsToDup.includes(el.id)) continue;
+        let nextGroupId = null;
+        if (el.groupId) {
+          if (!groupMap.has(el.groupId)) {
+            groupMap.set(el.groupId, createUniqueId("grp"));
+          }
+          nextGroupId = groupMap.get(el.groupId);
+        }
+        clones.push({
+          ...structuredClone(el),
+          id: createUniqueId(el.componentKey || el.type || "el"),
+          name: `${el.name} Copy`,
+          x: el.x + 16,
+          y: el.y + 16,
+          groupId: nextGroupId,
+        });
+      }
+      if (clones.length === 0) return;
+      const next = [...elements, ...clones];
+      commitElements(next);
+      setSelectedIds(clones.map((c) => c.id));
+    },
+    [elements, commitElements]
+  );
+
+  const handleGroupSelected = useCallback(() => {
+    if (selectedIds.length < 2) return;
+    const newGroupId = createUniqueId("grp");
+    const next = elements.map((el) =>
+      selectedIds.includes(el.id) ? { ...el, groupId: newGroupId } : el
+    );
+    commitElements(next);
+  }, [elements, selectedIds, commitElements]);
+
+  const handleUngroupSelected = useCallback(() => {
+    if (selectedIds.length === 0) return;
+    const targetGroups = new Set(
+      elements
+        .filter((el) => selectedIds.includes(el.id) && el.groupId)
+        .map((el) => el.groupId)
+    );
+    if (targetGroups.size === 0) return;
+    const next = elements.map((el) =>
+      targetGroups.has(el.groupId) ? { ...el, groupId: null } : el
+    );
+    commitElements(next);
+  }, [elements, selectedIds, commitElements]);
+
+  const handleSave = useCallback(async () => {
+    const orientation =
+      canvasDimensions.height > canvasDimensions.width
+        ? "portrait"
+        : "landscape";
+    await saveProjectSnapshot({
+      id: initialDoc.id,
+      name: projectName.trim() || "Untitled Certificate",
+      templateId: initialDoc.templateId,
+      orientation,
+      canvasDimensions,
+      canvasPreset,
+      canvasBackground,
+      elements,
+      dataset,
+      columnMappings,
+      selectedRecordIndex,
+      lastModified: "Just now",
+      certificatesGenerated: dataset?.rows?.length || 0,
+    });
+    setJustSaved(true);
+    window.setTimeout(() => setJustSaved(false), 1800);
+  }, [
+    saveProjectSnapshot,
+    initialDoc.id,
+    initialDoc.templateId,
+    projectName,
+    canvasDimensions,
+    canvasPreset,
+    canvasBackground,
+    elements,
+    dataset,
+    columnMappings,
+    selectedRecordIndex,
+  ]);
+
+  // Platform-aware Keyboard Shortcuts (Part 3.12)
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (editingId) return;
+      const targetTag = e.target?.tagName?.toLowerCase();
+      if (
+        targetTag === "input" ||
+        targetTag === "textarea" ||
+        targetTag === "select" ||
+        e.target?.isContentEditable
+      ) {
+        return;
+      }
+
+      const mod = e.ctrlKey || e.metaKey;
+      const key = e.key.toLowerCase();
+
+      if (mod && key === "z") {
+        e.preventDefault();
+        if (e.shiftKey) handleRedo();
+        else handleUndo();
+        return;
+      }
+      if (mod && key === "y") {
+        e.preventDefault();
+        handleRedo();
+        return;
+      }
+      if (mod && key === "s") {
+        e.preventDefault();
+        handleSave();
+        return;
+      }
+      if (mod && key === "a") {
+        e.preventDefault();
+        setSelectedIds(
+          elements
+            .filter((el) => !el.locked && el.visible !== false)
+            .map((el) => el.id)
+        );
+        return;
+      }
+      if (mod && key === "c") {
+        if (selectedIds.length === 0) return;
+        e.preventDefault();
+        clipboardRef.current = elements
+          .filter((el) => selectedIds.includes(el.id))
+          .map((el) => structuredClone(el));
+        return;
+      }
+      if (mod && key === "v") {
+        if (clipboardRef.current.length === 0) return;
+        e.preventDefault();
+        const pasted = clipboardRef.current.map((el) => ({
+          ...structuredClone(el),
+          id: createUniqueId(el.componentKey || el.type || "el"),
+          name: `${el.name} Copy`,
+          x: el.x + 20,
+          y: el.y + 20,
+          groupId: null,
+        }));
+        clipboardRef.current = pasted.map((p) => structuredClone(p));
+        commitElements([...elements, ...pasted]);
+        setSelectedIds(pasted.map((p) => p.id));
+        return;
+      }
+      if (mod && key === "d") {
+        if (selectedIds.length === 0) return;
+        e.preventDefault();
+        handleDuplicateIds(selectedIds);
+        return;
+      }
+      if (mod && key === "g") {
+        e.preventDefault();
+        if (e.shiftKey) handleUngroupSelected();
+        else handleGroupSelected();
+        return;
+      }
+      if (e.key === "Escape") {
+        setSelectedIds([]);
+        setActiveTool("select");
+        return;
+      }
+      if (e.key === "Delete" || e.key === "Backspace") {
+        if (selectedIds.length === 0) return;
+        e.preventDefault();
+        handleDeleteIds(selectedIds);
+        return;
+      }
+      if (
+        ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key) &&
+        selectedIds.length > 0
+      ) {
+        e.preventDefault();
+        const step = e.shiftKey ? 10 : 1;
+        const dx =
+          e.key === "ArrowLeft" ? -step : e.key === "ArrowRight" ? step : 0;
+        const dy =
+          e.key === "ArrowUp" ? -step : e.key === "ArrowDown" ? step : 0;
+        const next = elements.map((el) =>
+          selectedIds.includes(el.id) && !el.locked
+            ? { ...el, x: el.x + dx, y: el.y + dy }
+            : el
+        );
+        commitElements(next);
+      }
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [
+    editingId,
+    elements,
+    selectedIds,
+    handleUndo,
+    handleRedo,
+    handleSave,
+    handleDeleteIds,
+    handleDuplicateIds,
+    handleGroupSelected,
+    handleUngroupSelected,
+    commitElements,
+  ]);
+
+  const handleAddComponent = (preset) => {
+    const id = createUniqueId(preset.key);
+    const newElement = {
+      id,
+      name: preset.label,
+      type: preset.defaultType,
+      componentKey: preset.key,
+      shapeKind: preset.shapeKind || null,
+      groupId: null,
+      x: Math.max(16, Math.round((canvasDimensions.width - preset.width) / 2)),
+      y: Math.max(16, Math.round((canvasDimensions.height - preset.height) / 2)),
+      width: preset.width,
+      height: preset.height,
+      rotation: 0,
+      locked: false,
+      visible: true,
+      aspectLocked: preset.key === "shape_circle" || preset.defaultType === "image",
+      opacity: 100,
+      text: preset.defaultText,
+      fontFamily: preset.fontFamily,
+      fontSize: preset.fontSize,
+      fontWeight: preset.fontWeight,
+      fontStyle: "normal",
+      textDecoration: "none",
+      textAlign: preset.textAlign,
+      lineHeight: 1.35,
+      letterSpacing: 0,
+      textTransform: "none",
+      textOutlineWidth: 0,
+      textOutlineColor: "#FFFFFF",
+      color: preset.color,
+      backgroundColor:
+        preset.backgroundColor !== undefined
+          ? preset.backgroundColor
+          : preset.defaultType === "image"
+            ? "#EFF6FF"
+            : preset.defaultType === "background"
+              ? "#F8FAFC"
+              : "transparent",
+      borderWidth:
+        preset.borderWidth !== undefined
+          ? preset.borderWidth
+          : preset.defaultType === "background" || preset.defaultType === "image"
+            ? 1
+            : 0,
+      borderColor: preset.borderColor || "#BFDBFE",
+      borderStyle: "solid",
+      borderRadius:
+        preset.borderRadius !== undefined
+          ? preset.borderRadius
+          : preset.defaultType === "image"
+            ? 8
+            : 0,
+      shadow: "none",
+      src: null,
+      objectFit: "contain",
+      cropX: 50,
+      cropY: 50,
+      cropZoom: 100,
+    };
+
+    const next =
+      preset.defaultType === "background"
+        ? [newElement, ...elements]
+        : [...elements, newElement];
+
+    commitElements(next);
+    setSelectedIds([id]);
+    setActiveTool("select");
+  };
+
+  const handleUploadImageElement = (imageResult) => {
+    const id = createUniqueId("img");
+    const natW = imageResult.naturalWidth || 180;
+    const natH = imageResult.naturalHeight || 180;
+    const maxDim = 220;
+    const scale = Math.min(maxDim / natW, maxDim / natH, 1);
+    const width = Math.max(40, Math.round(natW * scale));
+    const height = Math.max(40, Math.round(natH * scale));
+
+    const newElement = {
+      id,
+      name: imageResult.name || "Uploaded Image",
+      type: "image",
+      componentKey: "image",
+      shapeKind: null,
+      groupId: null,
+      x: Math.round((canvasDimensions.width - width) / 2),
+      y: Math.round((canvasDimensions.height - height) / 2),
+      width,
+      height,
+      rotation: 0,
+      locked: false,
+      visible: true,
+      aspectLocked: true,
+      opacity: 100,
+      text: "",
+      fontFamily: "var(--font-geist-sans), system-ui, sans-serif",
+      fontSize: 12,
+      fontWeight: "500",
+      fontStyle: "normal",
+      textDecoration: "none",
+      textAlign: "center",
+      lineHeight: 1.35,
+      letterSpacing: 0,
+      textTransform: "none",
+      textOutlineWidth: 0,
+      textOutlineColor: "#FFFFFF",
+      color: "#111827",
+      backgroundColor: "transparent",
+      borderWidth: 0,
+      borderColor: "#E5E7EB",
+      borderStyle: "solid",
+      borderRadius: 0,
+      shadow: "none",
+      src: imageResult.src,
+      objectFit: "contain",
+      cropX: 50,
+      cropY: 50,
+      cropZoom: 100,
+    };
+
+    commitElements([...elements, newElement]);
+    setSelectedIds([id]);
+    setActiveTool("select");
+  };
+
+  const handleChangePreset = (presetId) => {
+    const preset = CANVAS_PRESETS[presetId];
+    setCanvasPreset(presetId);
+    if (preset) {
+      setCanvasDimensions({ width: preset.width, height: preset.height });
+    }
+  };
+
+  const handleChangeDimensions = (nextDims) => {
+    setCanvasPreset("custom");
+    setCanvasDimensions(nextDims);
+  };
+
+  const handleMoveLayer = (index, direction) => {
+    const targetIndex = index + direction;
+    if (targetIndex < 0 || targetIndex >= elements.length) return;
+    const next = [...elements];
+    const [moved] = next.splice(index, 1);
+    next.splice(targetIndex, 0, moved);
+    commitElements(next);
+  };
+
+  const handleMoveToEdge = (index, edge) => {
+    if (index < 0 || index >= elements.length) return;
+    const next = [...elements];
+    const [moved] = next.splice(index, 1);
+    if (edge === "front") {
+      next.push(moved);
+    } else {
+      next.unshift(moved);
+    }
+    commitElements(next);
+  };
+
+  const handleFitToScreen = () => {
+    if (typeof window === "undefined") {
+      setZoom(0.85);
+      return;
+    }
+    const availableWidth = Math.max(
+      320,
+      window.innerWidth - (window.innerWidth >= 1024 ? 660 : 64)
+    );
+    const availableHeight = Math.max(300, window.innerHeight - 190);
+    const fitScale = Math.min(
+      availableWidth / canvasDimensions.width,
+      availableHeight / canvasDimensions.height,
+      1.2
+    );
+    setZoom(Math.max(0.35, Math.min(1.5, Math.round(fitScale * 20) / 20)));
+  };
+
+  const selectedElements = elements.filter((el) => selectedIds.includes(el.id));
+  const activeRecord =
+    dataset && dataset.rows && dataset.rows.length > 0
+      ? dataset.rows[
+          Math.max(0, Math.min(selectedRecordIndex, dataset.rows.length - 1))
+        ]
+      : null;
+
+  const rightPanelContent = (
+    <>
+      {rightTab === "data" && (
+        <div className="p-4">
+          <DataPanel
+            dataset={dataset}
+            columnMappings={columnMappings}
+            selectedRecordIndex={selectedRecordIndex}
+            elements={elements}
+            onDatasetLoaded={(nextDataset, nextMappings) => {
+              setDataset(nextDataset);
+              setColumnMappings(nextMappings);
+              setSelectedRecordIndex(0);
+            }}
+            onRemoveDataset={() => {
+              setDataset(null);
+              setColumnMappings({});
+              setSelectedRecordIndex(0);
+            }}
+            onChangeMappings={setColumnMappings}
+            onSelectRecordIndex={setSelectedRecordIndex}
+            onUpdateRecordCell={(rowIdx, col, val) => {
+              setDataset((prev) => {
+                if (!prev) return prev;
+                const nextRows = prev.rows.map((r, i) =>
+                  i === rowIdx ? { ...r, [col]: val } : r
+                );
+                return { ...prev, rows: nextRows };
+              });
+            }}
+          />
+        </div>
+      )}
+
+      {rightTab === "components" && (
+        <div className="p-4">
+          <ComponentsPanel
+            onAddComponent={handleAddComponent}
+            onUploadImage={handleUploadImageElement}
+          />
+        </div>
+      )}
+
+      {rightTab === "layers" && (
+        <div className="p-4">
+          <LayersPanel
+            elements={elements}
+            selectedIds={selectedIds}
+            onSelectIds={setSelectedIds}
+            onRename={(id, name) => handleUpdateSingleElement(id, { name })}
+            onDuplicate={(id) => handleDuplicateIds([id])}
+            onToggleVisibility={(id) => {
+              const target = elements.find((el) => el.id === id);
+              if (target) {
+                handleUpdateSingleElement(id, {
+                  visible: target.visible === false,
+                });
+              }
+            }}
+            onToggleLock={(id) => {
+              const target = elements.find((el) => el.id === id);
+              if (target) {
+                handleUpdateSingleElement(id, { locked: !target.locked });
+              }
+            }}
+            onDelete={(id) => handleDeleteIds([id])}
+            onMoveLayer={handleMoveLayer}
+            onMoveToEdge={handleMoveToEdge}
+          />
+        </div>
+      )}
+    </>
+  );
+
+  return (
+    <div className="flex h-screen flex-col bg-[#090B10] text-[#F9FAFB] overflow-hidden">
+      <EditorToolbar
+        projectName={projectName}
+        onProjectNameChange={setProjectName}
+        activeTool={activeTool}
+        onSetTool={setActiveTool}
+        onAddQuickText={() => {
+          const preset = COMPONENT_PALETTE.find((c) => c.key === "custom_text");
+          if (preset) handleAddComponent(preset);
+        }}
+        onAddQuickShape={(shapeKey) => {
+          const preset = COMPONENT_PALETTE.find((c) => c.key === shapeKey);
+          if (preset) handleAddComponent(preset);
+        }}
+        onUploadImage={handleUploadImageElement}
+        canUndo={historyIndex > 0}
+        canRedo={historyIndex < history.length - 1}
+        onUndo={handleUndo}
+        onRedo={handleRedo}
+        zoom={zoom}
+        showGrid={showGrid}
+        onToggleGrid={() => setShowGrid((g) => !g)}
+        onZoomIn={() => setZoom((z) => Math.min(2, +(z + 0.1).toFixed(2)))}
+        onZoomOut={() => setZoom((z) => Math.max(0.25, +(z - 0.1).toFixed(2)))}
+        onFitToScreen={handleFitToScreen}
+        onOpenPreview={() => setPreviewOpen(true)}
+        onSave={handleSave}
+        justSaved={justSaved}
+        onOpenExport={() => setExportOpen(true)}
+        leftPanelOpen={leftPanelOpen}
+        rightPanelOpen={rightPanelOpen}
+        onToggleLeftPanel={() => {
+          setLeftPanelOpen((v) => !v);
+          setRightPanelOpen(false);
+        }}
+        onToggleRightPanel={() => {
+          setRightPanelOpen((v) => !v);
+          setLeftPanelOpen(false);
+        }}
+      />
+
+      {/* Three-panel Workspace */}
+      <div className="relative flex flex-1 min-h-0 overflow-hidden">
+        {/* LEFT PANEL — Properties Inspector (Desktop) */}
+        <aside
+          aria-label="Properties Inspector"
+          className="hidden lg:flex lg:w-72 lg:flex-col border-r border-[#252D3A] bg-[#111827] shrink-0"
+        >
+          <div className="flex h-10 items-center justify-between border-b border-[#252D3A] bg-[#0D1117] px-4">
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-[#9CA3AF]">
+              Properties
+            </h2>
+          </div>
+          <div className="flex-1 overflow-y-auto panel-scroll">
+            <PropertiesPanel
+              selectedElements={selectedElements}
+              canvasDimensions={canvasDimensions}
+              canvasPreset={canvasPreset}
+              canvasBackground={canvasBackground}
+              showGrid={showGrid}
+              snapToGrid={snapToGrid}
+              onChangePreset={handleChangePreset}
+              onChangeDimensions={handleChangeDimensions}
+              onChangeCanvasBackground={setCanvasBackground}
+              onToggleGrid={() => setShowGrid((g) => !g)}
+              onToggleSnap={() => setSnapToGrid((s) => !s)}
+              onChangeElement={handleUpdateSingleElement}
+              onDeleteElements={() => handleDeleteIds(selectedIds)}
+              onDuplicateElements={() => handleDuplicateIds(selectedIds)}
+              onAlign={(alignment) => {
+                const next = alignElements(
+                  elements,
+                  selectedIds,
+                  alignment,
+                  canvasDimensions
+                );
+                commitElements(next);
+              }}
+              onGroup={handleGroupSelected}
+              onUngroup={handleUngroupSelected}
+              compact={settings.compactInspector}
+            />
+          </div>
+        </aside>
+
+        {/* LEFT PANEL DRAWER (Mobile / Tablet) */}
+        {leftPanelOpen && (
+          <div className="fixed inset-0 top-14 z-40 flex lg:hidden">
+            <aside className="flex w-72 max-w-[85vw] flex-col border-r border-[#252D3A] bg-[#111827] shadow-2xl">
+              <div className="flex h-10 items-center justify-between border-b border-[#252D3A] bg-[#0D1117] px-4">
+                <span className="text-xs font-semibold uppercase tracking-wider text-[#9CA3AF]">
+                  Properties
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setLeftPanelOpen(false)}
+                  className="inline-flex h-7 w-7 items-center justify-center rounded text-[#9CA3AF] hover:bg-[#161B26] hover:text-[#F9FAFB]"
+                  aria-label="Close properties panel"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+              <div className="flex-1 overflow-y-auto panel-scroll">
+                <PropertiesPanel
+                  selectedElements={selectedElements}
+                  canvasDimensions={canvasDimensions}
+                  canvasPreset={canvasPreset}
+                  canvasBackground={canvasBackground}
+                  showGrid={showGrid}
+                  snapToGrid={snapToGrid}
+                  onChangePreset={handleChangePreset}
+                  onChangeDimensions={handleChangeDimensions}
+                  onChangeCanvasBackground={setCanvasBackground}
+                  onToggleGrid={() => setShowGrid((g) => !g)}
+                  onToggleSnap={() => setSnapToGrid((s) => !s)}
+                  onChangeElement={handleUpdateSingleElement}
+                  onDeleteElements={() => handleDeleteIds(selectedIds)}
+                  onDuplicateElements={() => handleDuplicateIds(selectedIds)}
+                  onAlign={(alignment) => {
+                    const next = alignElements(
+                      elements,
+                      selectedIds,
+                      alignment,
+                      canvasDimensions
+                    );
+                    commitElements(next);
+                  }}
+                  onGroup={handleGroupSelected}
+                  onUngroup={handleUngroupSelected}
+                  compact={settings.compactInspector}
+                />
+              </div>
+            </aside>
+            <div
+              className="flex-1 bg-black/60"
+              onClick={() => setLeftPanelOpen(false)}
+              aria-hidden="true"
+            />
+          </div>
+        )}
+
+        {/* CENTER PANEL — Dark Workspace + Light White Certificate Canvas */}
+        <CertificateCanvas
+          elements={elements}
+          selectedIds={selectedIds}
+          canvasDimensions={canvasDimensions}
+          canvasPreset={canvasPreset}
+          canvasBackground={canvasBackground}
+          zoom={zoom}
+          showGrid={showGrid}
+          snapToGrid={snapToGrid}
+          activeTool={activeTool}
+          showPlaceholderBadges={settings.showPlaceholderBadges}
+          activeRecord={activeRecord}
+          columnMappings={columnMappings}
+          editingId={editingId}
+          onStartInlineEdit={(id) => setEditingId(id)}
+          onFinishInlineEdit={(latestElements) => {
+            setEditingId(null);
+            commitElements(latestElements);
+          }}
+          onSelectIds={setSelectedIds}
+          onBatchUpdateElements={handleBatchUpdateElements}
+          onCommitSnapshot={commitElements}
+          onChangePreset={handleChangePreset}
+          onToggleGrid={() => setShowGrid((g) => !g)}
+          onToggleSnap={() => setSnapToGrid((s) => !s)}
+          onSetTool={setActiveTool}
+          onZoomIn={() => setZoom((z) => Math.min(2, +(z + 0.1).toFixed(2)))}
+          onZoomOut={() => setZoom((z) => Math.max(0.25, +(z - 0.1).toFixed(2)))}
+          onZoomActual={() => setZoom(1)}
+          onFitToScreen={handleFitToScreen}
+        />
+
+        {/* RIGHT PANEL — Data, Components & Layers (Desktop) */}
+        <aside
+          aria-label="Data, Components and Layers"
+          className="hidden lg:flex lg:w-80 lg:flex-col border-l border-[#252D3A] bg-[#111827] shrink-0"
+        >
+          <div className="flex h-10 items-center justify-between border-b border-[#252D3A] bg-[#0D1117] px-3">
+            <div className="flex w-full items-center gap-1 rounded-md bg-[#161B26] p-0.5">
+              {[
+                { id: "data", label: "Data" },
+                { id: "components", label: "Components" },
+                { id: "layers", label: "Layers" },
+              ].map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setRightTab(tab.id)}
+                  className={`flex-1 rounded py-1 text-[11px] font-medium transition-colors cursor-pointer ${
+                    rightTab === tab.id
+                      ? "bg-[#111827] text-[#60A5FA]"
+                      : "text-[#9CA3AF] hover:text-[#F9FAFB]"
+                  }`}
+                >
+                  {tab.label}
+                  {tab.id === "data" && dataset?.rows?.length > 0 && (
+                    <span className="ml-1 rounded bg-[#3B82F6]/20 px-1 text-[10px] text-[#60A5FA]">
+                      {dataset.rows.length}
+                    </span>
+                  )}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex-1 overflow-y-auto panel-scroll">
+            {rightPanelContent}
+          </div>
+        </aside>
+
+        {/* RIGHT PANEL DRAWER (Mobile / Tablet) */}
+        {rightPanelOpen && (
+          <div className="fixed inset-0 top-14 z-40 flex justify-end lg:hidden">
+            <div
+              className="flex-1 bg-black/60"
+              onClick={() => setRightPanelOpen(false)}
+              aria-hidden="true"
+            />
+            <aside className="flex w-80 max-w-[88vw] flex-col border-l border-[#252D3A] bg-[#111827] shadow-2xl">
+              <div className="flex h-10 items-center justify-between border-b border-[#252D3A] bg-[#0D1117] px-3">
+                <div className="flex flex-1 items-center gap-1 rounded-md bg-[#161B26] p-0.5 mr-2">
+                  {[
+                    { id: "data", label: "Data" },
+                    { id: "components", label: "Components" },
+                    { id: "layers", label: "Layers" },
+                  ].map((tab) => (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => setRightTab(tab.id)}
+                      className={`flex-1 rounded py-1 text-[11px] font-medium cursor-pointer ${
+                        rightTab === tab.id
+                          ? "bg-[#111827] text-[#60A5FA]"
+                          : "text-[#9CA3AF] hover:text-[#F9FAFB]"
+                      }`}
+                    >
+                      {tab.label}
+                    </button>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setRightPanelOpen(false)}
+                  className="inline-flex h-7 w-7 items-center justify-center rounded text-[#9CA3AF] hover:bg-[#161B26] hover:text-[#F9FAFB]"
+                  aria-label="Close right panel"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+              <div className="flex-1 overflow-y-auto panel-scroll">
+                {rightPanelContent}
+              </div>
+            </aside>
+          </div>
+        )}
+      </div>
+
+      {/* Preview & Export Modals */}
+      <PreviewModal
+        open={previewOpen}
+        onClose={() => setPreviewOpen(false)}
+        projectName={projectName}
+        elements={elements}
+        canvasDimensions={canvasDimensions}
+        canvasBackground={canvasBackground}
+        dataset={dataset}
+        columnMappings={columnMappings}
+        selectedRecordIndex={selectedRecordIndex}
+        onSelectRecordIndex={setSelectedRecordIndex}
+      />
+
+      <ExportModal
+        open={exportOpen}
+        onClose={() => setExportOpen(false)}
+        projectName={projectName}
+        canvasDimensions={canvasDimensions}
+        elementCount={elements.length}
+        recordCount={dataset?.rows?.length || 0}
+      />
+    </div>
+  );
+}
