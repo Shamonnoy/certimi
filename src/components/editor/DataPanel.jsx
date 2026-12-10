@@ -82,6 +82,8 @@ export default function DataPanel({
   dataset,
   columnMappings = {},
   selectedRecordIndex = 0,
+  selectedRowIndices: controlledSelectedRows,
+  onChangeSelectedRowIndices,
   elements = [],
   editingPlaceholderKey = null,
   onOpenMappingEditor,
@@ -103,7 +105,10 @@ export default function DataPanel({
   const [searchQuery, setSearchQuery] = useState("");
   const [page, setPage] = useState(0);
   const [customFieldName, setCustomFieldName] = useState("");
-  const [selectedRowIndices, setSelectedRowIndices] = useState([]);
+  const [localSelectedRowIndices, setLocalSelectedRowIndices] = useState([]);
+  const selectedRowIndices = controlledSelectedRows ?? localSelectedRowIndices;
+  const setSelectedRowIndices =
+    onChangeSelectedRowIndices ?? setLocalSelectedRowIndices;
 
   const templatePlaceholders = useMemo(
     () => extractPlaceholders(elements),

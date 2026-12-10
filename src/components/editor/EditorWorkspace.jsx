@@ -170,6 +170,7 @@ export default function EditorWorkspace({
   const [selectedRecordIndex, setSelectedRecordIndex] = useState(
     initialDoc.selectedRecordIndex
   );
+  const [selectedRowIndices, setSelectedRowIndices] = useState([]);
   const [editingPlaceholderKey, setEditingPlaceholderKey] = useState(null);
 
   // History stack
@@ -1064,6 +1065,8 @@ export default function EditorWorkspace({
             dataset={dataset}
             columnMappings={columnMappings}
             selectedRecordIndex={selectedRecordIndex}
+            selectedRowIndices={selectedRowIndices}
+            onChangeSelectedRowIndices={setSelectedRowIndices}
             elements={elements}
             editingPlaceholderKey={editingPlaceholderKey}
             onOpenMappingEditor={(key) => {
@@ -1429,13 +1432,17 @@ export default function EditorWorkspace({
       />
 
       <ExportModal
+        key={exportOpen ? "export-open" : "export-closed"}
         open={exportOpen}
         onClose={() => setExportOpen(false)}
         projectName={projectName}
         canvasDimensions={canvasDimensions}
+        canvasBackground={canvasBackground}
         elements={elements}
         dataset={dataset}
         columnMappings={columnMappings}
+        selectedRecordIndex={selectedRecordIndex}
+        selectedRowIndices={selectedRowIndices}
         onOpenMappingEditor={(key) => {
           setRightTab("data");
           setEditingPlaceholderKey(key);

@@ -1,19 +1,32 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
+  AlertTriangle,
+  CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Download,
   Eye,
-  FileArchive,
+  FileImage,
   FileText,
+  Loader2,
   X,
 } from "lucide-react";
 import Button from "@/components/ui/Button";
 import { CertificateElementContent } from "@/components/templates/CertificatePreview";
 import { getUnresolvedPlaceholders } from "@/lib/mapping/participantPreview";
 import { validateCertificateIds } from "@/lib/certificateIdGenerator";
+import {
+  buildCertificateFilename,
+  createZipFromEntries,
+  dataUrlToBlob,
+  pngDataUrlToPdfBlob,
+  renderElementToPngDataUrl,
+  sanitizeFilenamePart,
+  triggerBlobDownload,
+  waitForNextPaint,
+} from "@/lib/exportCertificates";
 
 export function PreviewModal({
   open,
@@ -187,22 +200,186 @@ export function ExportModal({
   onClose,
   projectName,
   canvasDimensions,
+  canvasBackground = "#FFFFFF",
   elements = [],
   dataset = null,
   columnMappings = {},
+  selectedRecordIndex = 0,
+  selectedRowIndices = [],
   onOpenMappingEditor,
 }) {
   const recordCount = dataset?.rows?.length || 0;
-  const [format, setFormat] = useState(recordCount > 0 ? "zip" : "pdf");
+  const selectedCount = selectedRowIndices.length;
+
+  const [format, setFormat] = useState("pdf"); // 'pdf' | 'png'
+  const [scope, setScope] = useState(recordCount > 0 ? "all" : "current"); // 'current' | 'selected' | 'all'
+  const [isExporting, setIsExporting] = useState(false);
+  const [progress, setProgress] = useState({ completed: 0, total: 0 });
+  const [statusMessage, setStatusMessage] = useState(null);
+  const [errorMessage, setErrorMessage] = useState(null);
+  const [renderRecord, setRenderRecord] = useState(null);
+
+  const exportArtboardRef = useRef(null);
+  const cancelRef = useRef(false);
 
   if (!open) return null;
 
+  const dims = canvasDimensions || { width: 842, height: 595 };
   const unresolved = dataset
     ? getUnresolvedPlaceholders(elements, columnMappings, dataset.headers)
     : [];
   const idValidation = dataset
     ? validateCertificateIds(dataset.rows, dataset.activeIdColumn)
     : null;
+
+  const safeCurrentIndex =
+    recordCount > 0
+      ? Math.max(0, Math.min(selectedRecordIndex, recordCount - 1))
+      : 0;
+  const currentRecord =
+    recordCount > 0 ? dataset.rows[safeCurrentIndex] : null;
+
+  const effectiveScope =
+    recordCount === 0
+      ? "current"
+      : scope === "selected" && selectedCount === 0
+        ? "current"
+        : scope;
+
+  const targetIndices =
+    effectiveScope === "all"
+      ? dataset.rows.map((_, idx) => idx)
+      : effectiveScope === "selected"
+        ? selectedRowIndices.filter((i) => i >= 0 && i < recordCount)
+        : [safeCurrentIndex];
+
+  const handleStartExport = async () => {
+    if (isExporting) return;
+    setIsExporting(true);
+    setErrorMessage(null);
+    setStatusMessage(null);
+    cancelRef.current = false;
+
+    const total = targetIndices.length;
+    setProgress({ completed: 0, total });
+
+    try {
+      const usedNames = new Set();
+
+      // Single certificate export (no dataset OR current participant)
+      if (effectiveScope === "current" || recordCount === 0) {
+        const record = recordCount > 0 ? currentRecord : null;
+        setRenderRecord(record);
+        await waitForNextPaint();
+
+        const pngDataUrl = await renderElementToPngDataUrl(
+          exportArtboardRef.current,
+          {
+            width: dims.width,
+            height: dims.height,
+            backgroundColor: canvasBackground || "#FFFFFF",
+          }
+        );
+
+        const filename = record
+          ? buildCertificateFilename({
+              record,
+              index: safeCurrentIndex,
+              columnMappings,
+              headers: dataset?.headers || [],
+              activeIdColumn: dataset?.activeIdColumn,
+              extension: format,
+              usedNames,
+            })
+          : `${sanitizeFilenamePart(projectName) || "certificate"}.${format}`;
+
+        const blob =
+          format === "pdf"
+            ? pngDataUrlToPdfBlob(pngDataUrl, dims.width, dims.height)
+            : dataUrlToBlob(pngDataUrl);
+
+        triggerBlobDownload(blob, filename);
+        setProgress({ completed: 1, total: 1 });
+        setStatusMessage(`Exported ${filename} successfully.`);
+        return;
+      }
+
+      // Bulk export -> ZIP archive
+      const zipEntries = [];
+      for (let i = 0; i < targetIndices.length; i += 1) {
+        if (cancelRef.current) {
+          setStatusMessage(
+            `Export cancelled after ${i} of ${total} certificate(s).`
+          );
+          return;
+        }
+
+        const rowIndex = targetIndices[i];
+        const record = dataset.rows[rowIndex];
+        setRenderRecord(record);
+        await waitForNextPaint();
+
+        if (cancelRef.current) {
+          setStatusMessage(
+            `Export cancelled after ${i} of ${total} certificate(s).`
+          );
+          return;
+        }
+
+        const pngDataUrl = await renderElementToPngDataUrl(
+          exportArtboardRef.current,
+          {
+            width: dims.width,
+            height: dims.height,
+            backgroundColor: canvasBackground || "#FFFFFF",
+          }
+        );
+
+        const filename = buildCertificateFilename({
+          record,
+          index: rowIndex,
+          columnMappings,
+          headers: dataset.headers,
+          activeIdColumn: dataset.activeIdColumn,
+          extension: format,
+          usedNames,
+        });
+
+        const blob =
+          format === "pdf"
+            ? pngDataUrlToPdfBlob(pngDataUrl, dims.width, dims.height)
+            : dataUrlToBlob(pngDataUrl);
+
+        zipEntries.push({ filename, blob });
+        setProgress({ completed: i + 1, total });
+
+        // Yield to keep browser UI responsive on large datasets
+        await new Promise((resolve) => window.setTimeout(resolve, 0));
+      }
+
+      if (cancelRef.current) {
+        setStatusMessage("Export cancelled.");
+        return;
+      }
+
+      const zipBlob = await createZipFromEntries(zipEntries);
+      const zipName = `${sanitizeFilenamePart(projectName) || "certificates"}-${format}.zip`;
+      triggerBlobDownload(zipBlob, zipName);
+      setStatusMessage(
+        `Exported ${zipEntries.length} ${format.toUpperCase()} certificate(s) to ${zipName}.`
+      );
+    } catch (err) {
+      setErrorMessage(err?.message || "Failed to export certificates.");
+    } finally {
+      setIsExporting(false);
+    }
+  };
+
+  const remaining = Math.max(0, progress.total - progress.completed);
+  const percent =
+    progress.total > 0
+      ? Math.round((progress.completed / progress.total) * 100)
+      : 0;
 
   return (
     <div
@@ -211,6 +388,54 @@ export function ExportModal({
       aria-modal="true"
       aria-labelledby="export-modal-title"
     >
+      {/* Hidden offscreen export surface using exact CertificateElementContent */}
+      <div
+        aria-hidden="true"
+        style={{
+          position: "fixed",
+          left: "-99999px",
+          top: 0,
+          pointerEvents: "none",
+          zIndex: -1,
+        }}
+      >
+        <div
+          ref={exportArtboardRef}
+          style={{
+            position: "relative",
+            width: `${dims.width}px`,
+            height: `${dims.height}px`,
+            backgroundColor: canvasBackground || "#FFFFFF",
+            color: "#111827",
+            overflow: "hidden",
+          }}
+        >
+          {elements
+            .filter((el) => el.visible !== false)
+            .map((el) => (
+              <div
+                key={el.id}
+                style={{
+                  position: "absolute",
+                  left: `${el.x}px`,
+                  top: `${el.y}px`,
+                  width: `${el.width}px`,
+                  height: `${el.height}px`,
+                  transform: el.rotation ? `rotate(${el.rotation}deg)` : undefined,
+                }}
+              >
+                <CertificateElementContent
+                  element={el}
+                  replacePlaceholders={false}
+                  activeRecord={renderRecord}
+                  columnMappings={columnMappings}
+                  headers={dataset?.headers || []}
+                />
+              </div>
+            ))}
+        </div>
+      </div>
+
       <div className="w-full max-w-md rounded-xl border border-[#252D3A] bg-[#111827] shadow-2xl overflow-hidden">
         <div className="flex items-center justify-between border-b border-[#252D3A] bg-[#0D1117] px-5 py-3.5">
           <div className="flex items-center gap-2">
@@ -224,8 +449,9 @@ export function ExportModal({
           </div>
           <button
             type="button"
+            disabled={isExporting}
             onClick={onClose}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-md text-[#9CA3AF] hover:bg-[#161B26] hover:text-[#F9FAFB] cursor-pointer"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-md text-[#9CA3AF] hover:bg-[#161B26] hover:text-[#F9FAFB] disabled:opacity-40 cursor-pointer"
             aria-label="Close export dialog"
           >
             <X className="h-4 w-4" />
@@ -240,7 +466,7 @@ export function ExportModal({
             </p>
             <p>
               <span className="font-medium text-[#F9FAFB]">Canvas:</span>{" "}
-              {canvasDimensions?.width ?? 842} × {canvasDimensions?.height ?? 595} px ·{" "}
+              {dims.width} × {dims.height} px ({dims.width >= dims.height ? "Landscape" : "Portrait"}) ·{" "}
               {elements.length} layers
             </p>
             <p>
@@ -257,13 +483,15 @@ export function ExportModal({
             )}
           </div>
 
+          {/* Export Format */}
           <div className="space-y-2">
-            <p className="text-xs font-medium text-[#9CA3AF]">Export Mode</p>
+            <p className="text-xs font-medium text-[#9CA3AF]">Export Format</p>
             <div className="grid grid-cols-2 gap-2.5">
               <button
                 type="button"
+                disabled={isExporting}
                 onClick={() => setFormat("pdf")}
-                className={`flex flex-col items-start gap-1 rounded-lg border p-3 text-left transition-colors cursor-pointer ${
+                className={`flex flex-col items-start gap-1 rounded-lg border p-3 text-left transition-colors cursor-pointer disabled:opacity-50 ${
                   format === "pdf"
                     ? "border-[#3B82F6] bg-[#3B82F6]/15"
                     : "border-[#252D3A] bg-[#161B26] hover:border-[#374151]"
@@ -275,34 +503,120 @@ export function ExportModal({
                   }`}
                 />
                 <span className="text-xs font-semibold text-[#F9FAFB]">
-                  Single PDF
+                  PDF Document
                 </span>
                 <span className="text-[11px] text-[#9CA3AF]">
-                  White certificate PDF
+                  Print-ready PDF
                 </span>
               </button>
 
               <button
                 type="button"
-                onClick={() => setFormat("zip")}
-                className={`flex flex-col items-start gap-1 rounded-lg border p-3 text-left transition-colors cursor-pointer ${
-                  format === "zip"
+                disabled={isExporting}
+                onClick={() => setFormat("png")}
+                className={`flex flex-col items-start gap-1 rounded-lg border p-3 text-left transition-colors cursor-pointer disabled:opacity-50 ${
+                  format === "png"
                     ? "border-[#3B82F6] bg-[#3B82F6]/15"
                     : "border-[#252D3A] bg-[#161B26] hover:border-[#374151]"
                 }`}
               >
-                <FileArchive
+                <FileImage
                   className={`h-4 w-4 ${
-                    format === "zip" ? "text-[#60A5FA]" : "text-[#9CA3AF]"
+                    format === "png" ? "text-[#60A5FA]" : "text-[#9CA3AF]"
                   }`}
                 />
                 <span className="text-xs font-semibold text-[#F9FAFB]">
-                  Bulk ZIP Archive
+                  PNG Image
                 </span>
                 <span className="text-[11px] text-[#9CA3AF]">
-                  {recordCount > 0 ? `${recordCount} certificates` : "Mapped batch export"}
+                  High-DPI 2× raster
                 </span>
               </button>
+            </div>
+          </div>
+
+          {/* Export Scope */}
+          <div className="space-y-2">
+            <p className="text-xs font-medium text-[#9CA3AF]">Export Scope</p>
+            <div className="space-y-1.5">
+              <label
+                className={`flex items-center justify-between rounded-lg border px-3 py-2 text-xs cursor-pointer ${
+                  effectiveScope === "current"
+                    ? "border-[#3B82F6] bg-[#3B82F6]/10 text-[#F9FAFB]"
+                    : "border-[#252D3A] bg-[#161B26] text-[#9CA3AF]"
+                }`}
+              >
+                <span className="flex items-center gap-2">
+                  <input
+                    type="radio"
+                    name="export-scope"
+                    checked={effectiveScope === "current"}
+                    disabled={isExporting}
+                    onChange={() => setScope("current")}
+                    className="accent-[#3B82F6]"
+                  />
+                  <span>
+                    {recordCount > 0
+                      ? `Current Participant (#${safeCurrentIndex + 1})`
+                      : "Current Certificate"}
+                  </span>
+                </span>
+                <span className="text-[11px] font-mono text-[#6B7280]">
+                  1 {format.toUpperCase()}
+                </span>
+              </label>
+
+              {recordCount > 0 && (
+                <>
+                  <label
+                    className={`flex items-center justify-between rounded-lg border px-3 py-2 text-xs ${
+                      selectedCount === 0
+                        ? "opacity-45 cursor-not-allowed border-[#252D3A] bg-[#161B26] text-[#6B7280]"
+                        : effectiveScope === "selected"
+                          ? "border-[#3B82F6] bg-[#3B82F6]/10 text-[#F9FAFB] cursor-pointer"
+                          : "border-[#252D3A] bg-[#161B26] text-[#9CA3AF] cursor-pointer"
+                    }`}
+                  >
+                    <span className="flex items-center gap-2">
+                      <input
+                        type="radio"
+                        name="export-scope"
+                        checked={effectiveScope === "selected"}
+                        disabled={isExporting || selectedCount === 0}
+                        onChange={() => setScope("selected")}
+                        className="accent-[#3B82F6]"
+                      />
+                      <span>Selected Participants ({selectedCount})</span>
+                    </span>
+                    <span className="text-[11px] font-mono text-[#6B7280]">
+                      ZIP
+                    </span>
+                  </label>
+
+                  <label
+                    className={`flex items-center justify-between rounded-lg border px-3 py-2 text-xs cursor-pointer ${
+                      effectiveScope === "all"
+                        ? "border-[#3B82F6] bg-[#3B82F6]/10 text-[#F9FAFB]"
+                        : "border-[#252D3A] bg-[#161B26] text-[#9CA3AF]"
+                    }`}
+                  >
+                    <span className="flex items-center gap-2">
+                      <input
+                        type="radio"
+                        name="export-scope"
+                        checked={effectiveScope === "all"}
+                        disabled={isExporting}
+                        onChange={() => setScope("all")}
+                        className="accent-[#3B82F6]"
+                      />
+                      <span>All Participants ({recordCount})</span>
+                    </span>
+                    <span className="text-[11px] font-mono text-[#6B7280]">
+                      ZIP
+                    </span>
+                  </label>
+                </>
+              )}
             </div>
           </div>
 
@@ -316,6 +630,7 @@ export function ExportModal({
                   <button
                     key={u.key}
                     type="button"
+                    disabled={isExporting}
                     onClick={() => {
                       onClose();
                       if (onOpenMappingEditor) onOpenMappingEditor(u.key);
@@ -329,16 +644,79 @@ export function ExportModal({
             </div>
           )}
 
-          <div className="rounded-lg border border-[#3B82F6]/35 bg-[#3B82F6]/10 px-3.5 py-2.5 text-xs text-[#93C5FD] leading-relaxed">
-            Your certificate template, uploaded media, and mapped participant
-            records are ready. PDF rendering and ZIP packaging will connect in
-            the export pipeline phase.
-          </div>
+          {/* Progress Bar */}
+          {(isExporting || progress.total > 1) && progress.total > 0 && (
+            <div className="rounded-lg border border-[#252D3A] bg-[#161B26] p-3 space-y-1.5">
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-medium text-[#F9FAFB]">
+                  {isExporting ? "Generating certificates..." : "Export progress"}
+                </span>
+                <span className="font-mono text-[11px] text-[#93C5FD]">
+                  {progress.completed} / {progress.total} ({percent}%)
+                </span>
+              </div>
+              <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#0D1117]">
+                <div
+                  className="h-full bg-[#3B82F6] transition-all"
+                  style={{ width: `${percent}%` }}
+                />
+              </div>
+              {isExporting && (
+                <p className="text-[11px] text-[#9CA3AF]">
+                  Remaining: {remaining} certificate(s)
+                </p>
+              )}
+            </div>
+          )}
+
+          {statusMessage && (
+            <div className="flex items-start gap-2 rounded-lg border border-emerald-500/35 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-200">
+              <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5" />
+              <span>{statusMessage}</span>
+            </div>
+          )}
+
+          {errorMessage && (
+            <div className="flex items-start gap-2 rounded-lg border border-[#EF4444]/40 bg-[#EF4444]/10 px-3 py-2 text-xs text-[#FCA5A5]">
+              <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
+              <span>{errorMessage}</span>
+            </div>
+          )}
 
           <div className="flex justify-end gap-2 pt-1">
-            <Button variant="secondary" size="sm" onClick={onClose}>
-              Close
-            </Button>
+            {isExporting ? (
+              <Button
+                variant="danger"
+                size="sm"
+                onClick={() => {
+                  cancelRef.current = true;
+                }}
+              >
+                Cancel Export
+              </Button>
+            ) : (
+              <>
+                <Button variant="secondary" size="sm" onClick={onClose}>
+                  Close
+                </Button>
+                <Button
+                  variant="primary"
+                  size="sm"
+                  onClick={handleStartExport}
+                >
+                  {isExporting ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                  )}
+                  <span>
+                    {effectiveScope === "current"
+                      ? `Download ${format.toUpperCase()}`
+                      : `Export ZIP (${targetIndices.length})`}
+                  </span>
+                </Button>
+              </>
+            )}
           </div>
         </div>
       </div>
