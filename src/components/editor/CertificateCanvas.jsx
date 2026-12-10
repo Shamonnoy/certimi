@@ -61,12 +61,33 @@ export default function CertificateCanvas({
   onZoomOut,
   onZoomActual,
   onFitToScreen,
+  restoredScroll = null,
+  onScrollPositionChange,
 }) {
   const scrollContainerRef = useRef(null);
   const artboardRef = useRef(null);
+  const scrollTimerRef = useRef(null);
   const [guides, setGuides] = useState([]);
   const [marquee, setMarquee] = useState(null);
   const [spacePressed, setSpacePressed] = useState(false);
+
+  useEffect(() => {
+    if (!restoredScroll || !scrollContainerRef.current) return;
+    const container = scrollContainerRef.current;
+    const raf = window.requestAnimationFrame(() => {
+      container.scrollLeft = restoredScroll.left || 0;
+      container.scrollTop = restoredScroll.top || 0;
+    });
+    return () => window.cancelAnimationFrame(raf);
+  }, [restoredScroll]);
+
+  useEffect(() => {
+    return () => {
+      if (scrollTimerRef.current) {
+        window.clearTimeout(scrollTimerRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     const onKeyDown = (e) => {
@@ -562,6 +583,18 @@ export default function CertificateCanvas({
         className={`flex-1 overflow-auto p-8 sm:p-12 flex items-center justify-center panel-scroll select-none ${
           isPanMode ? "cursor-grab active:cursor-grabbing" : ""
         }`}
+        onScroll={(e) => {
+          if (!onScrollPositionChange) return;
+          const target = e.currentTarget;
+          const left = target.scrollLeft;
+          const top = target.scrollTop;
+          if (scrollTimerRef.current) {
+            window.clearTimeout(scrollTimerRef.current);
+          }
+          scrollTimerRef.current = window.setTimeout(() => {
+            onScrollPositionChange({ left, top });
+          }, 150);
+        }}
         onPointerDown={handleWorkspacePointerDown}
       >
         <div

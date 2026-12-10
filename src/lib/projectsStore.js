@@ -59,17 +59,66 @@ export async function loadLargeProjectPayload(projectId) {
 }
 
 const DRAFT_LOCAL_PREFIX = "certimi.draft.v1.";
+const UI_SESSION_PREFIX = "certimi.ui_session.v1.";
+export const DRAFT_SCHEMA_VERSION = 1;
+
+export function saveUiSessionState(draftKey, uiState) {
+  if (typeof window === "undefined" || !draftKey || !uiState) return false;
+  try {
+    const payload = {
+      version: DRAFT_SCHEMA_VERSION,
+      ...uiState,
+      updatedAt: Date.now(),
+    };
+    window.localStorage.setItem(
+      `${UI_SESSION_PREFIX}${draftKey}`,
+      JSON.stringify(payload)
+    );
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function loadUiSessionState(draftKey) {
+  if (typeof window === "undefined" || !draftKey) return null;
+  try {
+    const raw = window.localStorage.getItem(`${UI_SESSION_PREFIX}${draftKey}`);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object") return null;
+    if (parsed.version && parsed.version !== DRAFT_SCHEMA_VERSION) {
+      return null;
+    }
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+export function clearUiSessionState(draftKey) {
+  if (typeof window === "undefined" || !draftKey) return;
+  try {
+    window.localStorage.removeItem(`${UI_SESSION_PREFIX}${draftKey}`);
+  } catch {
+    // Ignore storage errors
+  }
+}
 
 export async function saveEditorDraft(draftKey, payload) {
   if (typeof window === "undefined" || !draftKey || !payload) return false;
+  const versioned = {
+    version: DRAFT_SCHEMA_VERSION,
+    ...payload,
+  };
   const fullKey = `${DRAFT_LOCAL_PREFIX}${draftKey}`;
-  const idbSaved = await saveLargeProjectPayload(fullKey, payload);
+  const idbSaved = await saveLargeProjectPayload(fullKey, versioned);
   if (idbSaved) {
     return true;
   }
   // Fallback to localStorage if IndexedDB is unavailable
   try {
-    window.localStorage.setItem(fullKey, JSON.stringify(payload));
+    window.localStorage.setItem(fullKey, JSON.stringify(versioned));
     return true;
   } catch {
     return false;
@@ -81,13 +130,17 @@ export async function loadEditorDraft(draftKey) {
   const fullKey = `${DRAFT_LOCAL_PREFIX}${draftKey}`;
   const idbData = await loadLargeProjectPayload(fullKey);
   if (idbData && typeof idbData === "object") {
-    return idbData;
+    if (!idbData.version || idbData.version === DRAFT_SCHEMA_VERSION) {
+      return idbData;
+    }
   }
   try {
     const raw = window.localStorage.getItem(fullKey);
     if (!raw) return null;
     const parsed = JSON.parse(raw);
-    return parsed && typeof parsed === "object" ? parsed : null;
+    if (!parsed || typeof parsed !== "object") return null;
+    if (parsed.version && parsed.version !== DRAFT_SCHEMA_VERSION) return null;
+    return parsed;
   } catch {
     return null;
   }
@@ -95,6 +148,7 @@ export async function loadEditorDraft(draftKey) {
 
 export async function clearEditorDraft(draftKey) {
   if (typeof window === "undefined" || !draftKey) return;
+  clearUiSessionState(draftKey);
   const fullKey = `${DRAFT_LOCAL_PREFIX}${draftKey}`;
   try {
     window.localStorage.removeItem(fullKey);

@@ -19,7 +19,9 @@ import {
   clearEditorDraft,
   loadEditorDraft,
   loadLargeProjectPayload,
+  loadUiSessionState,
   saveEditorDraft,
+  saveUiSessionState,
   useProjectsStore,
   useSettingsStore,
 } from "@/lib/projectsStore";
@@ -177,6 +179,8 @@ export default function EditorWorkspace({
   const draftHydratedRef = useRef(false);
 
   const [zoom, setZoom] = useState(0.85);
+  const [canvasScroll, setCanvasScroll] = useState({ left: 0, top: 0 });
+  const [restoredScroll, setRestoredScroll] = useState(null);
   const [showGrid, setShowGrid] = useState(Boolean(settings.showGridByDefault));
   const [snapToGrid, setSnapToGrid] = useState(false);
   const [justSaved, setJustSaved] = useState(false);
@@ -199,6 +203,8 @@ export default function EditorWorkspace({
       let restoredDataset = null;
       let restoredMappings = null;
       let restoredRecordIdx = null;
+      let restoredSelectedIds = null;
+      let restoredScrollPos = null;
 
       if (initialDoc.hasExternalPayload) {
         const payload = await loadLargeProjectPayload(initialDoc.id);
@@ -219,6 +225,8 @@ export default function EditorWorkspace({
       }
 
       const draft = await loadEditorDraft(draftKey);
+      const uiSession = loadUiSessionState(draftKey);
+
       if (!cancelled && draft && typeof draft === "object") {
         if (typeof draft.projectId === "string" && draft.projectId.trim()) {
           setProjectId(draft.projectId);
@@ -258,6 +266,22 @@ export default function EditorWorkspace({
         if (typeof draft.selectedRecordIndex === "number") {
           restoredRecordIdx = draft.selectedRecordIndex;
         }
+        if (Array.isArray(draft.selectedIds)) {
+          restoredSelectedIds = draft.selectedIds;
+        }
+        if (typeof draft.zoom === "number" && draft.zoom >= 0.25 && draft.zoom <= 2) {
+          setZoom(draft.zoom);
+        }
+        if (
+          draft.canvasScroll &&
+          typeof draft.canvasScroll.left === "number" &&
+          typeof draft.canvasScroll.top === "number"
+        ) {
+          restoredScrollPos = draft.canvasScroll;
+        }
+        if (draft.activeTool === "select" || draft.activeTool === "pan") {
+          setActiveTool(draft.activeTool);
+        }
         if (typeof draft.showGrid === "boolean") {
           setShowGrid(draft.showGrid);
         }
@@ -273,11 +297,63 @@ export default function EditorWorkspace({
         }
       }
 
+      // Overlay most recent lightweight UI session state from localStorage
+      if (!cancelled && uiSession && typeof uiSession === "object") {
+        if (Array.isArray(uiSession.selectedIds)) {
+          restoredSelectedIds = uiSession.selectedIds;
+        }
+        if (typeof uiSession.selectedRecordIndex === "number") {
+          restoredRecordIdx = uiSession.selectedRecordIndex;
+        }
+        if (
+          typeof uiSession.zoom === "number" &&
+          uiSession.zoom >= 0.25 &&
+          uiSession.zoom <= 2
+        ) {
+          setZoom(uiSession.zoom);
+        }
+        if (
+          uiSession.canvasScroll &&
+          typeof uiSession.canvasScroll.left === "number" &&
+          typeof uiSession.canvasScroll.top === "number"
+        ) {
+          restoredScrollPos = uiSession.canvasScroll;
+        }
+        if (uiSession.activeTool === "select" || uiSession.activeTool === "pan") {
+          setActiveTool(uiSession.activeTool);
+        }
+        if (typeof uiSession.showGrid === "boolean") {
+          setShowGrid(uiSession.showGrid);
+        }
+        if (typeof uiSession.snapToGrid === "boolean") {
+          setSnapToGrid(uiSession.snapToGrid);
+        }
+        if (
+          uiSession.rightTab === "data" ||
+          uiSession.rightTab === "components" ||
+          uiSession.rightTab === "layers"
+        ) {
+          setRightTab(uiSession.rightTab);
+        }
+        if (typeof uiSession.leftPanelOpen === "boolean") {
+          setLeftPanelOpen(uiSession.leftPanelOpen);
+        }
+        if (typeof uiSession.rightPanelOpen === "boolean") {
+          setRightPanelOpen(uiSession.rightPanelOpen);
+        }
+      }
+
       if (!cancelled) {
+        const finalElements = restoredElements || initialDoc.elements;
         if (restoredElements) {
           setElements(restoredElements);
           setHistory([restoredElements]);
           setHistoryIndex(0);
+        }
+        if (restoredSelectedIds !== null) {
+          const validIds = new Set(finalElements.map((el) => el.id));
+          setSelectedIds(restoredSelectedIds.filter((id) => validIds.has(id)));
+        } else if (restoredElements) {
           setSelectedIds(
             restoredElements[0]?.id ? [restoredElements[0].id] : []
           );
@@ -297,6 +373,10 @@ export default function EditorWorkspace({
           const maxIdx = Math.max(0, (restoredDataset?.rows?.length || 1) - 1);
           setSelectedRecordIndex(Math.max(0, Math.min(restoredRecordIdx, maxIdx)));
         }
+        if (restoredScrollPos) {
+          setCanvasScroll(restoredScrollPos);
+          setRestoredScroll({ ...restoredScrollPos, token: Date.now() });
+        }
         draftHydratedRef.current = true;
       }
     }
@@ -305,9 +385,38 @@ export default function EditorWorkspace({
     return () => {
       cancelled = true;
     };
-  }, [draftKey, initialDoc.hasExternalPayload, initialDoc.id]);
+  }, [draftKey, initialDoc.hasExternalPayload, initialDoc.id, initialDoc.elements]);
 
-  // Debounced auto-save to IndexedDB / LocalStorage whenever workspace state changes
+  // Immediate lightweight UI & viewport session persistence (localStorage)
+  useEffect(() => {
+    if (!draftHydratedRef.current) return;
+    saveUiSessionState(draftKey, {
+      selectedIds,
+      selectedRecordIndex,
+      zoom,
+      canvasScroll,
+      activeTool,
+      showGrid,
+      snapToGrid,
+      rightTab,
+      leftPanelOpen,
+      rightPanelOpen,
+    });
+  }, [
+    draftKey,
+    selectedIds,
+    selectedRecordIndex,
+    zoom,
+    canvasScroll,
+    activeTool,
+    showGrid,
+    snapToGrid,
+    rightTab,
+    leftPanelOpen,
+    rightPanelOpen,
+  ]);
+
+  // Debounced auto-save of full project data (elements, dataset, mappings) to IndexedDB
   useEffect(() => {
     if (!draftHydratedRef.current) return;
 
@@ -322,6 +431,10 @@ export default function EditorWorkspace({
       dataset,
       columnMappings,
       selectedRecordIndex,
+      selectedIds,
+      zoom,
+      canvasScroll,
+      activeTool,
       showGrid,
       snapToGrid,
       rightTab,
@@ -353,6 +466,10 @@ export default function EditorWorkspace({
     dataset,
     columnMappings,
     selectedRecordIndex,
+    selectedIds,
+    zoom,
+    canvasScroll,
+    activeTool,
     showGrid,
     snapToGrid,
     rightTab,
@@ -539,7 +656,7 @@ export default function EditorWorkspace({
 
   const handleResetWorkspace = useCallback(async () => {
     const confirmed = window.confirm(
-      "Start a fresh certificate? This clears your current workspace draft and imported participant data."
+      "Start a fresh certificate? This clears the active workspace draft and imported data (previously saved projects in Projects remain safe)."
     );
     if (!confirmed) return;
 
@@ -560,6 +677,10 @@ export default function EditorWorkspace({
     setDataset(null);
     setColumnMappings({});
     setSelectedRecordIndex(0);
+    setZoom(0.85);
+    setCanvasScroll({ left: 0, top: 0 });
+    setRestoredScroll({ left: 0, top: 0, token: Date.now() });
+    setActiveTool("select");
     setHistory([fresh.elements]);
     setHistoryIndex(0);
     setRightTab("data");
@@ -1193,6 +1314,8 @@ export default function EditorWorkspace({
           onZoomOut={() => setZoom((z) => Math.max(0.25, +(z - 0.1).toFixed(2)))}
           onZoomActual={() => setZoom(1)}
           onFitToScreen={handleFitToScreen}
+          restoredScroll={restoredScroll}
+          onScrollPositionChange={setCanvasScroll}
         />
 
         {/* RIGHT PANEL — Data, Components & Layers (Desktop) */}
