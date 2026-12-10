@@ -1,97 +1,32 @@
 import Papa from "papaparse";
 import * as XLSX from "xlsx";
-import { CERTIFICATE_FIELDS, SAMPLE_PLACEHOLDER_VALUES } from "./mockData";
+import {
+  evaluateMapping,
+  validateMappingConfig,
+} from "./mapping/mappingEngine";
+import { generateMappingSuggestions } from "./mapping/mappingSuggestions";
+import { extractPlaceholders } from "./mapping/placeholderParser";
+import {
+  getUnresolvedPlaceholders,
+  resolveCertificateText,
+} from "./mapping/participantPreview";
+
+export { extractPlaceholders };
 
 export const MAX_DATA_FILE_BYTES = 15 * 1024 * 1024; // 15 MB
 
-const HEADER_ALIASES = {
-  full_name: [
-    "full_name",
-    "fullname",
-    "name",
-    "participant",
-    "participant_name",
-    "recipient",
-    "recipient_name",
-    "student",
-    "student_name",
-    "attendee",
-  ],
-  course_name: [
-    "course_name",
-    "coursename",
-    "course",
-    "program",
-    "program_name",
-    "workshop",
-    "track",
-    "subject",
-  ],
-  event_name: [
-    "event_name",
-    "eventname",
-    "event",
-    "conference",
-    "summit",
-    "hackathon",
-    "session",
-  ],
-  organization: [
-    "organization",
-    "organisation",
-    "org",
-    "issuer",
-    "institution",
-    "company",
-    "academy",
-  ],
-  date: [
-    "date",
-    "issue_date",
-    "issued_date",
-    "completion_date",
-    "completed_at",
-    "issued_on",
-  ],
-  certificate_id: [
-    "certificate_id",
-    "cert_id",
-    "credential_id",
-    "id",
-    "code",
-    "serial",
-    "reference",
-  ],
-  signature: [
-    "signature",
-    "signatory",
-    "instructor",
-    "director",
-    "signer",
-  ],
-};
-
-function normalizeHeader(value) {
-  return String(value || "")
-    .trim()
-    .toLowerCase()
-    .replace(/[\s-]+/g, "_");
-}
-
 function cleanRowsAndHeaders(rawHeaders, rawRows) {
-  const headers = rawHeaders
-    .map((h, idx) => {
-      const trimmed = String(h ?? "").trim();
-      return trimmed || `Column_${idx + 1}`;
-    })
-    .filter((h, idx, arr) => arr.indexOf(h) === idx || h !== "");
+  const baseHeaders = rawHeaders.map((h, idx) => {
+    const trimmed = String(h ?? "").trim();
+    return trimmed || `Column_${idx + 1}`;
+  });
 
-  // Ensure unique header names
+  // Ensure unique header keys while preserving duplicate column distinction
   const seen = new Map();
-  const uniqueHeaders = headers.map((h) => {
+  const uniqueHeaders = baseHeaders.map((h) => {
     const count = seen.get(h) || 0;
     seen.set(h, count + 1);
-    return count === 0 ? h : `${h}_${count + 1}`;
+    return count === 0 ? h : `${h} (${count + 1})`;
   });
 
   const rows = [];
@@ -104,7 +39,8 @@ function cleanRowsAndHeaders(rawHeaders, rawRows) {
       const val = Array.isArray(row)
         ? row[idx]
         : row[rawKey] ?? row[header] ?? "";
-      const strVal = val === null || val === undefined ? "" : String(val).trim();
+      const strVal =
+        val === null || val === undefined ? "" : String(val).trim();
       if (strVal !== "") hasNonEmpty = true;
       cleaned[header] = strVal;
     });
@@ -182,7 +118,11 @@ export async function parseParticipantFile(file) {
       skipEmptyLines: "greedy",
     });
 
-    if (result.errors && result.errors.length > 0 && result.data.length === 0) {
+    if (
+      result.errors &&
+      result.errors.length > 0 &&
+      result.data.length === 0
+    ) {
       throw new Error(result.errors[0].message || "Malformed CSV file.");
     }
 
@@ -238,107 +178,58 @@ export async function parseParticipantFile(file) {
   };
 }
 
-export function extractPlaceholders(elements = []) {
-  const tokens = new Set();
-  const regex = /\{\{\s*([a-zA-Z0-9_.-]+)\s*\}\}/g;
-  for (const el of elements) {
-    if (!el.text) continue;
-    let match;
-    while ((match = regex.exec(el.text)) !== null) {
-      tokens.add(match[1]);
-    }
-  }
-  return Array.from(tokens);
-}
-
-export function suggestColumnMappings(headers = [], elements = []) {
-  const mappings = {};
-  const templateTokens = extractPlaceholders(elements);
-  const allTargetKeys = Array.from(
-    new Set([
-      ...CERTIFICATE_FIELDS.map((f) => f.key),
-      ...templateTokens,
-    ])
-  );
-
-  for (const header of headers) {
-    const norm = normalizeHeader(header);
-    let matchedKey = "";
-
-    // 1. Exact match to standard or template token
-    if (allTargetKeys.includes(norm)) {
-      matchedKey = norm;
-    } else {
-      // 2. Alias match
-      for (const [fieldKey, aliases] of Object.entries(HEADER_ALIASES)) {
-        if (aliases.includes(norm)) {
-          matchedKey = fieldKey;
-          break;
-        }
-      }
-    }
-
-    if (matchedKey && !Object.values(mappings).includes(matchedKey)) {
-      mappings[header] = matchedKey;
-    }
-  }
-
-  return mappings;
+export function suggestColumnMappings(headers = [], elements = [], existing = {}) {
+  const placeholders = extractPlaceholders(elements);
+  return generateMappingSuggestions(placeholders, headers, existing);
 }
 
 export function resolvePlaceholderText(
   text,
   record = null,
   mappings = {},
-  useSampleFallback = false
+  useSampleFallback = false,
+  headers = []
 ) {
-  if (!text) return "";
-
-  if (!record) {
-    if (!useSampleFallback) return text;
-    let sampleResult = text;
-    for (const [token, value] of Object.entries(SAMPLE_PLACEHOLDER_VALUES)) {
-      sampleResult = sampleResult.replaceAll(token, value);
-    }
-    return sampleResult;
-  }
-
-  // Build reverse lookup: targetFieldKey -> spreadsheetColumnName
-  const fieldToColumn = {};
-  for (const [column, fieldKey] of Object.entries(mappings || {})) {
-    if (fieldKey) {
-      fieldToColumn[fieldKey] = column;
-    }
-  }
-
-  return text.replace(/\{\{\s*([a-zA-Z0-9_.-]+)\s*\}\}/g, (full, key) => {
-    const mappedCol = fieldToColumn[key];
-    if (mappedCol && record[mappedCol] !== undefined && record[mappedCol] !== "") {
-      return String(record[mappedCol]);
-    }
-    if (record[key] !== undefined && record[key] !== "") {
-      return String(record[key]);
-    }
-    return full;
-  });
+  return resolveCertificateText(
+    text,
+    record,
+    mappings,
+    headers,
+    useSampleFallback
+  ).text;
 }
 
-export function validateParticipantRecords(headers, rows, mappings, elements) {
-  const activeTokens = extractPlaceholders(elements);
-  const mappedFields = new Set(Object.values(mappings || {}).filter(Boolean));
-  const unmappedTokens = activeTokens.filter((token) => !mappedFields.has(token));
+export function validateParticipantRecords(
+  headers = [],
+  rows = [],
+  mappings = {},
+  elements = []
+) {
+  const unresolved = getUnresolvedPlaceholders(elements, mappings, headers);
+  const placeholders = extractPlaceholders(elements);
 
-  const mappedColumns = Object.entries(mappings || {})
-    .filter(([, field]) => Boolean(field))
-    .map(([col]) => col);
+  const activeMappedConfigs = placeholders
+    .map((key) => ({ key, cfg: mappings[key] }))
+    .filter(
+      ({ cfg }) =>
+        cfg &&
+        cfg.type !== "unmapped" &&
+        validateMappingConfig(cfg, headers) !== "invalid"
+    );
 
   let missingCellCount = 0;
   const invalidRowIndices = new Set();
 
+  // Duplicate identifier detection (certificate_id or email)
+  const idConfig = mappings.certificate_id;
+  const idSeen = new Map();
+  const duplicateRowIndices = new Set();
+
   rows.forEach((row, idx) => {
     let rowHasMissing = false;
-    for (const col of mappedColumns) {
-      if (!row[col] || String(row[col]).trim() === "") {
+    for (const { cfg } of activeMappedConfigs) {
+      const res = evaluateMapping(cfg, row, headers);
+      if (res.isMissing && !res.isFallback) {
         missingCellCount += 1;
         rowHasMissing = true;
       }
@@ -346,15 +237,29 @@ export function validateParticipantRecords(headers, rows, mappings, elements) {
     if (rowHasMissing) {
       invalidRowIndices.add(idx);
     }
+
+    if (idConfig && idConfig.type !== "unmapped") {
+      const idVal = evaluateMapping(idConfig, row, headers).value;
+      if (idVal) {
+        if (idSeen.has(idVal)) {
+          duplicateRowIndices.add(idSeen.get(idVal));
+          duplicateRowIndices.add(idx);
+        } else {
+          idSeen.set(idVal, idx);
+        }
+      }
+    }
   });
 
   return {
     totalRecords: rows.length,
     totalColumns: headers.length,
-    unmappedTokens,
+    unresolvedPlaceholders: unresolved,
     missingCellCount,
     invalidRowCount: invalidRowIndices.size,
     invalidRowIndices,
+    duplicateIdCount: duplicateRowIndices.size,
+    duplicateRowIndices,
   };
 }
 
@@ -364,7 +269,11 @@ export function formatBytes(bytes) {
   return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
 }
 
-export function exportParsedDataAsCsv(headers, rows, filename = "participants.csv") {
+export function exportParsedDataAsCsv(
+  headers,
+  rows,
+  filename = "participants.csv"
+) {
   const data = rows.map((row) => headers.map((h) => row[h] ?? ""));
   const csv = Papa.unparse({ fields: headers, data });
   const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });

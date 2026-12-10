@@ -4,16 +4,19 @@ import { useMemo, useRef, useState } from "react";
 import * as XLSX from "xlsx";
 import {
   AlertTriangle,
+  Check,
   ChevronLeft,
   ChevronRight,
   Download,
   FileSpreadsheet,
+  Pencil,
+  Plus,
   RefreshCw,
   Search,
+  Sparkles,
   Trash2,
   Upload,
 } from "lucide-react";
-import { CERTIFICATE_FIELDS } from "@/lib/mockData";
 import {
   exportParsedDataAsCsv,
   extractPlaceholders,
@@ -23,14 +26,59 @@ import {
   suggestColumnMappings,
   validateParticipantRecords,
 } from "@/lib/participantData";
+import {
+  createEmptyMapping,
+  evaluateMapping,
+  validateMappingConfig,
+} from "@/lib/mapping/mappingEngine";
+import MappingEditorModal from "./MappingEditorModal";
 
 const PAGE_SIZE = 15;
+
+const STATUS_BADGE = {
+  mapped: {
+    label: "Mapped",
+    classes: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30",
+  },
+  suggested: {
+    label: "Suggested",
+    classes: "bg-[#3B82F6]/15 text-[#93C5FD] border-[#3B82F6]/35",
+  },
+  unmapped: {
+    label: "Unmapped",
+    classes: "bg-amber-500/15 text-amber-300 border-amber-500/30",
+  },
+  invalid: {
+    label: "Invalid",
+    classes: "bg-[#EF4444]/15 text-[#FCA5A5] border-[#EF4444]/35",
+  },
+};
+
+function getMappingTypeLabel(cfg) {
+  if (!cfg || cfg.type === "unmapped") return "Unmapped";
+  switch (cfg.type) {
+    case "single":
+      return "Single column";
+    case "composite":
+      return "Combined columns";
+    case "fixed":
+      return "Fixed text";
+    case "expression":
+      return `Operation (${cfg.expressionOp || "concat"})`;
+    default:
+      return "Unmapped";
+  }
+}
 
 export default function DataPanel({
   dataset,
   columnMappings = {},
   selectedRecordIndex = 0,
   elements = [],
+  editingPlaceholderKey = null,
+  onOpenMappingEditor,
+  onCloseMappingEditor,
+  onAddCustomPlaceholder,
   onDatasetLoaded,
   onRemoveDataset,
   onChangeMappings,
@@ -46,27 +94,22 @@ export default function DataPanel({
   const [error, setError] = useState(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [page, setPage] = useState(0);
-  const [customFieldDraft, setCustomFieldDraft] = useState("");
+  const [customFieldName, setCustomFieldName] = useState("");
 
-  const templateTokens = useMemo(() => extractPlaceholders(elements), [elements]);
+  const templatePlaceholders = useMemo(
+    () => extractPlaceholders(elements),
+    [elements]
+  );
 
-  const mappingOptions = useMemo(() => {
-    const map = new Map();
-    for (const f of CERTIFICATE_FIELDS) {
-      map.set(f.key, f.label);
-    }
-    for (const token of templateTokens) {
-      if (!map.has(token)) {
-        map.set(token, `Custom ({{${token}}})`);
+  const allPlaceholders = useMemo(() => {
+    const set = new Set(templatePlaceholders);
+    for (const key of Object.keys(columnMappings || {})) {
+      if (columnMappings[key] && columnMappings[key].type !== "unmapped") {
+        set.add(key);
       }
     }
-    for (const mapped of Object.values(columnMappings || {})) {
-      if (mapped && !map.has(mapped)) {
-        map.set(mapped, `Custom ({{${mapped}}})`);
-      }
-    }
-    return Array.from(map.entries()).map(([key, label]) => ({ key, label }));
-  }, [templateTokens, columnMappings]);
+    return Array.from(set);
+  }, [templatePlaceholders, columnMappings]);
 
   const validation = useMemo(() => {
     if (!dataset) return null;
@@ -115,7 +158,11 @@ export default function DataPanel({
         headers: parsed.headers,
         rows: parsed.rows,
       };
-      const suggested = suggestColumnMappings(parsed.headers, elements);
+      const suggested = suggestColumnMappings(
+        parsed.headers,
+        elements,
+        columnMappings
+      );
       setPage(0);
       setSearchQuery("");
       onDatasetLoaded(cleanDataset, suggested);
@@ -140,7 +187,11 @@ export default function DataPanel({
         headers: parsed.headers,
         rows: parsed.rows,
       };
-      const suggested = suggestColumnMappings(parsed.headers, elements);
+      const suggested = suggestColumnMappings(
+        parsed.headers,
+        elements,
+        columnMappings
+      );
       setPage(0);
       onDatasetLoaded(nextDataset, suggested);
     } catch (err) {
@@ -148,30 +199,43 @@ export default function DataPanel({
     }
   };
 
-  const handleMappingChange = (header, targetField) => {
-    const next = { ...columnMappings };
-    // Prevent duplicate mappings to the same certificate field
-    if (targetField) {
-      for (const [col, mapped] of Object.entries(next)) {
-        if (col !== header && mapped === targetField) {
-          delete next[col];
-        }
-      }
-      next[header] = targetField;
-    } else {
-      delete next[header];
-    }
-    onChangeMappings(next);
+  const handleSaveSingleMapping = (key, nextConfig) => {
+    onChangeMappings({
+      ...columnMappings,
+      [key]: nextConfig,
+    });
   };
 
-  const handleAddCustomMapping = (header) => {
-    const clean = customFieldDraft
+  const handleClearMapping = (key) => {
+    onChangeMappings({
+      ...columnMappings,
+      [key]: createEmptyMapping({ type: "unmapped", status: "unmapped" }),
+    });
+  };
+
+  const handleConfirmSuggestion = (key) => {
+    const existing = columnMappings[key];
+    if (!existing) return;
+    onChangeMappings({
+      ...columnMappings,
+      [key]: {
+        ...existing,
+        status: "mapped",
+        userDefined: true,
+      },
+    });
+  };
+
+  const handleCreateCustomField = (e) => {
+    e.preventDefault();
+    const clean = customFieldName
       .trim()
       .toLowerCase()
-      .replace(/[^a-z0-9_.-]/g, "_");
+      .replace(/\s+/g, "_")
+      .replace(/[^a-z0-9_.-]/g, "");
     if (!clean) return;
-    handleMappingChange(header, clean);
-    setCustomFieldDraft("");
+    onAddCustomPlaceholder(clean);
+    setCustomFieldName("");
   };
 
   const filePicker = (
@@ -265,7 +329,11 @@ export default function DataPanel({
   }
 
   const totalRecords = dataset.rows.length;
-  const safeRecordIdx = Math.max(0, Math.min(selectedRecordIndex, totalRecords - 1));
+  const safeRecordIdx = Math.max(
+    0,
+    Math.min(selectedRecordIndex, totalRecords - 1)
+  );
+  const currentRecord = dataset.rows[safeRecordIdx] || null;
 
   return (
     <div className="space-y-4">
@@ -334,9 +402,7 @@ export default function DataPanel({
           </label>
         )}
 
-        {error && (
-          <p className="text-[11px] text-[#FCA5A5]">{error}</p>
-        )}
+        {error && <p className="text-[11px] text-[#FCA5A5]">{error}</p>}
       </div>
 
       {/* Live Participant Navigator */}
@@ -368,12 +434,15 @@ export default function DataPanel({
               aria-label="Select participant record"
               className="h-7 flex-1 min-w-0 rounded border border-[#252D3A] bg-[#111827] px-2 text-xs text-[#F9FAFB] focus:border-[#3B82F6] focus:outline-none"
             >
-              {dataset.rows.slice(0, 200).map((row, idx) => {
-                const primaryCol =
-                  Object.entries(columnMappings).find(
-                    ([, field]) => field === "full_name"
-                  )?.[0] || dataset.headers[0];
-                const label = row[primaryCol] || `Record ${idx + 1}`;
+              {dataset.rows.slice(0, 300).map((row, idx) => {
+                const nameEval = columnMappings.full_name
+                  ? evaluateMapping(
+                      columnMappings.full_name,
+                      row,
+                      dataset.headers
+                    ).value
+                  : "";
+                const label = nameEval || row[dataset.headers[0]] || `Record ${idx + 1}`;
                 return (
                   <option key={idx} value={idx}>
                     #{idx + 1} — {label}
@@ -397,18 +466,28 @@ export default function DataPanel({
         </div>
       )}
 
-      {/* Validation Status */}
+      {/* Unresolved & Validation Summary */}
       {validation &&
-        (validation.unmappedTokens.length > 0 ||
-          validation.missingCellCount > 0) && (
-          <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-2.5 text-[11px] text-amber-200 space-y-1">
-            {validation.unmappedTokens.length > 0 && (
-              <p>
-                Unmapped certificate placeholders:{" "}
-                <span className="font-mono">
-                  {validation.unmappedTokens.map((t) => `{{${t}}}`).join(", ")}
-                </span>
-              </p>
+        (validation.unresolvedPlaceholders.length > 0 ||
+          validation.missingCellCount > 0 ||
+          validation.duplicateIdCount > 0) && (
+          <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-2.5 text-[11px] text-amber-200 space-y-1.5">
+            {validation.unresolvedPlaceholders.length > 0 && (
+              <div>
+                <p className="font-medium">Unresolved placeholders:</p>
+                <div className="mt-1 flex flex-wrap gap-1">
+                  {validation.unresolvedPlaceholders.map((item) => (
+                    <button
+                      key={item.key}
+                      type="button"
+                      onClick={() => onOpenMappingEditor(item.key)}
+                      className="rounded border border-amber-400/40 bg-amber-500/15 px-1.5 py-0.5 font-mono text-[10px] text-amber-200 hover:bg-amber-500/25 cursor-pointer"
+                    >
+                      {`{{${item.key}}}`}
+                    </button>
+                  ))}
+                </div>
+              </div>
             )}
             {validation.missingCellCount > 0 && (
               <p>
@@ -416,99 +495,163 @@ export default function DataPanel({
                 {validation.missingCellCount} missing mapped value(s).
               </p>
             )}
+            {validation.duplicateIdCount > 0 && (
+              <p>
+                {validation.duplicateIdCount} record(s) share duplicate
+                certificate IDs.
+              </p>
+            )}
           </div>
         )}
 
-      {/* Column Mapping Section */}
-      <div className="space-y-2">
+      {/* Placeholder-First Mapping Section */}
+      <div className="space-y-2.5">
         <div className="flex items-center justify-between">
           <h3 className="text-xs font-semibold uppercase tracking-wider text-[#9CA3AF]">
-            Column Mapping
+            Placeholder Mappings
           </h3>
-          <span className="text-[11px] text-[#6B7280]">
-            {Object.keys(columnMappings).length}/{dataset.headers.length} mapped
-          </span>
+          <button
+            type="button"
+            onClick={() => {
+              const refreshed = suggestColumnMappings(
+                dataset.headers,
+                elements,
+                columnMappings
+              );
+              onChangeMappings(refreshed);
+            }}
+            className="inline-flex items-center gap-1 text-[11px] font-medium text-[#60A5FA] hover:underline cursor-pointer"
+            title="Auto-detect matching & composite columns"
+          >
+            <Sparkles className="h-3 w-3" />
+            <span>Auto-detect</span>
+          </button>
         </div>
 
-        <div className="space-y-1.5">
-          {dataset.headers.map((header) => {
-            const currentField = columnMappings[header] || "";
-            return (
-              <div
-                key={header}
-                className="flex items-center justify-between gap-2 rounded-lg border border-[#252D3A] bg-[#161B26] px-2.5 py-1.5"
-              >
-                <span
-                  className="min-w-0 flex-1 truncate font-mono text-[11px] text-[#F9FAFB]"
-                  title={header}
-                >
-                  {header}
-                </span>
-                <select
-                  value={currentField}
-                  onChange={(e) => {
-                    if (e.target.value === "__custom__") {
-                      const customKey = window.prompt(
-                        "Enter custom placeholder key (e.g. score, mentor):"
-                      );
-                      if (customKey) {
-                        const clean = customKey
-                          .trim()
-                          .toLowerCase()
-                          .replace(/[^a-z0-9_.-]/g, "_");
-                        if (clean) handleMappingChange(header, clean);
-                      }
-                      return;
-                    }
-                    handleMappingChange(header, e.target.value);
-                  }}
-                  aria-label={`Map column ${header}`}
-                  className={`h-7 w-36 shrink-0 rounded border px-1.5 text-[11px] focus:border-[#3B82F6] focus:outline-none ${
-                    currentField
-                      ? "border-[#3B82F6]/50 bg-[#0D1117] text-[#60A5FA]"
-                      : "border-[#252D3A] bg-[#0D1117] text-[#9CA3AF]"
-                  }`}
-                >
-                  <option value="">Unmapped</option>
-                  {mappingOptions.map((opt) => (
-                    <option key={opt.key} value={opt.key}>
-                      {opt.label}
-                    </option>
-                  ))}
-                  <option value="__custom__">+ Custom field...</option>
-                </select>
-              </div>
-            );
-          })}
-        </div>
+        {allPlaceholders.length === 0 ? (
+          <p className="rounded-lg border border-dashed border-[#252D3A] bg-[#161B26] p-3 text-center text-[11px] text-[#9CA3AF]">
+            No {"{{placeholders}}"} detected on the certificate yet. Add a
+            placeholder component or create a custom field below.
+          </p>
+        ) : (
+          <div className="space-y-2">
+            {allPlaceholders.map((key) => {
+              const cfg =
+                columnMappings[key] ||
+                createEmptyMapping({ type: "unmapped", status: "unmapped" });
+              const status = validateMappingConfig(cfg, dataset.headers);
+              const badge = STATUS_BADGE[status] || STATUS_BADGE.unmapped;
+              const sampleEval = evaluateMapping(
+                cfg,
+                currentRecord,
+                dataset.headers
+              );
 
-        {/* Quick custom field input */}
-        <div className="flex items-center gap-1.5 pt-1">
+              return (
+                <div
+                  key={key}
+                  className="rounded-lg border border-[#252D3A] bg-[#161B26] p-2.5 space-y-1.5"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="truncate font-mono text-xs font-semibold text-[#F9FAFB]">
+                      {`{{${key}}}`}
+                    </span>
+                    <span
+                      className={`inline-flex items-center rounded border px-1.5 py-0.5 text-[10px] font-medium ${badge.classes}`}
+                    >
+                      {badge.label}
+                    </span>
+                  </div>
+
+                  <div className="text-[11px] text-[#9CA3AF] space-y-0.5">
+                    <p>
+                      <span className="text-[#6B7280]">Type:</span>{" "}
+                      {getMappingTypeLabel(cfg)}
+                    </p>
+                    {cfg.type !== "unmapped" && cfg.type !== "fixed" && (
+                      <p className="truncate">
+                        <span className="text-[#6B7280]">Source:</span>{" "}
+                        <span className="font-mono text-[#E5E7EB]">
+                          {(cfg.sourceColumns || []).join(" + ") || "None"}
+                        </span>
+                      </p>
+                    )}
+                    <p className="truncate">
+                      <span className="text-[#6B7280]">Sample:</span>{" "}
+                      <span
+                        className={
+                          sampleEval.isUnmapped
+                            ? "text-amber-300"
+                            : "text-[#F9FAFB] font-medium"
+                        }
+                      >
+                        {sampleEval.isUnmapped
+                          ? "Unmapped"
+                          : sampleEval.value || "(Empty)"}
+                      </span>
+                    </p>
+                  </div>
+
+                  <div className="flex items-center justify-end gap-1.5 pt-1 border-t border-[#252D3A]/80">
+                    {status === "suggested" && (
+                      <button
+                        type="button"
+                        onClick={() => handleConfirmSuggestion(key)}
+                        className="inline-flex h-6 items-center gap-1 rounded border border-emerald-500/40 bg-emerald-500/15 px-2 text-[10px] font-medium text-emerald-300 hover:bg-emerald-500/25 cursor-pointer"
+                      >
+                        <Check className="h-3 w-3" />
+                        <span>Confirm</span>
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => onOpenMappingEditor(key)}
+                      className="inline-flex h-6 items-center gap-1 rounded border border-[#252D3A] bg-[#111827] px-2 text-[10px] font-medium text-[#F9FAFB] hover:border-[#3B82F6] hover:text-[#60A5FA] cursor-pointer"
+                    >
+                      <Pencil className="h-2.5 w-2.5" />
+                      <span>Edit</span>
+                    </button>
+                    {cfg.type !== "unmapped" && (
+                      <button
+                        type="button"
+                        onClick={() => handleClearMapping(key)}
+                        className="inline-flex h-6 items-center justify-center rounded border border-[#252D3A] bg-[#111827] px-1.5 text-[10px] text-[#9CA3AF] hover:text-[#F87171] cursor-pointer"
+                        title="Clear mapping"
+                        aria-label={`Clear mapping for ${key}`}
+                      >
+                        <Trash2 className="h-3 w-3" />
+                      </button>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        {/* Create Custom Placeholder */}
+        <form onSubmit={handleCreateCustomField} className="flex items-center gap-1.5 pt-1">
           <input
             type="text"
-            value={customFieldDraft}
-            onChange={(e) => setCustomFieldDraft(e.target.value)}
-            placeholder="Custom field key..."
+            value={customFieldName}
+            onChange={(e) => setCustomFieldName(e.target.value)}
+            placeholder="New custom field (e.g. department)"
+            aria-label="New custom placeholder name"
             className="h-7 flex-1 rounded border border-[#252D3A] bg-[#0D1117] px-2 text-[11px] text-[#F9FAFB] placeholder:text-[#6B7280] focus:border-[#3B82F6] focus:outline-none"
           />
           <button
-            type="button"
-            disabled={!customFieldDraft.trim()}
-            onClick={() => {
-              const firstUnmapped = dataset.headers.find(
-                (h) => !columnMappings[h]
-              );
-              if (firstUnmapped) handleAddCustomMapping(firstUnmapped);
-            }}
-            className="h-7 rounded border border-[#252D3A] bg-[#161B26] px-2 text-[11px] text-[#9CA3AF] hover:text-[#F9FAFB] disabled:opacity-40 cursor-pointer"
+            type="submit"
+            disabled={!customFieldName.trim()}
+            className="inline-flex h-7 items-center gap-1 rounded border border-[#252D3A] bg-[#161B26] px-2 text-[11px] font-medium text-[#60A5FA] hover:border-[#3B82F6] disabled:opacity-40 cursor-pointer"
           >
-            Map next
+            <Plus className="h-3 w-3" />
+            <span>Add</span>
           </button>
-        </div>
+        </form>
       </div>
 
       {/* Data Preview Table */}
-      <div className="space-y-2">
+      <div className="space-y-2 pt-1 border-t border-[#252D3A]">
         <div className="flex items-center justify-between gap-2">
           <h3 className="text-xs font-semibold uppercase tracking-wider text-[#9CA3AF]">
             Records Preview
@@ -553,7 +696,11 @@ export default function DataPanel({
               <tr className="border-b border-[#252D3A] bg-[#161B26] text-[#9CA3AF]">
                 <th className="px-2 py-1.5 font-medium w-8">#</th>
                 {dataset.headers.slice(0, 4).map((h) => (
-                  <th key={h} className="px-2 py-1.5 font-medium truncate max-w-[90px]">
+                  <th
+                    key={h}
+                    className="px-2 py-1.5 font-medium truncate max-w-[90px]"
+                    title={h}
+                  >
                     {h}
                   </th>
                 ))}
@@ -563,6 +710,8 @@ export default function DataPanel({
               {pageRows.map(({ row, originalIndex }) => {
                 const isSelected = originalIndex === safeRecordIdx;
                 const isInvalid = validation?.invalidRowIndices.has(originalIndex);
+                const isDup = validation?.duplicateRowIndices.has(originalIndex);
+
                 return (
                   <tr
                     key={originalIndex}
@@ -573,7 +722,7 @@ export default function DataPanel({
                         : "text-[#E5E7EB] hover:bg-[#161B26]"
                     }`}
                   >
-                    <td className="px-2 py-1.5 font-mono text-[10px] text-[#6B7280]">
+                    <td className="px-2 py-1.5 font-mono text-[10px] text-[#6B7280] whitespace-nowrap">
                       {originalIndex + 1}
                       {isInvalid && (
                         <span
@@ -581,10 +730,15 @@ export default function DataPanel({
                           title="Missing mapped value"
                         />
                       )}
+                      {isDup && (
+                        <span
+                          className="ml-1 inline-block h-1.5 w-1.5 rounded-full bg-[#F87171]"
+                          title="Duplicate certificate identifier"
+                        />
+                      )}
                     </td>
                     {dataset.headers.slice(0, 4).map((header) => {
                       const val = row[header] ?? "";
-                      const isMissing = val === "" && Boolean(columnMappings[header]);
                       return (
                         <td key={header} className="px-1.5 py-1 max-w-[100px]">
                           <input
@@ -595,15 +749,15 @@ export default function DataPanel({
                               onSelectRecordIndex(originalIndex);
                             }}
                             onChange={(e) =>
-                              onUpdateRecordCell(originalIndex, header, e.target.value)
+                              onUpdateRecordCell(
+                                originalIndex,
+                                header,
+                                e.target.value
+                              )
                             }
-                            placeholder={isMissing ? "Missing" : "—"}
+                            placeholder="—"
                             aria-label={`Row ${originalIndex + 1} ${header}`}
-                            className={`w-full truncate rounded px-1 py-0.5 text-[11px] bg-transparent focus:bg-[#111827] focus:outline-none focus:ring-1 focus:ring-[#3B82F6] ${
-                              isMissing
-                                ? "placeholder:text-amber-400/80 ring-1 ring-amber-500/40"
-                                : "placeholder:text-[#6B7280]"
-                            }`}
+                            className="w-full truncate rounded px-1 py-0.5 text-[11px] bg-transparent placeholder:text-[#6B7280] focus:bg-[#111827] focus:outline-none focus:ring-1 focus:ring-[#3B82F6]"
                           />
                         </td>
                       );
@@ -615,7 +769,6 @@ export default function DataPanel({
           </table>
         </div>
 
-        {/* Pagination */}
         {totalPages > 1 && (
           <div className="flex items-center justify-between text-[11px] text-[#9CA3AF]">
             <span>
@@ -642,6 +795,21 @@ export default function DataPanel({
           </div>
         )}
       </div>
+
+      {/* Mapping Editor Modal */}
+      <MappingEditorModal
+        key={editingPlaceholderKey || "closed"}
+        open={Boolean(editingPlaceholderKey)}
+        placeholderKey={editingPlaceholderKey}
+        initialConfig={
+          editingPlaceholderKey ? columnMappings[editingPlaceholderKey] : null
+        }
+        headers={dataset.headers}
+        sampleRecord={currentRecord}
+        onSave={handleSaveSingleMapping}
+        onClear={handleClearMapping}
+        onClose={onCloseMappingEditor}
+      />
     </div>
   );
 }

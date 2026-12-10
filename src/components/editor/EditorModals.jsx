@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import Button from "@/components/ui/Button";
 import { CertificateElementContent } from "@/components/templates/CertificatePreview";
+import { getUnresolvedPlaceholders } from "@/lib/mapping/participantPreview";
 
 export function PreviewModal({
   open,
@@ -168,6 +169,7 @@ export function PreviewModal({
                       replacePlaceholders={mode === "data" && !hasDataset}
                       activeRecord={activeRecord}
                       columnMappings={columnMappings}
+                      headers={dataset?.headers || []}
                     />
                   </div>
                 ))}
@@ -184,12 +186,19 @@ export function ExportModal({
   onClose,
   projectName,
   canvasDimensions,
-  elementCount,
-  recordCount = 0,
+  elements = [],
+  dataset = null,
+  columnMappings = {},
+  onOpenMappingEditor,
 }) {
+  const recordCount = dataset?.rows?.length || 0;
   const [format, setFormat] = useState(recordCount > 0 ? "zip" : "pdf");
 
   if (!open) return null;
+
+  const unresolved = dataset
+    ? getUnresolvedPlaceholders(elements, columnMappings, dataset.headers)
+    : [];
 
   return (
     <div
@@ -228,7 +237,7 @@ export function ExportModal({
             <p>
               <span className="font-medium text-[#F9FAFB]">Canvas:</span>{" "}
               {canvasDimensions?.width ?? 842} × {canvasDimensions?.height ?? 595} px ·{" "}
-              {elementCount} layers
+              {elements.length} layers
             </p>
             <p>
               <span className="font-medium text-[#F9FAFB]">Participants:</span>{" "}
@@ -284,6 +293,29 @@ export function ExportModal({
               </button>
             </div>
           </div>
+
+          {unresolved.length > 0 && (
+            <div className="rounded-lg border border-amber-500/35 bg-amber-500/10 px-3.5 py-2.5 text-xs text-amber-200 space-y-1.5">
+              <p className="font-medium">
+                {unresolved.length} unresolved placeholder(s) detected:
+              </p>
+              <div className="flex flex-wrap gap-1">
+                {unresolved.map((u) => (
+                  <button
+                    key={u.key}
+                    type="button"
+                    onClick={() => {
+                      onClose();
+                      if (onOpenMappingEditor) onOpenMappingEditor(u.key);
+                    }}
+                    className="rounded border border-amber-400/40 bg-amber-500/15 px-1.5 py-0.5 font-mono text-[11px] hover:bg-amber-500/25 cursor-pointer"
+                  >
+                    {`{{${u.key}}}`} ({u.reason})
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
 
           <div className="rounded-lg border border-[#3B82F6]/35 bg-[#3B82F6]/10 px-3.5 py-2.5 text-xs text-[#93C5FD] leading-relaxed">
             Your certificate template, uploaded media, and mapped participant

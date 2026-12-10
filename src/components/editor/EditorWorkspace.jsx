@@ -13,6 +13,8 @@ import {
   alignElements,
   createUniqueId,
 } from "@/lib/canvasGeometry";
+import { migrateLegacyMappings } from "@/lib/mapping/mappingEngine";
+import { suggestColumnMappings } from "@/lib/participantData";
 import {
   loadLargeProjectPayload,
   useProjectsStore,
@@ -62,7 +64,10 @@ function resolveInitialDocument(templateId, projectId, storedProjects, settings)
           ? structuredClone(project.elements)
           : structuredClone(template.elements),
         dataset: project.dataset || null,
-        columnMappings: project.columnMappings || {},
+        columnMappings: migrateLegacyMappings(
+          project.columnMappings || {},
+          project.dataset?.headers || []
+        ),
         selectedRecordIndex: project.selectedRecordIndex ?? 0,
         hasExternalPayload: Boolean(project.hasExternalPayload),
       };
@@ -153,6 +158,7 @@ export default function EditorWorkspace({
   const [selectedRecordIndex, setSelectedRecordIndex] = useState(
     initialDoc.selectedRecordIndex
   );
+  const [editingPlaceholderKey, setEditingPlaceholderKey] = useState(null);
 
   // History stack
   const [history, setHistory] = useState([initialDoc.elements]);
@@ -185,7 +191,14 @@ export default function EditorWorkspace({
         setHistoryIndex(0);
       }
       if (payload.dataset) setDataset(payload.dataset);
-      if (payload.columnMappings) setColumnMappings(payload.columnMappings);
+      if (payload.columnMappings) {
+        setColumnMappings(
+          migrateLegacyMappings(
+            payload.columnMappings,
+            payload.dataset?.headers || []
+          )
+        );
+      }
       if (typeof payload.selectedRecordIndex === "number") {
         setSelectedRecordIndex(payload.selectedRecordIndex);
       }
@@ -548,6 +561,63 @@ export default function EditorWorkspace({
     setActiveTool("select");
   };
 
+  const handleAddCustomPlaceholder = (key) => {
+    const id = createUniqueId(`custom-${key}`);
+    const width = 280;
+    const height = 34;
+    const newElement = {
+      id,
+      name: key.replace(/_/g, " "),
+      type: "placeholder",
+      componentKey: key,
+      shapeKind: null,
+      groupId: null,
+      x: Math.max(16, Math.round((canvasDimensions.width - width) / 2)),
+      y: Math.max(16, Math.round((canvasDimensions.height - height) / 2)),
+      width,
+      height,
+      rotation: 0,
+      locked: false,
+      visible: true,
+      aspectLocked: false,
+      opacity: 100,
+      text: `{{${key}}}`,
+      fontFamily: "var(--font-geist-sans), system-ui, sans-serif",
+      fontSize: 16,
+      fontWeight: "600",
+      fontStyle: "normal",
+      textDecoration: "none",
+      textAlign: "center",
+      lineHeight: 1.35,
+      letterSpacing: 0,
+      textTransform: "none",
+      textOutlineWidth: 0,
+      textOutlineColor: "#FFFFFF",
+      color: "#111827",
+      backgroundColor: "transparent",
+      borderWidth: 0,
+      borderColor: "#E5E7EB",
+      borderStyle: "solid",
+      borderRadius: 0,
+      shadow: "none",
+      src: null,
+      objectFit: "contain",
+      cropX: 50,
+      cropY: 50,
+      cropZoom: 100,
+    };
+
+    const nextElements = [...elements, newElement];
+    commitElements(nextElements);
+    setSelectedIds([id]);
+
+    if (dataset?.headers?.length) {
+      setColumnMappings((prev) =>
+        suggestColumnMappings(dataset.headers, nextElements, prev)
+      );
+    }
+  };
+
   const handleUploadImageElement = (imageResult) => {
     const id = createUniqueId("img");
     const natW = imageResult.naturalWidth || 180;
@@ -673,6 +743,13 @@ export default function EditorWorkspace({
             columnMappings={columnMappings}
             selectedRecordIndex={selectedRecordIndex}
             elements={elements}
+            editingPlaceholderKey={editingPlaceholderKey}
+            onOpenMappingEditor={(key) => {
+              setRightTab("data");
+              setEditingPlaceholderKey(key);
+            }}
+            onCloseMappingEditor={() => setEditingPlaceholderKey(null)}
+            onAddCustomPlaceholder={handleAddCustomPlaceholder}
             onDatasetLoaded={(nextDataset, nextMappings) => {
               setDataset(nextDataset);
               setColumnMappings(nextMappings);
@@ -894,6 +971,11 @@ export default function EditorWorkspace({
           showPlaceholderBadges={settings.showPlaceholderBadges}
           activeRecord={activeRecord}
           columnMappings={columnMappings}
+          headers={dataset?.headers || []}
+          onClickUnresolved={(key) => {
+            setRightTab("data");
+            setEditingPlaceholderKey(key);
+          }}
           editingId={editingId}
           onStartInlineEdit={(id) => setEditingId(id)}
           onFinishInlineEdit={(latestElements) => {
@@ -1017,8 +1099,13 @@ export default function EditorWorkspace({
         onClose={() => setExportOpen(false)}
         projectName={projectName}
         canvasDimensions={canvasDimensions}
-        elementCount={elements.length}
-        recordCount={dataset?.rows?.length || 0}
+        elements={elements}
+        dataset={dataset}
+        columnMappings={columnMappings}
+        onOpenMappingEditor={(key) => {
+          setRightTab("data");
+          setEditingPlaceholderKey(key);
+        }}
       />
     </div>
   );

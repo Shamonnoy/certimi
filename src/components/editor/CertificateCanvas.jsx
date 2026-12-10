@@ -45,6 +45,8 @@ export default function CertificateCanvas({
   showPlaceholderBadges,
   activeRecord = null,
   columnMappings = {},
+  headers = [],
+  onClickUnresolved,
   editingId,
   onStartInlineEdit,
   onFinishInlineEdit,
@@ -672,6 +674,8 @@ export default function CertificateCanvas({
                         showPlaceholderBadge={showPlaceholderBadges}
                         activeRecord={activeRecord}
                         columnMappings={columnMappings}
+                        headers={headers}
+                        onClickUnresolved={onClickUnresolved}
                       />
                     )}
 

@@ -5,18 +5,20 @@ import {
   CANVAS_DIMENSIONS,
   CERTIFICATE_TEMPLATES,
 } from "@/lib/mockData";
-import { resolvePlaceholderText } from "@/lib/participantData";
+import { resolveCertificateText } from "@/lib/mapping/participantPreview";
 
 export function formatElementText(
   text,
   replacePlaceholders = false,
   activeRecord = null,
-  columnMappings = {}
+  columnMappings = {},
+  headers = []
 ) {
-  return resolvePlaceholderText(
+  return resolveCertificateText(
     text,
     activeRecord,
     columnMappings,
+    headers,
     replacePlaceholders
   );
 }
@@ -34,13 +36,17 @@ export function CertificateElementContent({
   showPlaceholderBadge = false,
   activeRecord = null,
   columnMappings = {},
+  headers = [],
+  onClickUnresolved,
 }) {
-  const displayText = formatElementText(
+  const resolved = formatElementText(
     element.text,
     replacePlaceholders,
     activeRecord,
-    columnMappings
+    columnMappings,
+    headers
   );
+  const displayText = resolved.text;
 
   const commonStyle = {
     fontFamily: element.fontFamily,
@@ -183,6 +189,7 @@ export function CertificateElementContent({
   }
 
   const hasToken = /\{\{\s*[a-zA-Z0-9_.-]+\s*\}\}/.test(element.text || "");
+  const isUnresolved = Boolean(activeRecord && resolved.hasUnresolved);
   const isPlaceholder =
     (element.type === "placeholder" || hasToken) &&
     !activeRecord &&
@@ -203,10 +210,23 @@ export function CertificateElementContent({
       }}
     >
       <span
+        onClick={(e) => {
+          if (isUnresolved && onClickUnresolved && resolved.unresolvedTokens[0]) {
+            e.stopPropagation();
+            onClickUnresolved(resolved.unresolvedTokens[0]);
+          }
+        }}
+        title={
+          isUnresolved
+            ? `Unmapped placeholder: ${resolved.unresolvedTokens.map((t) => `{{${t}}}`).join(", ")}. Click to configure mapping.`
+            : undefined
+        }
         className={`w-full whitespace-pre-wrap break-words ${
-          isPlaceholder
-            ? "rounded px-1.5 py-0.5 bg-[#EFF6FF]/85 ring-1 ring-inset ring-[#BFDBFE]"
-            : ""
+          isUnresolved
+            ? "rounded px-1.5 py-0.5 bg-amber-100/90 text-amber-900 ring-1 ring-inset ring-amber-400 cursor-pointer"
+            : isPlaceholder
+              ? "rounded px-1.5 py-0.5 bg-[#EFF6FF]/85 ring-1 ring-inset ring-[#BFDBFE]"
+              : ""
         }`}
       >
         {displayText}
@@ -224,6 +244,7 @@ export default function CertificatePreview({
   replacePlaceholders = true,
   activeRecord = null,
   columnMappings = {},
+  headers = [],
   className = "",
 }) {
   const template =
@@ -285,6 +306,7 @@ export default function CertificatePreview({
                   replacePlaceholders={replacePlaceholders}
                   activeRecord={activeRecord}
                   columnMappings={columnMappings}
+                  headers={headers}
                 />
               </div>
             ))}
