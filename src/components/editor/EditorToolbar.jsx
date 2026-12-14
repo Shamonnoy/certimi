@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -66,17 +66,49 @@ export default function EditorToolbar({
   onToggleRightPanel,
 }) {
   const [shapeMenuOpen, setShapeMenuOpen] = useState(false);
+  const [uploadError, setUploadError] = useState(null);
   const imageInputRef = useRef(null);
+  const shapeMenuContainerRef = useRef(null);
+
+  useEffect(() => {
+    if (!shapeMenuOpen) return;
+    const onPointerDown = (e) => {
+      if (
+        shapeMenuContainerRef.current &&
+        !shapeMenuContainerRef.current.contains(e.target)
+      ) {
+        setShapeMenuOpen(false);
+      }
+    };
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") {
+        setShapeMenuOpen(false);
+      }
+    };
+    window.addEventListener("pointerdown", onPointerDown);
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("pointerdown", onPointerDown);
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [shapeMenuOpen]);
+
+  useEffect(() => {
+    if (!uploadError) return;
+    const timer = window.setTimeout(() => setUploadError(null), 4000);
+    return () => window.clearTimeout(timer);
+  }, [uploadError]);
 
   const handleImagePick = async (e) => {
     const file = e.target.files?.[0];
     e.target.value = "";
     if (!file) return;
+    setUploadError(null);
     try {
       const result = await readImageFileSafely(file);
       onUploadImage(result);
-    } catch {
-      // Errors are surfaced cleanly if user uses ComponentsPanel; toolbar silently ignores invalid files
+    } catch (err) {
+      setUploadError(err?.message || "Failed to load image.");
     }
   };
 
@@ -126,7 +158,10 @@ export default function EditorToolbar({
       {/* Center: Tools, History & Zoom */}
       <div className="hidden md:flex items-center gap-1.5">
         {/* Creation & Selection Tools */}
-        <div className="relative flex items-center rounded-lg border border-[#252D3A] bg-[#111827] p-0.5">
+        <div
+          ref={shapeMenuContainerRef}
+          className="relative flex items-center rounded-lg border border-[#252D3A] bg-[#111827] p-0.5"
+        >
           <Tooltip label="Select Tool">
             <button
               type="button"
@@ -371,6 +406,23 @@ export default function EditorToolbar({
           </Button>
         </Tooltip>
       </div>
+
+      {uploadError && (
+        <div
+          role="alert"
+          className="absolute right-4 top-full mt-1.5 z-40 flex items-center gap-2 rounded-lg border border-[#EF4444]/40 bg-[#111827] px-3 py-1.5 text-xs text-[#FCA5A5] shadow-xl"
+        >
+          <span>{uploadError}</span>
+          <button
+            type="button"
+            onClick={() => setUploadError(null)}
+            className="text-[#9CA3AF] hover:text-[#F9FAFB] cursor-pointer"
+            aria-label="Dismiss upload error"
+          >
+            ×
+          </button>
+        </div>
+      )}
     </header>
   );
 }

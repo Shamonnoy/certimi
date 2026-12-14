@@ -523,18 +523,22 @@ export default function EditorWorkspace({
 
   const handleUpdateSingleElement = useCallback(
     (id, patch, recordHistory = true) => {
-      setElements((prev) => {
-        const next = prev.map((el) =>
-          el.id === id ? { ...el, ...patch } : el
-        );
-        if (recordHistory) {
-          pushHistory(next);
-        }
-        return next;
-      });
+      const next = elements.map((el) =>
+        el.id === id ? { ...el, ...patch } : el
+      );
+      setElements(next);
+      if (recordHistory) {
+        pushHistory(next);
+      }
     },
-    [pushHistory]
+    [elements, pushHistory]
   );
+
+  const handleCommitCurrentHistory = useCallback(() => {
+    if (history[historyIndex] !== elements) {
+      pushHistory(elements);
+    }
+  }, [elements, history, historyIndex, pushHistory]);
 
   const handleDeleteIds = useCallback(
     (idsToDelete) => {
@@ -1214,6 +1218,7 @@ export default function EditorWorkspace({
                 onToggleGrid={() => setShowGrid((g) => !g)}
                 onToggleSnap={() => setSnapToGrid((s) => !s)}
                 onChangeElement={handleUpdateSingleElement}
+                onCommitHistory={handleCommitCurrentHistory}
                 onDeleteElements={() => handleDeleteIds(selectedIds)}
                 onDuplicateElements={() => handleDuplicateIds(selectedIds)}
                 onAlign={(alignment) => {
@@ -1264,6 +1269,7 @@ export default function EditorWorkspace({
                   onToggleGrid={() => setShowGrid((g) => !g)}
                   onToggleSnap={() => setSnapToGrid((s) => !s)}
                   onChangeElement={handleUpdateSingleElement}
+                onCommitHistory={handleCommitCurrentHistory}
                   onDeleteElements={() => handleDeleteIds(selectedIds)}
                   onDuplicateElements={() => handleDuplicateIds(selectedIds)}
                   onAlign={(alignment) => {

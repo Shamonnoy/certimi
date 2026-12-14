@@ -58,12 +58,22 @@ function NumberField({
   label,
   value,
   onChange,
+  onCommit,
   min,
   max,
   step = 1,
   suffix,
   decimal = false,
 }) {
+  const [isFocused, setIsFocused] = useState(false);
+  const [draft, setDraft] = useState("");
+
+  const formattedValue = Number.isFinite(value)
+    ? decimal
+      ? String(value)
+      : String(Math.round(value))
+    : "0";
+
   return (
     <label className="block">
       <span className="block text-[11px] font-medium text-[#9CA3AF] mb-1">
@@ -72,19 +82,37 @@ function NumberField({
       <div className="relative flex items-center">
         <input
           type="number"
-          value={
-            Number.isFinite(value)
-              ? decimal
-                ? value
-                : Math.round(value)
-              : 0
-          }
+          value={isFocused ? draft : formattedValue}
           min={min}
           max={max}
           step={step}
+          onFocus={() => {
+            setDraft(formattedValue);
+            setIsFocused(true);
+          }}
           onChange={(e) => {
-            const parsed = parseFloat(e.target.value);
-            onChange(Number.isNaN(parsed) ? 0 : parsed);
+            const raw = e.target.value;
+            setDraft(raw);
+            if (raw === "" || raw === "-" || raw === ".") return;
+            const parsed = parseFloat(raw);
+            if (!Number.isNaN(parsed)) {
+              onChange(parsed, false);
+            }
+          }}
+          onBlur={() => {
+            setIsFocused(false);
+            const parsed = parseFloat(draft);
+            if (draft !== "" && !Number.isNaN(parsed)) {
+              onChange(parsed, false);
+              onCommit?.();
+            } else {
+              setDraft(formattedValue);
+            }
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              e.currentTarget.blur();
+            }
           }}
           className="h-8 w-full rounded-md border border-[#252D3A] bg-[#0D1117] px-2.5 text-xs text-[#F9FAFB] tabular-nums focus:border-[#3B82F6] focus:outline-none"
         />
@@ -174,6 +202,7 @@ export default function PropertiesPanel({
   onToggleGrid,
   onToggleSnap,
   onChangeElement,
+  onCommitHistory,
   onDeleteElements,
   onDuplicateElements,
   onAlign,
@@ -367,7 +396,8 @@ export default function PropertiesPanel({
 
   // 3. Single Element Selected
   const element = selectedElements[0];
-  const update = (patch) => onChangeElement(element.id, patch);
+  const update = (patch, recordHistory = true) =>
+    onChangeElement(element.id, patch, recordHistory);
   const isBackground = element.type === "background";
   const isShape = element.type === "shape";
   const isImage = element.type === "image";
@@ -462,43 +492,47 @@ export default function PropertiesPanel({
           <NumberField
             label="Position X"
             value={element.x}
-            onChange={(val) => update({ x: val })}
+            onChange={(val, rec = true) => update({ x: val }, rec)}
+            onCommit={onCommitHistory}
             suffix="px"
           />
           <NumberField
             label="Position Y"
             value={element.y}
-            onChange={(val) => update({ y: val })}
+            onChange={(val, rec = true) => update({ y: val }, rec)}
+            onCommit={onCommitHistory}
             suffix="px"
           />
           <NumberField
             label="Width"
             value={element.width}
             min={8}
-            onChange={(val) => {
+            onChange={(val, rec = true) => {
               const nextW = Math.max(8, val);
               if (element.aspectLocked && element.width > 0) {
                 const ratio = element.height / element.width;
-                update({ width: nextW, height: Math.max(2, Math.round(nextW * ratio)) });
+                update({ width: nextW, height: Math.max(2, Math.round(nextW * ratio)) }, rec);
               } else {
-                update({ width: nextW });
+                update({ width: nextW }, rec);
               }
             }}
+            onCommit={onCommitHistory}
             suffix="px"
           />
           <NumberField
             label="Height"
             value={element.height}
             min={1}
-            onChange={(val) => {
+            onChange={(val, rec = true) => {
               const nextH = Math.max(1, val);
               if (element.aspectLocked && element.height > 0) {
                 const ratio = element.width / element.height;
-                update({ height: nextH, width: Math.max(8, Math.round(nextH * ratio)) });
+                update({ height: nextH, width: Math.max(8, Math.round(nextH * ratio)) }, rec);
               } else {
-                update({ height: nextH });
+                update({ height: nextH }, rec);
               }
             }}
+            onCommit={onCommitHistory}
             suffix="px"
           />
         </div>
@@ -533,7 +567,8 @@ export default function PropertiesPanel({
                 value={element.rotation}
                 min={-180}
                 max={180}
-                onChange={(val) => update({ rotation: val })}
+                onChange={(val, rec = true) => update({ rotation: val }, rec)}
+                onCommit={onCommitHistory}
                 suffix="°"
               />
             </div>
@@ -562,7 +597,10 @@ export default function PropertiesPanel({
               min={0}
               max={100}
               value={element.opacity ?? 100}
-              onChange={(e) => update({ opacity: Number(e.target.value) })}
+              onChange={(e) => update({ opacity: Number(e.target.value) }, false)}
+              onPointerUp={() => onCommitHistory?.()}
+              onKeyUp={() => onCommitHistory?.()}
+              onBlur={() => onCommitHistory?.()}
               aria-label="Opacity"
               className="mt-2 h-1.5 w-full cursor-pointer accent-[#3B82F6]"
             />
@@ -627,9 +665,10 @@ export default function PropertiesPanel({
                   value={element.cropZoom ?? 100}
                   min={100}
                   max={250}
-                  onChange={(val) =>
-                    update({ cropZoom: Math.max(100, Math.min(250, val)) })
+                  onChange={(val, rec = true) =>
+                    update({ cropZoom: Math.max(100, Math.min(250, val)) }, rec)
                   }
+                  onCommit={onCommitHistory}
                   suffix="%"
                 />
               </div>
@@ -644,7 +683,10 @@ export default function PropertiesPanel({
                     min={0}
                     max={100}
                     value={element.cropX ?? 50}
-                    onChange={(e) => update({ cropX: Number(e.target.value) })}
+                    onChange={(e) => update({ cropX: Number(e.target.value) }, false)}
+                    onPointerUp={() => onCommitHistory?.()}
+                    onKeyUp={() => onCommitHistory?.()}
+                    onBlur={() => onCommitHistory?.()}
                     className="h-1.5 w-full cursor-pointer accent-[#3B82F6]"
                   />
                 </div>
@@ -657,7 +699,10 @@ export default function PropertiesPanel({
                     min={0}
                     max={100}
                     value={element.cropY ?? 50}
-                    onChange={(e) => update({ cropY: Number(e.target.value) })}
+                    onChange={(e) => update({ cropY: Number(e.target.value) }, false)}
+                    onPointerUp={() => onCommitHistory?.()}
+                    onKeyUp={() => onCommitHistory?.()}
+                    onBlur={() => onCommitHistory?.()}
                     className="h-1.5 w-full cursor-pointer accent-[#3B82F6]"
                   />
                 </div>
@@ -681,7 +726,8 @@ export default function PropertiesPanel({
               id="prop-text-content"
               rows={2}
               value={element.text || ""}
-              onChange={(e) => update({ text: e.target.value })}
+              onChange={(e) => update({ text: e.target.value }, false)}
+              onBlur={() => onCommitHistory?.()}
               className="w-full rounded-md border border-[#252D3A] bg-[#0D1117] px-2.5 py-1.5 text-xs text-[#F9FAFB] placeholder:text-[#6B7280] focus:border-[#3B82F6] focus:outline-none resize-y"
               placeholder="Enter text or {{placeholder}}"
             />
@@ -714,7 +760,8 @@ export default function PropertiesPanel({
               value={element.fontSize}
               min={8}
               max={96}
-              onChange={(val) => update({ fontSize: Math.max(8, val) })}
+              onChange={(val, rec = true) => update({ fontSize: Math.max(8, val) }, rec)}
+              onCommit={onCommitHistory}
               suffix="px"
             />
             <label className="block">
@@ -870,9 +917,10 @@ export default function PropertiesPanel({
               max={3}
               step={0.05}
               decimal
-              onChange={(val) =>
-                update({ lineHeight: Math.max(0.8, Math.min(3, val)) })
+              onChange={(val, rec = true) =>
+                update({ lineHeight: Math.max(0.8, Math.min(3, val)) }, rec)
               }
+              onCommit={onCommitHistory}
             />
             <NumberField
               label="Letter Spacing"
@@ -881,7 +929,8 @@ export default function PropertiesPanel({
               max={20}
               step={0.5}
               decimal
-              onChange={(val) => update({ letterSpacing: val })}
+              onChange={(val, rec = true) => update({ letterSpacing: val }, rec)}
+              onCommit={onCommitHistory}
               suffix="px"
             />
           </div>
@@ -910,10 +959,35 @@ export default function PropertiesPanel({
               max={6}
               step={0.5}
               decimal
-              onChange={(val) => update({ textOutlineWidth: Math.max(0, val) })}
+              onChange={(val, rec = true) =>
+                update({ textOutlineWidth: Math.max(0, val) }, rec)
+              }
+              onCommit={onCommitHistory}
               suffix="px"
             />
           </div>
+          {(element.textOutlineWidth ?? 0) > 0 && (
+            <div>
+              <label
+                htmlFor="prop-text-outline-color"
+                className="block text-[11px] font-medium text-[#9CA3AF] mb-1"
+              >
+                Outline Color
+              </label>
+              <div className="flex h-8 items-center gap-2 rounded-md border border-[#252D3A] bg-[#0D1117] px-2">
+                <input
+                  id="prop-text-outline-color"
+                  type="color"
+                  value={element.textOutlineColor || "#FFFFFF"}
+                  onChange={(e) => update({ textOutlineColor: e.target.value })}
+                  className="h-5 w-5 shrink-0 cursor-pointer rounded border-0 bg-transparent p-0"
+                />
+                <span className="font-mono text-[11px] uppercase text-[#9CA3AF]">
+                  {element.textOutlineColor || "#FFFFFF"}
+                </span>
+              </div>
+            </div>
+          )}
         </CollapsibleSection>
       )}
 
@@ -965,7 +1039,8 @@ export default function PropertiesPanel({
             value={element.borderWidth ?? 0}
             min={0}
             max={24}
-            onChange={(val) => update({ borderWidth: Math.max(0, val) })}
+            onChange={(val, rec = true) => update({ borderWidth: Math.max(0, val) }, rec)}
+            onCommit={onCommitHistory}
             suffix="px"
           />
           <NumberField
@@ -973,7 +1048,8 @@ export default function PropertiesPanel({
             value={element.borderRadius ?? 0}
             min={0}
             max={9999}
-            onChange={(val) => update({ borderRadius: Math.max(0, val) })}
+            onChange={(val, rec = true) => update({ borderRadius: Math.max(0, val) }, rec)}
+            onCommit={onCommitHistory}
             suffix="px"
           />
         </div>

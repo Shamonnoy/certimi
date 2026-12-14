@@ -88,8 +88,19 @@ export default function CertificateCanvas({
 
   useEffect(() => {
     const onKeyDown = (e) => {
-      const tag = e.target?.tagName?.toLowerCase();
-      if (tag === "input" || tag === "textarea" || tag === "select") return;
+      const target = e.target;
+      const tag = target?.tagName?.toLowerCase();
+      if (
+        tag === "input" ||
+        tag === "textarea" ||
+        tag === "select" ||
+        tag === "button" ||
+        tag === "a" ||
+        target?.isContentEditable ||
+        target?.closest?.('button, a, [role="button"], input, textarea, select')
+      ) {
+        return;
+      }
       if (e.code === "Space") {
         e.preventDefault();
         setSpacePressed(true);
