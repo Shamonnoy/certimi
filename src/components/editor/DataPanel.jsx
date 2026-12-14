@@ -969,10 +969,9 @@ export default function DataPanel({
                             aria-label={`Select row ${originalIndex + 1}`}
                             onChange={(e) => {
                               if (e.target.checked) {
-                                setSelectedRowIndices((prev) => [
-                                  ...prev,
-                                  originalIndex,
-                                ]);
+                                setSelectedRowIndices((prev) =>
+                                  Array.from(new Set([...prev, originalIndex]))
+                                );
                               } else {
                                 setSelectedRowIndices((prev) =>
                                   prev.filter((i) => i !== originalIndex)

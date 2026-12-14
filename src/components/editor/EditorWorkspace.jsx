@@ -680,6 +680,8 @@ export default function EditorWorkspace({
     setDataset(null);
     setColumnMappings({});
     setSelectedRecordIndex(0);
+    setSelectedRowIndices([]);
+    setEditingPlaceholderKey(null);
     setZoom(0.85);
     setCanvasScroll({ left: 0, top: 0 });
     setRestoredScroll({ left: 0, top: 0, token: Date.now() });
@@ -1084,6 +1086,8 @@ export default function EditorWorkspace({
               setDataset(null);
               setColumnMappings({});
               setSelectedRecordIndex(0);
+              setSelectedRowIndices([]);
+              setEditingPlaceholderKey(null);
             }}
             onChangeMappings={setColumnMappings}
             onSelectRecordIndex={setSelectedRecordIndex}

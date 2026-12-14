@@ -209,7 +209,14 @@ export function ExportModal({
   onOpenMappingEditor,
 }) {
   const recordCount = dataset?.rows?.length || 0;
-  const selectedCount = selectedRowIndices.length;
+  const validSelectedIndices = Array.from(
+    new Set(
+      (selectedRowIndices || []).filter(
+        (i) => Number.isInteger(i) && i >= 0 && i < recordCount
+      )
+    )
+  );
+  const selectedCount = validSelectedIndices.length;
 
   const [format, setFormat] = useState("pdf"); // 'pdf' | 'png'
   const [scope, setScope] = useState(recordCount > 0 ? "all" : "current"); // 'current' | 'selected' | 'all'
@@ -250,7 +257,7 @@ export function ExportModal({
     effectiveScope === "all"
       ? dataset.rows.map((_, idx) => idx)
       : effectiveScope === "selected"
-        ? selectedRowIndices.filter((i) => i >= 0 && i < recordCount)
+        ? validSelectedIndices
         : [safeCurrentIndex];
 
   const handleStartExport = async () => {
