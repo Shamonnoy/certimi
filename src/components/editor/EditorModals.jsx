@@ -19,7 +19,7 @@ import { getUnresolvedPlaceholders } from "@/lib/mapping/participantPreview";
 import { validateCertificateIds } from "@/lib/certificateIdGenerator";
 import {
   buildCertificateFilename,
-  createZipFromEntries,
+  createZipArchive,
   dataUrlToBlob,
   pngDataUrlToPdfBlob,
   renderElementToPngDataUrl,
@@ -305,11 +305,12 @@ export function ExportModal({
       }
 
       // Bulk export -> ZIP archive
-      const zipEntries = [];
+      const zip = createZipArchive();
+      let exportedCount = 0;
       for (let i = 0; i < targetIndices.length; i += 1) {
         if (cancelRef.current) {
           setStatusMessage(
-            `Export cancelled after ${i} of ${total} certificate(s).`
+            `Export cancelled after ${exportedCount} of ${total} certificate(s).`
           );
           return;
         }
@@ -321,7 +322,7 @@ export function ExportModal({
 
         if (cancelRef.current) {
           setStatusMessage(
-            `Export cancelled after ${i} of ${total} certificate(s).`
+            `Export cancelled after ${exportedCount} of ${total} certificate(s).`
           );
           return;
         }
@@ -334,6 +335,13 @@ export function ExportModal({
             backgroundColor: canvasBackground || "#FFFFFF",
           }
         );
+
+        if (cancelRef.current) {
+          setStatusMessage(
+            `Export cancelled after ${exportedCount} of ${total} certificate(s).`
+          );
+          return;
+        }
 
         const filename = buildCertificateFilename({
           record,
@@ -350,23 +358,26 @@ export function ExportModal({
             ? pngDataUrlToPdfBlob(pngDataUrl, dims.width, dims.height)
             : dataUrlToBlob(pngDataUrl);
 
-        zipEntries.push({ filename, blob });
-        setProgress({ completed: i + 1, total });
+        zip.file(filename, blob);
+        exportedCount += 1;
+        setProgress({ completed: exportedCount, total });
 
         // Yield to keep browser UI responsive on large datasets
         await new Promise((resolve) => window.setTimeout(resolve, 0));
       }
 
       if (cancelRef.current) {
-        setStatusMessage("Export cancelled.");
+        setStatusMessage(
+          `Export cancelled after ${exportedCount} of ${total} certificate(s).`
+        );
         return;
       }
 
-      const zipBlob = await createZipFromEntries(zipEntries);
+      const zipBlob = await zip.generateAsync({ type: "blob" });
       const zipName = `${sanitizeFilenamePart(projectName) || "certificates"}-${format}.zip`;
       triggerBlobDownload(zipBlob, zipName);
       setStatusMessage(
-        `Exported ${zipEntries.length} ${format.toUpperCase()} certificate(s) to ${zipName}.`
+        `Exported ${exportedCount} ${format.toUpperCase()} certificate(s) to ${zipName}.`
       );
     } catch (err) {
       setErrorMessage(err?.message || "Failed to export certificates.");
@@ -427,6 +438,7 @@ export function ExportModal({
                 <CertificateElementContent
                   element={el}
                   replacePlaceholders={false}
+                  hideValidationBadges={true}
                   activeRecord={renderRecord}
                   columnMappings={columnMappings}
                   headers={dataset?.headers || []}

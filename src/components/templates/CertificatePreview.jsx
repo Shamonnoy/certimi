@@ -34,6 +34,7 @@ export function CertificateElementContent({
   element,
   replacePlaceholders = false,
   showPlaceholderBadge = false,
+  hideValidationBadges = false,
   activeRecord = null,
   columnMappings = {},
   headers = [],
@@ -189,8 +190,11 @@ export function CertificateElementContent({
   }
 
   const hasToken = /\{\{\s*[a-zA-Z0-9_.-]+\s*\}\}/.test(element.text || "");
-  const isUnresolved = Boolean(activeRecord && resolved.hasUnresolved);
+  const isUnresolved = Boolean(
+    !hideValidationBadges && activeRecord && resolved.hasUnresolved
+  );
   const isPlaceholder =
+    !hideValidationBadges &&
     (element.type === "placeholder" || hasToken) &&
     !activeRecord &&
     !replacePlaceholders &&

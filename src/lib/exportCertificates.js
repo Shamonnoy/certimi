@@ -62,6 +62,48 @@ export function buildCertificateFilename({
   return candidate;
 }
 
+async function waitForNodeImages(node, timeoutMs = 3000) {
+  const images = Array.from(node.querySelectorAll("img")).filter((img) =>
+    Boolean(img.getAttribute("src"))
+  );
+  if (images.length === 0) return;
+
+  const waitSingleImage = (img) =>
+    new Promise((resolve) => {
+      const finalize = () => {
+        if (typeof img.decode === "function" && img.naturalWidth > 0) {
+          img.decode().catch(() => {}).finally(resolve);
+        } else {
+          resolve();
+        }
+      };
+
+      if (img.complete) {
+        finalize();
+        return;
+      }
+
+      const onDone = () => {
+        img.removeEventListener("load", onDone);
+        img.removeEventListener("error", onDone);
+        finalize();
+      };
+
+      img.addEventListener("load", onDone, { once: true });
+      img.addEventListener("error", onDone, { once: true });
+    });
+
+  let timerId = null;
+  const timeoutPromise = new Promise((resolve) => {
+    timerId = window.setTimeout(resolve, timeoutMs);
+  });
+
+  await Promise.race([Promise.all(images.map(waitSingleImage)), timeoutPromise]);
+  if (timerId !== null) {
+    window.clearTimeout(timerId);
+  }
+}
+
 export async function renderElementToPngDataUrl(
   node,
   { width, height, backgroundColor = "#FFFFFF" }
@@ -73,6 +115,8 @@ export async function renderElementToPngDataUrl(
   if (typeof document !== "undefined" && document.fonts?.ready) {
     await document.fonts.ready;
   }
+
+  await waitForNodeImages(node);
 
   return toPng(node, {
     width,
@@ -108,6 +152,10 @@ export function pngDataUrlToPdfBlob(dataUrl, width, height) {
 
   pdf.addImage(dataUrl, "PNG", 0, 0, width, height, undefined, "FAST");
   return pdf.output("blob");
+}
+
+export function createZipArchive() {
+  return new JSZip();
 }
 
 export async function createZipFromEntries(entries = []) {
