@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { X } from "lucide-react";
 import {
   CANVAS_DIMENSIONS,
@@ -128,8 +129,14 @@ export default function EditorWorkspace({
   initialTemplateId = null,
   initialProjectId = null,
 }) {
+  const router = useRouter();
   const { settings } = useSettingsStore();
   const { projects, saveProjectSnapshot } = useProjectsStore();
+  const projectsRef = useRef(projects);
+
+  useEffect(() => {
+    projectsRef.current = projects;
+  }, [projects]);
 
   const [initialDoc] = useState(() =>
     resolveInitialDocument(initialTemplateId, initialProjectId, projects, settings)
@@ -231,7 +238,14 @@ export default function EditorWorkspace({
 
       if (!cancelled && draft && typeof draft === "object") {
         if (typeof draft.projectId === "string" && draft.projectId.trim()) {
-          setProjectId(draft.projectId);
+          const isTempSession =
+            draftKey === "active-workspace" || draftKey.startsWith("template:");
+          const alreadySaved = projectsRef.current.some(
+            (p) => p.id === draft.projectId
+          );
+          if (!isTempSession || !alreadySaved) {
+            setProjectId(draft.projectId);
+          }
         }
         if (typeof draft.projectName === "string" && draft.projectName.trim()) {
           setProjectName(draft.projectName);
@@ -392,7 +406,7 @@ export default function EditorWorkspace({
 
   // Immediate lightweight UI & viewport session persistence (localStorage)
   useEffect(() => {
-    if (!draftHydratedRef.current) return;
+    if (!draftHydratedRef.current || settings.autoSaveDrafts === false) return;
     saveUiSessionState(draftKey, {
       selectedIds,
       selectedRecordIndex,
@@ -407,6 +421,7 @@ export default function EditorWorkspace({
     });
   }, [
     draftKey,
+    settings.autoSaveDrafts,
     selectedIds,
     selectedRecordIndex,
     zoom,
@@ -421,7 +436,7 @@ export default function EditorWorkspace({
 
   // Debounced auto-save of full project data (elements, dataset, mappings) to IndexedDB
   useEffect(() => {
-    if (!draftHydratedRef.current) return;
+    if (!draftHydratedRef.current || settings.autoSaveDrafts === false) return;
 
     const draftPayload = {
       projectId,
@@ -459,6 +474,7 @@ export default function EditorWorkspace({
     };
   }, [
     draftKey,
+    settings.autoSaveDrafts,
     projectId,
     projectName,
     initialDoc.templateId,
@@ -625,7 +641,8 @@ export default function EditorWorkspace({
       certificatesGenerated: dataset?.rows?.length || 0,
     };
     await saveProjectSnapshot(snapshot);
-    await saveEditorDraft(draftKey, {
+    const targetDraftKey = initialProjectId ? draftKey : `project:${projectId}`;
+    const savedDraftPayload = {
       projectId,
       projectName: snapshot.name,
       templateId: initialDoc.templateId,
@@ -636,15 +653,38 @@ export default function EditorWorkspace({
       dataset,
       columnMappings,
       selectedRecordIndex,
+      selectedIds,
+      zoom,
+      canvasScroll,
+      activeTool,
       showGrid,
       snapToGrid,
       rightTab,
       updatedAt: Date.now(),
+    };
+    await saveEditorDraft(targetDraftKey, savedDraftPayload);
+    saveUiSessionState(targetDraftKey, {
+      selectedIds,
+      selectedRecordIndex,
+      zoom,
+      canvasScroll,
+      activeTool,
+      showGrid,
+      snapToGrid,
+      rightTab,
+      leftPanelOpen,
+      rightPanelOpen,
     });
+    if (!initialProjectId) {
+      await clearEditorDraft(draftKey);
+      router.replace(`/editor?project=${encodeURIComponent(projectId)}`);
+    }
     setJustSaved(true);
     window.setTimeout(() => setJustSaved(false), 1800);
   }, [
     saveProjectSnapshot,
+    router,
+    initialProjectId,
     draftKey,
     projectId,
     initialDoc.templateId,
@@ -656,9 +696,15 @@ export default function EditorWorkspace({
     dataset,
     columnMappings,
     selectedRecordIndex,
+    selectedIds,
+    zoom,
+    canvasScroll,
+    activeTool,
     showGrid,
     snapToGrid,
     rightTab,
+    leftPanelOpen,
+    rightPanelOpen,
   ]);
 
   const handleResetWorkspace = useCallback(async () => {

@@ -58,6 +58,22 @@ export async function loadLargeProjectPayload(projectId) {
   }
 }
 
+export async function deleteLargeProjectPayload(projectId) {
+  if (typeof window === "undefined" || !projectId) return;
+  try {
+    const db = await openPayloadDb();
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction(IDB_STORE, "readwrite");
+      tx.objectStore(IDB_STORE).delete(projectId);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+    db.close();
+  } catch {
+    // Ignore IndexedDB delete errors
+  }
+}
+
 const DRAFT_LOCAL_PREFIX = "certimi.draft.v1.";
 const UI_SESSION_PREFIX = "certimi.ui_session.v1.";
 export const DRAFT_SCHEMA_VERSION = 1;
@@ -268,6 +284,8 @@ export function useProjectsStore() {
 
   const deleteProject = (projectId) => {
     projectsStore.setValue(projects.filter((project) => project.id !== projectId));
+    clearEditorDraft(`project:${projectId}`);
+    deleteLargeProjectPayload(projectId);
   };
 
   const restoreSampleProjects = () => {
@@ -294,9 +312,18 @@ export function useProjectsStore() {
       selectedRecordIndex: snapshot.selectedRecordIndex,
     });
 
+    const lightweightElements = payloadSaved
+      ? (snapshot.elements || []).map((el) =>
+          el?.src && String(el.src).startsWith("data:")
+            ? { ...el, src: null }
+            : el
+        )
+      : snapshot.elements;
+
     const lightweightSnapshot = {
       ...snapshot,
       hasExternalPayload: payloadSaved,
+      elements: lightweightElements,
       dataset: snapshot.dataset
         ? {
             fileName: snapshot.dataset.fileName,
@@ -307,6 +334,9 @@ export function useProjectsStore() {
             headers: snapshot.dataset.headers,
             rows: [],
             rowCount: snapshot.dataset.rows?.length || 0,
+            idConfig: snapshot.dataset.idConfig,
+            activeIdColumn: snapshot.dataset.activeIdColumn,
+            detectedOriginalIdColumn: snapshot.dataset.detectedOriginalIdColumn,
           }
         : null,
     };
@@ -317,7 +347,16 @@ export function useProjectsStore() {
         )
       : [lightweightSnapshot, ...projects];
 
-    projectsStore.setValue(lightweightList);
+    const savedLight = projectsStore.setValue(lightweightList);
+    if (!savedLight && payloadSaved) {
+      const minimalSnapshot = { ...lightweightSnapshot, elements: [] };
+      const minimalList = exists
+        ? projects.map((p) =>
+            p.id === snapshot.id ? { ...p, ...minimalSnapshot } : p
+          )
+        : [minimalSnapshot, ...projects];
+      projectsStore.setValue(minimalList);
+    }
     return {
       ok: payloadSaved,
       storage: payloadSaved ? "indexeddb" : "memory",
