@@ -262,7 +262,7 @@ export default function SettingsPage() {
                     CerTimi
                   </p>
                   <span className="rounded-md bg-[#161B26] border border-[#252D3A] px-2 py-0.5 font-mono text-[11px] text-[#9CA3AF]">
-                    v0.1.0-ui
+                    v0.1.0
                   </span>
                 </div>
                 <p className="mt-1 text-xs text-[#9CA3AF] leading-relaxed">
