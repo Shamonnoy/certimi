@@ -38,12 +38,12 @@ function parseFlexibleDate(raw) {
   if (raw === null || raw === undefined || raw === "") return null;
   const trimmed = String(raw).trim();
 
-  // Excel serial date number (e.g. 46000)
+  // Excel serial date number (e.g. 46000) in local midnight to avoid UTC-negative day shift
   if (/^\d{5}(\.\d+)?$/.test(trimmed)) {
     const serial = Number(trimmed);
     if (serial > 20000 && serial < 90000) {
-      const utcDays = Math.floor(serial - 25569);
-      return new Date(utcDays * 86400 * 1000);
+      const d = new Date(1899, 11, 30 + Math.floor(serial));
+      return Number.isNaN(d.getTime()) ? null : d;
     }
   }
 
@@ -56,6 +56,20 @@ function parseFlexibleDate(raw) {
       Number(isoMatch[3])
     );
     return Number.isNaN(d.getTime()) ? null : d;
+  }
+
+  // DD/MM/YYYY (or MM/DD/YYYY when second part > 12)
+  const slashMatch = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(trimmed);
+  if (slashMatch) {
+    const first = Number(slashMatch[1]);
+    const second = Number(slashMatch[2]);
+    const year = Number(slashMatch[3]);
+    const day = second > 12 ? second : first;
+    const month = second > 12 ? first : second;
+    if (month >= 1 && month <= 12 && day >= 1 && day <= 31) {
+      const d = new Date(year, month - 1, day);
+      return Number.isNaN(d.getTime()) ? null : d;
+    }
   }
 
   const parsed = new Date(trimmed);

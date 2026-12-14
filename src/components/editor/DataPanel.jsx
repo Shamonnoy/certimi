@@ -90,6 +90,7 @@ export default function DataPanel({
   onCloseMappingEditor,
   onAddCustomPlaceholder,
   onDatasetLoaded,
+  onUpdateDataset,
   onRemoveDataset,
   onChangeMappings,
   onSelectRecordIndex,
@@ -491,6 +492,11 @@ export default function DataPanel({
                 </option>
               ))}
             </select>
+            {!hasWorkbookBuffer && (
+              <p className="mt-1 text-[10px] text-[#9CA3AF]">
+                Re-upload the Excel workbook to switch worksheets after reload.
+              </p>
+            )}
           </label>
         )}
 
@@ -541,6 +547,20 @@ export default function DataPanel({
                   </option>
                 );
               })}
+              {safeRecordIdx >= 300 && currentRecord && (
+                <option key={safeRecordIdx} value={safeRecordIdx}>
+                  #{safeRecordIdx + 1} —{" "}
+                  {(columnMappings.full_name
+                    ? evaluateMapping(
+                        columnMappings.full_name,
+                        currentRecord,
+                        dataset.headers
+                      ).value
+                    : "") ||
+                    currentRecord[dataset.headers[0]] ||
+                    `Record ${safeRecordIdx + 1}`}
+                </option>
+              )}
             </select>
 
             <button
@@ -567,7 +587,8 @@ export default function DataPanel({
         selectedRowIndices={selectedRowIndices}
         currentRecordIndex={safeRecordIdx}
         onChangeConfig={(nextCfg) => {
-          onDatasetLoaded(
+          const applyUpdate = onUpdateDataset || onDatasetLoaded;
+          applyUpdate(
             {
               ...dataset,
               idConfig: nextCfg,
@@ -592,7 +613,8 @@ export default function DataPanel({
               userDefined: true,
             }),
           };
-          onDatasetLoaded(nextDataset, nextMappings);
+          const applyUpdate = onUpdateDataset || onDatasetLoaded;
+          applyUpdate(nextDataset, nextMappings);
         }}
         onRegenerateAll={() => {
           const targetColumn = activeIdColumn || GENERATED_ID_COLUMN_NAME;
@@ -617,7 +639,8 @@ export default function DataPanel({
               userDefined: true,
             }),
           };
-          onDatasetLoaded(nextDataset, nextMappings);
+          const applyUpdate = onUpdateDataset || onDatasetLoaded;
+          applyUpdate(nextDataset, nextMappings);
         }}
         onRegenerateSelected={(indices) => {
           const targetColumn = activeIdColumn || GENERATED_ID_COLUMN_NAME;
@@ -642,10 +665,12 @@ export default function DataPanel({
               userDefined: true,
             }),
           };
-          onDatasetLoaded(nextDataset, nextMappings);
+          const applyUpdate = onUpdateDataset || onDatasetLoaded;
+          applyUpdate(nextDataset, nextMappings);
         }}
         onResetConfig={() => {
-          onDatasetLoaded(
+          const applyUpdate = onUpdateDataset || onDatasetLoaded;
+          applyUpdate(
             {
               ...dataset,
               idConfig: { ...DEFAULT_ID_CONFIG },

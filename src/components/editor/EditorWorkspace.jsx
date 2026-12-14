@@ -1086,6 +1086,12 @@ export default function EditorWorkspace({
               setColumnMappings(nextMappings);
               setSelectedRecordIndex(0);
             }}
+            onUpdateDataset={(nextDataset, nextMappings) => {
+              setDataset(nextDataset);
+              if (nextMappings !== undefined) {
+                setColumnMappings(nextMappings);
+              }
+            }}
             onRemoveDataset={() => {
               setDataset(null);
               setColumnMappings({});

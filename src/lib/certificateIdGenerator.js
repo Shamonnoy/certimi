@@ -52,8 +52,24 @@ function generateUuidV4() {
     .toUpperCase();
 }
 
+function withUniqueCustomFormat(config) {
+  const baseCfg = { ...DEFAULT_ID_CONFIG, ...(config || {}) };
+  const trimmedFormat = (baseCfg.customFormat || "").trim();
+  const hasUniqueToken =
+    trimmedFormat.includes("{NUM}") || trimmedFormat.includes("{RAND}");
+  if (baseCfg.method !== "uuid" && trimmedFormat !== "" && !hasUniqueToken) {
+    const sep =
+      resolveIdSeparator(baseCfg.separator, baseCfg.customSeparator) || "-";
+    return {
+      ...baseCfg,
+      customFormat: `${trimmedFormat}${sep}{NUM}`,
+    };
+  }
+  return baseCfg;
+}
+
 export function formatSingleCertificateId(config, sequenceIndex = 0) {
-  const cfg = { ...DEFAULT_ID_CONFIG, ...(config || {}) };
+  const cfg = withUniqueCustomFormat(config);
 
   if (cfg.method === "uuid") {
     return generateUuidV4();
@@ -62,7 +78,7 @@ export function formatSingleCertificateId(config, sequenceIndex = 0) {
   const sep = resolveIdSeparator(cfg.separator, cfg.customSeparator);
   const prefix = String(cfg.prefix || "").trim();
   const yearStr = cfg.includeYear ? String(cfg.year || new Date().getFullYear()) : "";
-  const numVal = Math.max(0, Number(cfg.startNumber || 1)) + sequenceIndex;
+  const numVal = Math.max(0, Number(cfg.startNumber ?? 1)) + sequenceIndex;
   const paddedNum = String(numVal).padStart(
     Math.max(1, Math.min(10, Number(cfg.digits || 3))),
     "0"
@@ -95,7 +111,7 @@ export function formatSingleCertificateId(config, sequenceIndex = 0) {
 }
 
 export function previewCertificateIdSample(config) {
-  const cfg = { ...DEFAULT_ID_CONFIG, ...(config || {}) };
+  const cfg = withUniqueCustomFormat(config);
   if (cfg.method === "manual") {
     return "Uses uploaded column";
   }
@@ -114,7 +130,7 @@ export function generateIdsForDataset(
     preserveExisting = false, // if true, only fill empty IDs
   } = options;
 
-  const cfg = { ...DEFAULT_ID_CONFIG, ...(config || {}) };
+  const cfg = withUniqueCustomFormat(config);
   const nextHeaders = headers.includes(targetColumn)
     ? [...headers]
     : [...headers, targetColumn];
@@ -192,7 +208,7 @@ export function validateCertificateIds(rows = [], idColumn = null) {
     }
 
     // Valid ID: non-empty, no internal whitespace/control chars
-    if (/\s/.test(val) || val.length < 2) {
+    if (/\s/.test(val) || val.length < 1) {
       invalidFormatIndices.add(idx);
     }
 

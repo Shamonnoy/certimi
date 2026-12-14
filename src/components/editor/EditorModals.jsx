@@ -238,6 +238,12 @@ export function ExportModal({
   const idValidation = dataset
     ? validateCertificateIds(dataset.rows, dataset.activeIdColumn)
     : null;
+  const hasIdIssues = Boolean(
+    idValidation &&
+      (idValidation.duplicateCount > 0 ||
+        idValidation.emptyCount > 0 ||
+        idValidation.invalidFormatCount > 0)
+  );
 
   const safeCurrentIndex =
     recordCount > 0
@@ -495,8 +501,20 @@ export function ExportModal({
             {dataset?.activeIdColumn && (
               <p>
                 <span className="font-medium text-[#F9FAFB]">Certificate IDs:</span>{" "}
-                {idValidation?.duplicateCount > 0 || idValidation?.emptyCount > 0
-                  ? `${idValidation.duplicateCount} duplicate(s), ${idValidation.emptyCount} empty`
+                {hasIdIssues
+                  ? [
+                      idValidation.duplicateCount > 0
+                        ? `${idValidation.duplicateCount} duplicate(s)`
+                        : null,
+                      idValidation.emptyCount > 0
+                        ? `${idValidation.emptyCount} empty`
+                        : null,
+                      idValidation.invalidFormatCount > 0
+                        ? `${idValidation.invalidFormatCount} invalid format`
+                        : null,
+                    ]
+                      .filter(Boolean)
+                      .join(", ")
                   : `${recordCount} unique IDs ready (${dataset.activeIdColumn})`}
               </p>
             )}
@@ -638,6 +656,31 @@ export function ExportModal({
               )}
             </div>
           </div>
+
+          {hasIdIssues && (
+            <div className="flex items-start gap-2 rounded-lg border border-amber-500/35 bg-amber-500/10 px-3.5 py-2.5 text-xs text-amber-200">
+              <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
+              <div className="space-y-0.5">
+                <p className="font-medium">Certificate ID issues detected:</p>
+                <p className="text-[11px] text-amber-200/90">
+                  {[
+                    idValidation.duplicateCount > 0
+                      ? `${idValidation.duplicateCount} duplicate ID(s)`
+                      : null,
+                    idValidation.emptyCount > 0
+                      ? `${idValidation.emptyCount} empty ID(s)`
+                      : null,
+                    idValidation.invalidFormatCount > 0
+                      ? `${idValidation.invalidFormatCount} invalid-format ID(s)`
+                      : null,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}{" "}
+                  in {dataset?.activeIdColumn || "Certificate ID"}. You can fix or regenerate IDs in the Data panel before exporting.
+                </p>
+              </div>
+            </div>
+          )}
 
           {unresolved.length > 0 && (
             <div className="rounded-lg border border-amber-500/35 bg-amber-500/10 px-3.5 py-2.5 text-xs text-amber-200 space-y-1.5">

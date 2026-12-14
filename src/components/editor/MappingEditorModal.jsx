@@ -422,6 +422,7 @@ export default function MappingEditorModal({
                     <option value="MMM D, YYYY">Dec 10, 2026</option>
                     <option value="YYYY-MM-DD">2026-12-10</option>
                     <option value="DD/MM/YYYY">10/12/2026</option>
+                    <option value="MM/DD/YYYY">12/10/2026</option>
                   </select>
                 </label>
 
