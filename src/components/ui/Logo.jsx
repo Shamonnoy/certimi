@@ -8,8 +8,8 @@ export default function Logo({
   const content = (
     <span className="inline-flex items-center select-none">
       <span className="flex flex-col leading-none">
-        <span className="text-[15px] font-semibold tracking-tight text-[#FAFAFA]">
-          Cer<span className="text">Timi</span>
+        <span className="text-[25px] font-semibold tracking-tight text-[#FAFAFA]">
+          Cer<span className="text-[#4F46E5]">Timi</span>
         </span>
         {!compact && showTagline && (
           <span className="mt-0.5 text-[11px] font-normal text-[#A3A3A3]">
