@@ -455,13 +455,13 @@ export default function CertificateCanvas({
       className="relative flex flex-1 flex-col min-w-0 overflow-hidden editor-workspace-grid"
     >
       {/* Top Canvas Sub-bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#252D3A] bg-[#0D1117]/95 px-3 py-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#262626] bg-[#111111]/95 px-3 py-2">
         <div className="flex items-center gap-2">
           <select
             value={canvasPreset}
             onChange={(e) => onChangePreset(e.target.value)}
             aria-label="Certificate paper dimensions"
-            className="h-7 rounded-md border border-[#252D3A] bg-[#111827] px-2 text-xs text-[#F9FAFB] focus:border-[#3B82F6] focus:outline-none"
+            className="h-7 rounded-md border border-[#262626] bg-[#141414] px-2 text-xs text-[#FAFAFA] focus:border-[#4F46E5] focus:outline-none"
           >
             {Object.values(CANVAS_PRESETS).map((preset) => (
               <option key={preset.id} value={preset.id}>
@@ -473,7 +473,7 @@ export default function CertificateCanvas({
             </option>
           </select>
 
-          <div className="flex items-center rounded-md border border-[#252D3A] bg-[#111827] p-0.5">
+          <div className="flex items-center rounded-md border border-[#262626] bg-[#141414] p-0.5">
             <Tooltip label="Select Tool">
               <button
                 type="button"
@@ -481,8 +481,8 @@ export default function CertificateCanvas({
                 aria-label="Select tool"
                 className={`inline-flex h-6 w-6 items-center justify-center rounded cursor-pointer ${
                   !isPanMode
-                    ? "bg-[#161B26] text-[#60A5FA]"
-                    : "text-[#9CA3AF] hover:text-[#F9FAFB]"
+                    ? "bg-[#1A1A1A] text-[#818CF8]"
+                    : "text-[#A3A3A3] hover:text-[#FAFAFA]"
                 }`}
               >
                 <MousePointer2 className="h-3.5 w-3.5" />
@@ -495,8 +495,8 @@ export default function CertificateCanvas({
                 aria-label="Pan workspace tool"
                 className={`inline-flex h-6 w-6 items-center justify-center rounded cursor-pointer ${
                   isPanMode
-                    ? "bg-[#161B26] text-[#60A5FA]"
-                    : "text-[#9CA3AF] hover:text-[#F9FAFB]"
+                    ? "bg-[#1A1A1A] text-[#818CF8]"
+                    : "text-[#A3A3A3] hover:text-[#FAFAFA]"
                 }`}
               >
                 <Hand className="h-3.5 w-3.5" />
@@ -513,8 +513,8 @@ export default function CertificateCanvas({
               aria-pressed={showGrid}
               className={`inline-flex h-7 items-center gap-1 rounded-md border px-2 text-xs font-medium transition-colors cursor-pointer ${
                 showGrid
-                  ? "border-[#3B82F6] bg-[#3B82F6]/15 text-[#60A5FA]"
-                  : "border-[#252D3A] bg-[#111827] text-[#9CA3AF] hover:text-[#F9FAFB]"
+                  ? "border-[#4F46E5] bg-[#4F46E5]/15 text-[#818CF8]"
+                  : "border-[#262626] bg-[#141414] text-[#A3A3A3] hover:text-[#FAFAFA]"
               }`}
             >
               <Grid3x3 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -529,8 +529,8 @@ export default function CertificateCanvas({
               aria-pressed={snapToGrid}
               className={`inline-flex h-7 items-center gap-1 rounded-md border px-2 text-xs font-medium transition-colors cursor-pointer ${
                 snapToGrid
-                  ? "border-[#3B82F6] bg-[#3B82F6]/15 text-[#60A5FA]"
-                  : "border-[#252D3A] bg-[#111827] text-[#9CA3AF] hover:text-[#F9FAFB]"
+                  ? "border-[#4F46E5] bg-[#4F46E5]/15 text-[#818CF8]"
+                  : "border-[#262626] bg-[#141414] text-[#A3A3A3] hover:text-[#FAFAFA]"
               }`}
             >
               <Magnet className="h-3.5 w-3.5" aria-hidden="true" />
@@ -538,12 +538,12 @@ export default function CertificateCanvas({
             </button>
           </Tooltip>
 
-          <div className="flex items-center rounded-md border border-[#252D3A] bg-[#111827]">
+          <div className="flex items-center rounded-md border border-[#262626] bg-[#141414]">
             <Tooltip label="Zoom Out">
               <button
                 type="button"
                 onClick={onZoomOut}
-                className="inline-flex h-7 w-7 items-center justify-center text-[#9CA3AF] hover:bg-[#161B26] hover:text-[#F9FAFB] cursor-pointer"
+                className="inline-flex h-7 w-7 items-center justify-center text-[#A3A3A3] hover:bg-[#1A1A1A] hover:text-[#FAFAFA] cursor-pointer"
                 aria-label="Zoom out"
               >
                 <ZoomOut className="h-3.5 w-3.5" />
@@ -553,7 +553,7 @@ export default function CertificateCanvas({
               <button
                 type="button"
                 onClick={onZoomActual}
-                className="px-2 text-[11px] font-medium text-[#F9FAFB] hover:text-[#60A5FA] tabular-nums cursor-pointer"
+                className="px-2 text-[11px] font-medium text-[#FAFAFA] hover:text-[#818CF8] tabular-nums cursor-pointer"
                 aria-label="Reset zoom to 100%"
               >
                 {Math.round(zoom * 100)}%
@@ -563,7 +563,7 @@ export default function CertificateCanvas({
               <button
                 type="button"
                 onClick={onZoomIn}
-                className="inline-flex h-7 w-7 items-center justify-center text-[#9CA3AF] hover:bg-[#161B26] hover:text-[#F9FAFB] cursor-pointer"
+                className="inline-flex h-7 w-7 items-center justify-center text-[#A3A3A3] hover:bg-[#1A1A1A] hover:text-[#FAFAFA] cursor-pointer"
                 aria-label="Zoom in"
               >
                 <ZoomIn className="h-3.5 w-3.5" />
@@ -575,7 +575,7 @@ export default function CertificateCanvas({
             <button
               type="button"
               onClick={onFitToScreen}
-              className="inline-flex h-7 items-center gap-1 rounded-md border border-[#252D3A] bg-[#111827] px-2 text-xs font-medium text-[#9CA3AF] hover:bg-[#161B26] hover:text-[#F9FAFB] cursor-pointer"
+              className="inline-flex h-7 items-center gap-1 rounded-md border border-[#262626] bg-[#141414] px-2 text-xs font-medium text-[#A3A3A3] hover:bg-[#1A1A1A] hover:text-[#FAFAFA] cursor-pointer"
               aria-label="Fit to screen"
             >
               <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -615,7 +615,7 @@ export default function CertificateCanvas({
           {/* LIGHT ONLY Certificate Artboard (#FFFFFF) */}
           <div
             ref={artboardRef}
-            className="relative text-[#111827] border border-[#252D3A] shadow-2xl overflow-hidden"
+            className="relative text-[#111827] border border-[#262626] shadow-2xl overflow-hidden"
             style={{
               backgroundColor: canvasBackground || "#FFFFFF",
               width: `${dims.width}px`,
@@ -664,11 +664,11 @@ export default function CertificateCanvas({
                     }}
                     className={`group ${
                       isSelected && !multiBounds
-                        ? "outline-2 outline-[#3B82F6] outline-offset-1"
+                        ? "outline-2 outline-[#4F46E5] outline-offset-1"
                         : isSelected && multiBounds
-                          ? "outline-1 outline-[#60A5FA] outline-offset-1"
+                          ? "outline-1 outline-[#818CF8] outline-offset-1"
                           : !element.locked
-                            ? "hover:outline-1 hover:outline-[#60A5FA] hover:outline-offset-1"
+                            ? "hover:outline-1 hover:outline-[#818CF8] hover:outline-offset-1"
                             : ""
                     }`}
                   >
@@ -706,7 +706,7 @@ export default function CertificateCanvas({
                             : undefined,
                           color: element.color || "#111827",
                         }}
-                        className="w-full h-full resize-none bg-white/95 px-1 outline-none ring-2 ring-[#3B82F6] rounded-xs select-text"
+                        className="w-full h-full resize-none bg-white/95 px-1 outline-none ring-2 ring-[#4F46E5] rounded-xs select-text"
                       />
                     ) : (
                       <CertificateElementContent
@@ -734,7 +734,7 @@ export default function CertificateCanvas({
                               }
                               aria-label={`Resize ${h.id}`}
                               style={{ cursor: h.cursor }}
-                              className={`absolute ${h.posClass} h-2.5 w-2.5 rounded-xs border border-[#3B82F6] bg-white shadow-xs`}
+                              className={`absolute ${h.posClass} h-2.5 w-2.5 rounded-xs border border-[#4F46E5] bg-white shadow-xs`}
                             />
                           ))}
 
@@ -745,11 +745,11 @@ export default function CertificateCanvas({
                               onPointerDown={(e) => startRotateElement(e, element)}
                               title="Drag to rotate (Hold Shift for 15° steps)"
                               aria-label="Rotate element"
-                              className="flex h-5 w-5 items-center justify-center rounded-full border border-[#3B82F6] bg-white text-[#2563EB] shadow-xs cursor-grab active:cursor-grabbing"
+                              className="flex h-5 w-5 items-center justify-center rounded-full border border-[#4F46E5] bg-white text-[#2563EB] shadow-xs cursor-grab active:cursor-grabbing"
                             >
                               <RotateCw className="h-2.5 w-2.5" />
                             </button>
-                            <div className="h-2 w-px bg-[#3B82F6]" />
+                            <div className="h-2 w-px bg-[#4F46E5]" />
                           </div>
                         </>
                       )}
@@ -767,7 +767,7 @@ export default function CertificateCanvas({
                   width: `${multiBounds.width}px`,
                   height: `${multiBounds.height}px`,
                 }}
-                className="pointer-events-none outline-2 outline-dashed outline-[#3B82F6] outline-offset-2"
+                className="pointer-events-none outline-2 outline-dashed outline-[#4F46E5] outline-offset-2"
               >
                 {RESIZE_HANDLES.map((h) => (
                   <button
@@ -778,7 +778,7 @@ export default function CertificateCanvas({
                     }
                     aria-label={`Resize selection ${h.id}`}
                     style={{ cursor: h.cursor }}
-                    className={`pointer-events-auto absolute ${h.posClass} h-2.5 w-2.5 rounded-xs border border-white bg-[#3B82F6] shadow-xs`}
+                    className={`pointer-events-auto absolute ${h.posClass} h-2.5 w-2.5 rounded-xs border border-white bg-[#4F46E5] shadow-xs`}
                   />
                 ))}
               </div>
@@ -787,7 +787,7 @@ export default function CertificateCanvas({
             {/* Marquee Selection Box */}
             {marquee && (
               <div
-                className="pointer-events-none absolute border border-[#3B82F6] bg-[#3B82F6]/10"
+                className="pointer-events-none absolute border border-[#4F46E5] bg-[#4F46E5]/10"
                 style={{
                   left: `${marquee.x}px`,
                   top: `${marquee.y}px`,
@@ -802,13 +802,13 @@ export default function CertificateCanvas({
               guide.axis === "x" ? (
                 <div
                   key={`gx-${idx}`}
-                  className="pointer-events-none absolute top-0 bottom-0 w-px bg-[#3B82F6]"
+                  className="pointer-events-none absolute top-0 bottom-0 w-px bg-[#4F46E5]"
                   style={{ left: `${guide.pos}px` }}
                 />
               ) : (
                 <div
                   key={`gy-${idx}`}
-                  className="pointer-events-none absolute left-0 right-0 h-px bg-[#3B82F6]"
+                  className="pointer-events-none absolute left-0 right-0 h-px bg-[#4F46E5]"
                   style={{ top: `${guide.pos}px` }}
                 />
               )

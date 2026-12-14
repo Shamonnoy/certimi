@@ -72,10 +72,10 @@ export default function ComponentsPanel({ onAddComponent, onUploadImage }) {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h2 className="text-xs font-semibold uppercase tracking-wider text-[#9CA3AF]">
+        <h2 className="text-xs font-semibold uppercase tracking-wider text-[#A3A3A3]">
           Components
         </h2>
-        <span className="text-[11px] text-[#6B7280]">Click to add</span>
+        <span className="text-[11px] text-[#737373]">Click to add</span>
       </div>
 
       {/* Real Image Upload (PNG, JPG, WebP, SVG) */}
@@ -89,7 +89,7 @@ export default function ComponentsPanel({ onAddComponent, onUploadImage }) {
       <button
         type="button"
         onClick={() => fileInputRef.current?.click()}
-        className="w-full flex items-center justify-center gap-2 rounded-lg border border-dashed border-[#252D3A] bg-[#161B26] px-3 py-2.5 text-xs font-medium text-[#9CA3AF] hover:border-[#3B82F6] hover:bg-[#3B82F6]/10 hover:text-[#60A5FA] transition-colors cursor-pointer"
+        className="w-full flex items-center justify-center gap-2 rounded-lg border border-dashed border-[#262626] bg-[#1A1A1A] px-3 py-2.5 text-xs font-medium text-[#A3A3A3] hover:border-[#4F46E5] hover:bg-[#4F46E5]/10 hover:text-[#818CF8] transition-colors cursor-pointer"
       >
         <Upload className="h-3.5 w-3.5" aria-hidden="true" />
         <span>Upload Image, Logo or Seal</span>
@@ -107,7 +107,7 @@ export default function ComponentsPanel({ onAddComponent, onUploadImage }) {
 
         return (
           <div key={group.id} className="space-y-2">
-            <p className="text-[11px] font-medium text-[#6B7280]">
+            <p className="text-[11px] font-medium text-[#737373]">
               {group.label}
             </p>
             <div className="grid grid-cols-2 gap-1.5">
@@ -119,12 +119,12 @@ export default function ComponentsPanel({ onAddComponent, onUploadImage }) {
                     type="button"
                     onClick={() => onAddComponent(item)}
                     title={item.description}
-                    className="group flex items-center gap-2 rounded-lg border border-[#252D3A] bg-[#161B26] px-2.5 py-2 text-left transition-colors hover:border-[#3B82F6] hover:bg-[#3B82F6]/10 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#3B82F6]"
+                    className="group flex items-center gap-2 rounded-lg border border-[#262626] bg-[#1A1A1A] px-2.5 py-2 text-left transition-colors hover:border-[#4F46E5] hover:bg-[#4F46E5]/10 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5]"
                   >
-                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded bg-[#111827] text-[#9CA3AF] group-hover:bg-[#3B82F6]/15 group-hover:text-[#60A5FA] transition-colors">
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded bg-[#141414] text-[#A3A3A3] group-hover:bg-[#4F46E5]/15 group-hover:text-[#818CF8] transition-colors">
                       <Icon className="h-3.5 w-3.5" aria-hidden="true" />
                     </span>
-                    <span className="min-w-0 flex-1 truncate text-[11px] font-medium text-[#F9FAFB]">
+                    <span className="min-w-0 flex-1 truncate text-[11px] font-medium text-[#FAFAFA]">
                       {item.label}
                     </span>
                   </button>

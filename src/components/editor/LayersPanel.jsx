@@ -78,16 +78,16 @@ export default function LayersPanel({
   return (
     <div className="space-y-2.5">
       <div className="flex items-center justify-between">
-        <h2 className="text-xs font-semibold uppercase tracking-wider text-[#9CA3AF]">
+        <h2 className="text-xs font-semibold uppercase tracking-wider text-[#A3A3A3]">
           Layers
         </h2>
-        <span className="rounded bg-[#161B26] border border-[#252D3A] px-1.5 py-0.5 text-[11px] font-medium text-[#9CA3AF] tabular-nums">
+        <span className="rounded bg-[#1A1A1A] border border-[#262626] px-1.5 py-0.5 text-[11px] font-medium text-[#A3A3A3] tabular-nums">
           {elements.length}
         </span>
       </div>
 
       {reversed.length === 0 ? (
-        <p className="rounded-lg border border-dashed border-[#252D3A] bg-[#161B26] px-3 py-6 text-center text-xs text-[#9CA3AF]">
+        <p className="rounded-lg border border-dashed border-[#262626] bg-[#1A1A1A] px-3 py-6 text-center text-xs text-[#A3A3A3]">
           No layers on canvas. Add a component to begin.
         </p>
       ) : (
@@ -104,8 +104,8 @@ export default function LayersPanel({
                 key={element.id}
                 className={`group rounded-lg border px-2 py-1.5 transition-colors ${
                   isSelected
-                    ? "border-[#3B82F6] bg-[#3B82F6]/15"
-                    : "border-transparent bg-transparent hover:border-[#252D3A] hover:bg-[#161B26]"
+                    ? "border-[#4F46E5] bg-[#4F46E5]/15"
+                    : "border-transparent bg-transparent hover:border-[#262626] hover:bg-[#1A1A1A]"
                 }`}
               >
                 <div className="flex items-center justify-between gap-1.5">
@@ -121,8 +121,8 @@ export default function LayersPanel({
                     <span
                       className={`flex h-6 w-6 shrink-0 items-center justify-center rounded ${
                         isSelected
-                          ? "bg-[#3B82F6]/20 text-[#60A5FA]"
-                          : "bg-[#161B26] text-[#9CA3AF]"
+                          ? "bg-[#4F46E5]/20 text-[#818CF8]"
+                          : "bg-[#1A1A1A] text-[#A3A3A3]"
                       }`}
                     >
                       <Icon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -142,26 +142,26 @@ export default function LayersPanel({
                             if (e.key === "Escape") setRenamingId(null);
                           }}
                           onClick={(e) => e.stopPropagation()}
-                          className="h-5 w-full rounded border border-[#3B82F6] bg-[#0D1117] px-1 text-xs text-[#F9FAFB] focus:outline-none"
+                          className="h-5 w-full rounded border border-[#4F46E5] bg-[#111111] px-1 text-xs text-[#FAFAFA] focus:outline-none"
                         />
                       ) : (
                         <>
                           <div className="flex items-center gap-1 min-w-0">
                             <p
                               className={`truncate text-xs font-medium ${
-                                isSelected ? "text-[#F9FAFB]" : "text-[#E5E7EB]"
+                                isSelected ? "text-[#FAFAFA]" : "text-[#E5E5E5]"
                               } ${!isVisible ? "opacity-45 line-through" : ""}`}
                             >
                               {element.name}
                             </p>
                             {element.groupId && (
                               <Group
-                                className="h-3 w-3 shrink-0 text-[#60A5FA]"
+                                className="h-3 w-3 shrink-0 text-[#818CF8]"
                                 aria-label="Grouped element"
                               />
                             )}
                           </div>
-                          <p className="truncate text-[10px] capitalize text-[#6B7280]">
+                          <p className="truncate text-[10px] capitalize text-[#737373]">
                             {element.type}
                           </p>
                         </>
@@ -173,7 +173,7 @@ export default function LayersPanel({
                     <button
                       type="button"
                       onClick={() => onToggleVisibility(element.id)}
-                      className="inline-flex h-6 w-6 items-center justify-center rounded text-[#9CA3AF] hover:bg-[#111827] hover:text-[#F9FAFB] cursor-pointer"
+                      className="inline-flex h-6 w-6 items-center justify-center rounded text-[#A3A3A3] hover:bg-[#141414] hover:text-[#FAFAFA] cursor-pointer"
                       title={isVisible ? "Hide layer" : "Show layer"}
                       aria-label={
                         isVisible
@@ -184,16 +184,16 @@ export default function LayersPanel({
                       {isVisible ? (
                         <Eye className="h-3.5 w-3.5" />
                       ) : (
-                        <EyeOff className="h-3.5 w-3.5 text-[#6B7280]" />
+                        <EyeOff className="h-3.5 w-3.5 text-[#737373]" />
                       )}
                     </button>
                     <button
                       type="button"
                       onClick={() => onToggleLock(element.id)}
-                      className={`inline-flex h-6 w-6 items-center justify-center rounded hover:bg-[#111827] cursor-pointer ${
+                      className={`inline-flex h-6 w-6 items-center justify-center rounded hover:bg-[#141414] cursor-pointer ${
                         element.locked
-                          ? "text-[#60A5FA]"
-                          : "text-[#9CA3AF] hover:text-[#F9FAFB]"
+                          ? "text-[#818CF8]"
+                          : "text-[#A3A3A3] hover:text-[#FAFAFA]"
                       }`}
                       title={element.locked ? "Unlock layer" : "Lock layer"}
                       aria-label={
@@ -211,7 +211,7 @@ export default function LayersPanel({
                     <button
                       type="button"
                       onClick={() => onDelete(element.id)}
-                      className="inline-flex h-6 w-6 items-center justify-center rounded text-[#9CA3AF] hover:bg-[#EF4444]/15 hover:text-[#F87171] cursor-pointer"
+                      className="inline-flex h-6 w-6 items-center justify-center rounded text-[#A3A3A3] hover:bg-[#EF4444]/15 hover:text-[#F87171] cursor-pointer"
                       title="Delete layer"
                       aria-label={`Delete ${element.name}`}
                     >
@@ -222,13 +222,13 @@ export default function LayersPanel({
 
                 {/* Quick Layer Order & Duplicate bar for selected/hovered item */}
                 {isSelected && !isRenaming && (
-                  <div className="mt-1.5 flex items-center justify-between border-t border-[#252D3A]/80 pt-1 text-[10px]">
+                  <div className="mt-1.5 flex items-center justify-between border-t border-[#262626]/80 pt-1 text-[10px]">
                     <div className="flex items-center gap-0.5">
                       <button
                         type="button"
                         onClick={() => onMoveToEdge(originalIndex, "front")}
                         disabled={originalIndex === elements.length - 1}
-                        className="inline-flex h-5 w-5 items-center justify-center rounded text-[#9CA3AF] hover:bg-[#111827] hover:text-[#F9FAFB] disabled:opacity-30 cursor-pointer"
+                        className="inline-flex h-5 w-5 items-center justify-center rounded text-[#A3A3A3] hover:bg-[#141414] hover:text-[#FAFAFA] disabled:opacity-30 cursor-pointer"
                         title="Bring to front"
                         aria-label="Bring to front"
                       >
@@ -238,7 +238,7 @@ export default function LayersPanel({
                         type="button"
                         onClick={() => onMoveLayer(originalIndex, 1)}
                         disabled={originalIndex === elements.length - 1}
-                        className="inline-flex h-5 w-5 items-center justify-center rounded text-[#9CA3AF] hover:bg-[#111827] hover:text-[#F9FAFB] disabled:opacity-30 cursor-pointer"
+                        className="inline-flex h-5 w-5 items-center justify-center rounded text-[#A3A3A3] hover:bg-[#141414] hover:text-[#FAFAFA] disabled:opacity-30 cursor-pointer"
                         title="Bring forward"
                         aria-label="Bring forward"
                       >
@@ -248,7 +248,7 @@ export default function LayersPanel({
                         type="button"
                         onClick={() => onMoveLayer(originalIndex, -1)}
                         disabled={originalIndex === 0}
-                        className="inline-flex h-5 w-5 items-center justify-center rounded text-[#9CA3AF] hover:bg-[#111827] hover:text-[#F9FAFB] disabled:opacity-30 cursor-pointer"
+                        className="inline-flex h-5 w-5 items-center justify-center rounded text-[#A3A3A3] hover:bg-[#141414] hover:text-[#FAFAFA] disabled:opacity-30 cursor-pointer"
                         title="Send backward"
                         aria-label="Send backward"
                       >
@@ -258,7 +258,7 @@ export default function LayersPanel({
                         type="button"
                         onClick={() => onMoveToEdge(originalIndex, "back")}
                         disabled={originalIndex === 0}
-                        className="inline-flex h-5 w-5 items-center justify-center rounded text-[#9CA3AF] hover:bg-[#111827] hover:text-[#F9FAFB] disabled:opacity-30 cursor-pointer"
+                        className="inline-flex h-5 w-5 items-center justify-center rounded text-[#A3A3A3] hover:bg-[#141414] hover:text-[#FAFAFA] disabled:opacity-30 cursor-pointer"
                         title="Send to back"
                         aria-label="Send to back"
                       >
@@ -273,7 +273,7 @@ export default function LayersPanel({
                           setRenamingId(element.id);
                           setDraftName(element.name);
                         }}
-                        className="inline-flex h-5 items-center gap-1 rounded px-1.5 text-[#9CA3AF] hover:bg-[#111827] hover:text-[#F9FAFB] cursor-pointer"
+                        className="inline-flex h-5 items-center gap-1 rounded px-1.5 text-[#A3A3A3] hover:bg-[#141414] hover:text-[#FAFAFA] cursor-pointer"
                         title="Rename layer"
                       >
                         <Pencil className="h-2.5 w-2.5" />
@@ -282,7 +282,7 @@ export default function LayersPanel({
                       <button
                         type="button"
                         onClick={() => onDuplicate(element.id)}
-                        className="inline-flex h-5 items-center gap-1 rounded px-1.5 text-[#9CA3AF] hover:bg-[#111827] hover:text-[#F9FAFB] cursor-pointer"
+                        className="inline-flex h-5 items-center gap-1 rounded px-1.5 text-[#A3A3A3] hover:bg-[#141414] hover:text-[#FAFAFA] cursor-pointer"
                         title="Duplicate layer"
                       >
                         <Copy className="h-2.5 w-2.5" />

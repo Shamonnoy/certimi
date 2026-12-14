@@ -971,7 +971,7 @@ export default function EditorWorkspace({
       color: "#111827",
       backgroundColor: "transparent",
       borderWidth: 0,
-      borderColor: "#E5E7EB",
+      borderColor: "#E5E5E5",
       borderStyle: "solid",
       borderRadius: 0,
       shadow: "none",
@@ -1033,7 +1033,7 @@ export default function EditorWorkspace({
       color: "#111827",
       backgroundColor: "transparent",
       borderWidth: 0,
-      borderColor: "#E5E7EB",
+      borderColor: "#E5E5E5",
       borderStyle: "solid",
       borderRadius: 0,
       shadow: "none",
@@ -1201,7 +1201,7 @@ export default function EditorWorkspace({
   );
 
   return (
-    <div className="flex h-screen flex-col bg-[#090B10] text-[#F9FAFB] overflow-hidden">
+    <div className="flex h-screen flex-col bg-[#0A0A0A] text-[#FAFAFA] overflow-hidden">
       <EditorToolbar
         projectName={isWorkspaceReady ? projectName : ""}
         onProjectNameChange={setProjectName}
@@ -1248,10 +1248,10 @@ export default function EditorWorkspace({
         {/* LEFT PANEL — Properties Inspector (Desktop) */}
         <aside
           aria-label="Properties Inspector"
-          className="hidden lg:flex lg:w-72 lg:flex-col border-r border-[#252D3A] bg-[#111827] shrink-0"
+          className="hidden lg:flex lg:w-72 lg:flex-col border-r border-[#262626] bg-[#141414] shrink-0"
         >
-          <div className="flex h-10 items-center justify-between border-b border-[#252D3A] bg-[#0D1117] px-4">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-[#9CA3AF]">
+          <div className="flex h-10 items-center justify-between border-b border-[#262626] bg-[#111111] px-4">
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-[#A3A3A3]">
               Properties
             </h2>
           </div>
@@ -1293,15 +1293,15 @@ export default function EditorWorkspace({
         {/* LEFT PANEL DRAWER (Mobile / Tablet) */}
         {leftPanelOpen && (
           <div className="fixed inset-0 top-14 z-40 flex lg:hidden">
-            <aside className="flex w-72 max-w-[85vw] flex-col border-r border-[#252D3A] bg-[#111827] shadow-2xl">
-              <div className="flex h-10 items-center justify-between border-b border-[#252D3A] bg-[#0D1117] px-4">
-                <span className="text-xs font-semibold uppercase tracking-wider text-[#9CA3AF]">
+            <aside className="flex w-72 max-w-[85vw] flex-col border-r border-[#262626] bg-[#141414] shadow-2xl">
+              <div className="flex h-10 items-center justify-between border-b border-[#262626] bg-[#111111] px-4">
+                <span className="text-xs font-semibold uppercase tracking-wider text-[#A3A3A3]">
                   Properties
                 </span>
                 <button
                   type="button"
                   onClick={() => setLeftPanelOpen(false)}
-                  className="inline-flex h-7 w-7 items-center justify-center rounded text-[#9CA3AF] hover:bg-[#161B26] hover:text-[#F9FAFB]"
+                  className="inline-flex h-7 w-7 items-center justify-center rounded text-[#A3A3A3] hover:bg-[#1A1A1A] hover:text-[#FAFAFA]"
                   aria-label="Close properties panel"
                 >
                   <X className="h-4 w-4" />
@@ -1397,10 +1397,10 @@ export default function EditorWorkspace({
         {/* RIGHT PANEL — Data, Components & Layers (Desktop) */}
         <aside
           aria-label="Data, Components and Layers"
-          className="hidden lg:flex lg:w-80 lg:flex-col border-l border-[#252D3A] bg-[#111827] shrink-0"
+          className="hidden lg:flex lg:w-80 lg:flex-col border-l border-[#262626] bg-[#141414] shrink-0"
         >
-          <div className="flex h-10 items-center justify-between border-b border-[#252D3A] bg-[#0D1117] px-3">
-            <div className="flex w-full items-center gap-1 rounded-md bg-[#161B26] p-0.5">
+          <div className="flex h-10 items-center justify-between border-b border-[#262626] bg-[#111111] px-3">
+            <div className="flex w-full items-center gap-1 rounded-md bg-[#1A1A1A] p-0.5">
               {[
                 { id: "data", label: "Data" },
                 { id: "components", label: "Components" },
@@ -1412,13 +1412,13 @@ export default function EditorWorkspace({
                   onClick={() => setRightTab(tab.id)}
                   className={`flex-1 rounded py-1 text-[11px] font-medium transition-colors cursor-pointer ${
                     rightTab === tab.id
-                      ? "bg-[#111827] text-[#60A5FA]"
-                      : "text-[#9CA3AF] hover:text-[#F9FAFB]"
+                      ? "bg-[#141414] text-[#818CF8]"
+                      : "text-[#A3A3A3] hover:text-[#FAFAFA]"
                   }`}
                 >
                   {tab.label}
                   {tab.id === "data" && dataset?.rows?.length > 0 && (
-                    <span className="ml-1 rounded bg-[#3B82F6]/20 px-1 text-[10px] text-[#60A5FA]">
+                    <span className="ml-1 rounded bg-[#4F46E5]/20 px-1 text-[10px] text-[#818CF8]">
                       {dataset.rows.length}
                     </span>
                   )}
@@ -1440,9 +1440,9 @@ export default function EditorWorkspace({
               onClick={() => setRightPanelOpen(false)}
               aria-hidden="true"
             />
-            <aside className="flex w-80 max-w-[88vw] flex-col border-l border-[#252D3A] bg-[#111827] shadow-2xl">
-              <div className="flex h-10 items-center justify-between border-b border-[#252D3A] bg-[#0D1117] px-3">
-                <div className="flex flex-1 items-center gap-1 rounded-md bg-[#161B26] p-0.5 mr-2">
+            <aside className="flex w-80 max-w-[88vw] flex-col border-l border-[#262626] bg-[#141414] shadow-2xl">
+              <div className="flex h-10 items-center justify-between border-b border-[#262626] bg-[#111111] px-3">
+                <div className="flex flex-1 items-center gap-1 rounded-md bg-[#1A1A1A] p-0.5 mr-2">
                   {[
                     { id: "data", label: "Data" },
                     { id: "components", label: "Components" },
@@ -1454,8 +1454,8 @@ export default function EditorWorkspace({
                       onClick={() => setRightTab(tab.id)}
                       className={`flex-1 rounded py-1 text-[11px] font-medium cursor-pointer ${
                         rightTab === tab.id
-                          ? "bg-[#111827] text-[#60A5FA]"
-                          : "text-[#9CA3AF] hover:text-[#F9FAFB]"
+                          ? "bg-[#141414] text-[#818CF8]"
+                          : "text-[#A3A3A3] hover:text-[#FAFAFA]"
                       }`}
                     >
                       {tab.label}
@@ -1465,7 +1465,7 @@ export default function EditorWorkspace({
                 <button
                   type="button"
                   onClick={() => setRightPanelOpen(false)}
-                  className="inline-flex h-7 w-7 items-center justify-center rounded text-[#9CA3AF] hover:bg-[#161B26] hover:text-[#F9FAFB]"
+                  className="inline-flex h-7 w-7 items-center justify-center rounded text-[#A3A3A3] hover:bg-[#1A1A1A] hover:text-[#FAFAFA]"
                   aria-label="Close right panel"
                 >
                   <X className="h-4 w-4" />

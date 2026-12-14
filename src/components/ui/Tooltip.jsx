@@ -20,11 +20,11 @@ export default function Tooltip({
       {children}
       <span
         role="tooltip"
-        className={`pointer-events-none absolute z-50 hidden group-hover/tooltip:inline-flex group-focus-within/tooltip:inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border border-[#252D3A] bg-[#161B26] px-2 py-1 text-[11px] font-medium text-[#F9FAFB] shadow-sm ${positionClasses}`}
+        className={`pointer-events-none absolute z-50 hidden group-hover/tooltip:inline-flex group-focus-within/tooltip:inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border border-[#262626] bg-[#1A1A1A] px-2 py-1 text-[11px] font-medium text-[#FAFAFA] shadow-sm ${positionClasses}`}
       >
         <span>{label}</span>
         {shortcut && (
-          <kbd className="rounded bg-[#252D3A] px-1 py-0.2 font-mono text-[10px] text-[#9CA3AF]">
+          <kbd className="rounded bg-[#262626] px-1 py-0.2 font-mono text-[10px] text-[#A3A3A3]">
             {shortcut}
           </kbd>
         )}

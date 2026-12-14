@@ -4,15 +4,15 @@ import Link from "next/link";
 
 const VARIANT_CLASSES = {
   primary:
-    "bg-[#3B82F6] text-white border border-[#3B82F6] hover:bg-[#2563EB] active:bg-[#1D4ED8]",
+    "bg-[#4F46E5] text-white border border-[#4F46E5] hover:bg-[#4338CA] active:bg-[#3730A3]",
   secondary:
-    "bg-[#161B26] text-[#F9FAFB] border border-[#252D3A] hover:bg-[#1E2534] hover:border-[#374151]",
+    "bg-[#1A1A1A] text-[#FAFAFA] border border-[#262626] hover:bg-[#222222] hover:border-[#3F3F46]",
   outline:
-    "bg-transparent text-[#60A5FA] border border-[#3B82F6] hover:bg-[#3B82F6]/10",
+    "bg-transparent text-[#818CF8] border border-[#4F46E5] hover:bg-[#4F46E5]/10",
   ghost:
-    "bg-transparent text-[#9CA3AF] border border-transparent hover:bg-[#161B26] hover:text-[#F9FAFB]",
+    "bg-transparent text-[#A3A3A3] border border-transparent hover:bg-[#1A1A1A] hover:text-[#FAFAFA]",
   danger:
-    "bg-[#161B26] text-[#F87171] border border-[#252D3A] hover:bg-[#EF4444]/10 hover:border-[#EF4444]/40",
+    "bg-[#1A1A1A] text-[#F87171] border border-[#262626] hover:bg-[#EF4444]/10 hover:border-[#EF4444]/40",
 };
 
 const SIZE_CLASSES = {
@@ -36,7 +36,7 @@ export default function Button({
 }) {
   const classes = [
     "inline-flex items-center justify-center font-medium transition-colors cursor-pointer",
-    "focus:outline-none focus-visible:ring-2 focus-visible:ring-[#3B82F6] focus-visible:ring-offset-1 focus-visible:ring-offset-[#090B10]",
+    "focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0A0A]",
     "disabled:opacity-45 disabled:pointer-events-none",
     VARIANT_CLASSES[variant] || VARIANT_CLASSES.primary,
     SIZE_CLASSES[size] || SIZE_CLASSES.md,

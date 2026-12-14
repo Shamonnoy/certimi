@@ -13,7 +13,7 @@ export default function AppLayout({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
-    <div className="min-h-screen bg-[#090B10] text-[#F9FAFB]">
+    <div className="min-h-screen bg-[#0A0A0A] text-[#FAFAFA]">
       <Sidebar
         mobileOpen={mobileMenuOpen}
         onClose={() => setMobileMenuOpen(false)}

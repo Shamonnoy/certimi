@@ -11,12 +11,12 @@ export default function Header({
   onOpenMenu,
 }) {
   return (
-    <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-[#252D3A] bg-[#0D1117] px-4 sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-[#262626] bg-[#111111] px-4 sm:px-6 lg:px-8">
       <div className="flex items-center gap-3 min-w-0">
         <button
           type="button"
           onClick={onOpenMenu}
-          className="inline-flex lg:hidden h-9 w-9 items-center justify-center rounded-lg border border-[#252D3A] bg-[#111827] text-[#9CA3AF] hover:bg-[#161B26] hover:text-[#F9FAFB]"
+          className="inline-flex lg:hidden h-9 w-9 items-center justify-center rounded-lg border border-[#262626] bg-[#141414] text-[#A3A3A3] hover:bg-[#1A1A1A] hover:text-[#FAFAFA]"
           aria-label="Open navigation menu"
         >
           <Menu className="h-4 w-4" />
@@ -28,12 +28,12 @@ export default function Header({
 
         <div className="min-w-0">
           {title && (
-            <h1 className="truncate text-base font-semibold text-[#F9FAFB]">
+            <h1 className="truncate text-base font-semibold text-[#FAFAFA]">
               {title}
             </h1>
           )}
           {subtitle && (
-            <p className="hidden sm:block truncate text-xs text-[#9CA3AF]">
+            <p className="hidden sm:block truncate text-xs text-[#A3A3A3]">
               {subtitle}
             </p>
           )}

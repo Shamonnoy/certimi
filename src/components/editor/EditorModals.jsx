@@ -62,13 +62,13 @@ export function PreviewModal({
       aria-modal="true"
       aria-labelledby="preview-modal-title"
     >
-      <div className="flex max-h-[90vh] w-full max-w-4xl flex-col rounded-xl border border-[#252D3A] bg-[#111827] shadow-2xl overflow-hidden">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#252D3A] bg-[#0D1117] px-5 py-3.5">
+      <div className="flex max-h-[90vh] w-full max-w-4xl flex-col rounded-xl border border-[#262626] bg-[#141414] shadow-2xl overflow-hidden">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#262626] bg-[#111111] px-5 py-3.5">
           <div className="flex items-center gap-2">
-            <Eye className="h-4 w-4 text-[#60A5FA]" aria-hidden="true" />
+            <Eye className="h-4 w-4 text-[#818CF8]" aria-hidden="true" />
             <h2
               id="preview-modal-title"
-              className="text-sm font-semibold text-[#F9FAFB]"
+              className="text-sm font-semibold text-[#FAFAFA]"
             >
               Preview — {projectName}
             </h2>
@@ -76,19 +76,19 @@ export function PreviewModal({
 
           <div className="flex flex-wrap items-center gap-3">
             {hasDataset && mode === "data" && (
-              <div className="flex items-center gap-1.5 rounded-lg border border-[#252D3A] bg-[#111827] px-2 py-1">
+              <div className="flex items-center gap-1.5 rounded-lg border border-[#262626] bg-[#141414] px-2 py-1">
                 <button
                   type="button"
                   disabled={selectedRecordIndex <= 0}
                   onClick={() =>
                     onSelectRecordIndex(Math.max(0, selectedRecordIndex - 1))
                   }
-                  className="text-[#9CA3AF] hover:text-[#F9FAFB] disabled:opacity-35 cursor-pointer"
+                  className="text-[#A3A3A3] hover:text-[#FAFAFA] disabled:opacity-35 cursor-pointer"
                   aria-label="Previous record"
                 >
                   <ChevronLeft className="h-3.5 w-3.5" />
                 </button>
-                <span className="text-[11px] font-mono text-[#F9FAFB] px-1">
+                <span className="text-[11px] font-mono text-[#FAFAFA] px-1 tabular-nums">
                   {selectedRecordIndex + 1} / {dataset.rows.length}
                 </span>
                 <button
@@ -99,7 +99,7 @@ export function PreviewModal({
                       Math.min(dataset.rows.length - 1, selectedRecordIndex + 1)
                     )
                   }
-                  className="text-[#9CA3AF] hover:text-[#F9FAFB] disabled:opacity-35 cursor-pointer"
+                  className="text-[#A3A3A3] hover:text-[#FAFAFA] disabled:opacity-35 cursor-pointer"
                   aria-label="Next record"
                 >
                   <ChevronRight className="h-3.5 w-3.5" />
@@ -107,14 +107,14 @@ export function PreviewModal({
               </div>
             )}
 
-            <div className="inline-flex rounded-lg border border-[#252D3A] bg-[#111827] p-0.5">
+            <div className="inline-flex rounded-lg border border-[#262626] bg-[#141414] p-0.5">
               <button
                 type="button"
                 onClick={() => setMode("data")}
                 className={`rounded-md px-2.5 py-1 text-xs font-medium cursor-pointer ${
                   mode === "data"
-                    ? "bg-[#161B26] text-[#F9FAFB]"
-                    : "text-[#9CA3AF] hover:text-[#F9FAFB]"
+                    ? "bg-[#1A1A1A] text-[#FAFAFA]"
+                    : "text-[#A3A3A3] hover:text-[#FAFAFA]"
                 }`}
               >
                 {hasDataset ? "Participant Data" : "Sample Data"}
@@ -124,8 +124,8 @@ export function PreviewModal({
                 onClick={() => setMode("placeholders")}
                 className={`rounded-md px-2.5 py-1 text-xs font-medium cursor-pointer ${
                   mode === "placeholders"
-                    ? "bg-[#161B26] text-[#F9FAFB]"
-                    : "text-[#9CA3AF] hover:text-[#F9FAFB]"
+                    ? "bg-[#1A1A1A] text-[#FAFAFA]"
+                    : "text-[#A3A3A3] hover:text-[#FAFAFA]"
                 }`}
               >
                 Placeholders
@@ -135,7 +135,7 @@ export function PreviewModal({
             <button
               type="button"
               onClick={onClose}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-md text-[#9CA3AF] hover:bg-[#161B26] hover:text-[#F9FAFB] cursor-pointer"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-md text-[#A3A3A3] hover:bg-[#1A1A1A] hover:text-[#FAFAFA] cursor-pointer"
               aria-label="Close preview"
             >
               <X className="h-4 w-4" />
@@ -144,9 +144,9 @@ export function PreviewModal({
         </div>
 
         {/* Dark backdrop framing LIGHT ONLY white certificate */}
-        <div className="flex-1 overflow-auto bg-[#090B10] p-6 flex items-center justify-center">
+        <div className="flex-1 overflow-auto bg-[#0A0A0A] p-6 flex items-center justify-center">
           <div
-            className="relative text-[#111827] border border-[#252D3A] shadow-xl overflow-hidden shrink-0"
+            className="relative text-[#111827] border border-[#262626] shadow-xl overflow-hidden shrink-0"
             style={{
               backgroundColor: canvasBackground || "#FFFFFF",
               width: `${Math.round(dims.width * scale)}px`,
@@ -461,13 +461,13 @@ export function ExportModal({
         </div>
       </div>
 
-      <div className="w-full max-w-md rounded-xl border border-[#252D3A] bg-[#111827] shadow-2xl overflow-hidden">
-        <div className="flex items-center justify-between border-b border-[#252D3A] bg-[#0D1117] px-5 py-3.5">
+      <div className="w-full max-w-md rounded-xl border border-[#262626] bg-[#141414] shadow-2xl overflow-hidden">
+        <div className="flex items-center justify-between border-b border-[#262626] bg-[#111111] px-5 py-3.5">
           <div className="flex items-center gap-2">
-            <Download className="h-4 w-4 text-[#60A5FA]" aria-hidden="true" />
+            <Download className="h-4 w-4 text-[#818CF8]" aria-hidden="true" />
             <h2
               id="export-modal-title"
-              className="text-sm font-semibold text-[#F9FAFB]"
+              className="text-sm font-semibold text-[#FAFAFA]"
             >
               Export Certificates
             </h2>
@@ -476,7 +476,7 @@ export function ExportModal({
             type="button"
             disabled={isExporting}
             onClick={onClose}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-md text-[#9CA3AF] hover:bg-[#161B26] hover:text-[#F9FAFB] disabled:opacity-40 cursor-pointer"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-md text-[#A3A3A3] hover:bg-[#1A1A1A] hover:text-[#FAFAFA] disabled:opacity-40 cursor-pointer"
             aria-label="Close export dialog"
           >
             <X className="h-4 w-4" />
@@ -484,23 +484,23 @@ export function ExportModal({
         </div>
 
         <div className="p-5 space-y-4">
-          <div className="rounded-lg bg-[#161B26] border border-[#252D3A] p-3 text-xs text-[#9CA3AF] space-y-1">
+          <div className="rounded-lg bg-[#1A1A1A] border border-[#262626] p-3 text-xs text-[#A3A3A3] space-y-1">
             <p>
-              <span className="font-medium text-[#F9FAFB]">Project:</span>{" "}
+              <span className="font-medium text-[#FAFAFA]">Project:</span>{" "}
               {projectName}
             </p>
-            <p>
-              <span className="font-medium text-[#F9FAFB]">Canvas:</span>{" "}
+            <p className="tabular-nums">
+              <span className="font-medium text-[#FAFAFA]">Canvas:</span>{" "}
               {dims.width} × {dims.height} px ({dims.width >= dims.height ? "Landscape" : "Portrait"}) ·{" "}
               {elements.length} layers
             </p>
             <p>
-              <span className="font-medium text-[#F9FAFB]">Participants:</span>{" "}
+              <span className="font-medium text-[#FAFAFA]">Participants:</span>{" "}
               {recordCount > 0 ? `${recordCount} imported records ready` : "Single template"}
             </p>
             {dataset?.activeIdColumn && (
               <p>
-                <span className="font-medium text-[#F9FAFB]">Certificate IDs:</span>{" "}
+                <span className="font-medium text-[#FAFAFA]">Certificate IDs:</span>{" "}
                 {hasIdIssues
                   ? [
                       idValidation.duplicateCount > 0
@@ -522,7 +522,7 @@ export function ExportModal({
 
           {/* Export Format */}
           <div className="space-y-2">
-            <p className="text-xs font-medium text-[#9CA3AF]">Export Format</p>
+            <p className="text-xs font-medium text-[#A3A3A3]">Export Format</p>
             <div className="grid grid-cols-2 gap-2.5">
               <button
                 type="button"
@@ -530,19 +530,19 @@ export function ExportModal({
                 onClick={() => setFormat("pdf")}
                 className={`flex flex-col items-start gap-1 rounded-lg border p-3 text-left transition-colors cursor-pointer disabled:opacity-50 ${
                   format === "pdf"
-                    ? "border-[#3B82F6] bg-[#3B82F6]/15"
-                    : "border-[#252D3A] bg-[#161B26] hover:border-[#374151]"
+                    ? "border-[#4F46E5] bg-[#4F46E5]/15"
+                    : "border-[#262626] bg-[#1A1A1A] hover:border-[#3F3F46]"
                 }`}
               >
                 <FileText
                   className={`h-4 w-4 ${
-                    format === "pdf" ? "text-[#60A5FA]" : "text-[#9CA3AF]"
+                    format === "pdf" ? "text-[#818CF8]" : "text-[#A3A3A3]"
                   }`}
                 />
-                <span className="text-xs font-semibold text-[#F9FAFB]">
+                <span className="text-xs font-semibold text-[#FAFAFA]">
                   PDF Document
                 </span>
-                <span className="text-[11px] text-[#9CA3AF]">
+                <span className="text-[11px] text-[#A3A3A3]">
                   Print-ready PDF
                 </span>
               </button>
@@ -553,19 +553,19 @@ export function ExportModal({
                 onClick={() => setFormat("png")}
                 className={`flex flex-col items-start gap-1 rounded-lg border p-3 text-left transition-colors cursor-pointer disabled:opacity-50 ${
                   format === "png"
-                    ? "border-[#3B82F6] bg-[#3B82F6]/15"
-                    : "border-[#252D3A] bg-[#161B26] hover:border-[#374151]"
+                    ? "border-[#4F46E5] bg-[#4F46E5]/15"
+                    : "border-[#262626] bg-[#1A1A1A] hover:border-[#3F3F46]"
                 }`}
               >
                 <FileImage
                   className={`h-4 w-4 ${
-                    format === "png" ? "text-[#60A5FA]" : "text-[#9CA3AF]"
+                    format === "png" ? "text-[#818CF8]" : "text-[#A3A3A3]"
                   }`}
                 />
-                <span className="text-xs font-semibold text-[#F9FAFB]">
+                <span className="text-xs font-semibold text-[#FAFAFA]">
                   PNG Image
                 </span>
-                <span className="text-[11px] text-[#9CA3AF]">
+                <span className="text-[11px] text-[#A3A3A3]">
                   High-DPI 2× raster
                 </span>
               </button>
@@ -574,13 +574,13 @@ export function ExportModal({
 
           {/* Export Scope */}
           <div className="space-y-2">
-            <p className="text-xs font-medium text-[#9CA3AF]">Export Scope</p>
+            <p className="text-xs font-medium text-[#A3A3A3]">Export Scope</p>
             <div className="space-y-1.5">
               <label
                 className={`flex items-center justify-between rounded-lg border px-3 py-2 text-xs cursor-pointer ${
                   effectiveScope === "current"
-                    ? "border-[#3B82F6] bg-[#3B82F6]/10 text-[#F9FAFB]"
-                    : "border-[#252D3A] bg-[#161B26] text-[#9CA3AF]"
+                    ? "border-[#4F46E5] bg-[#4F46E5]/10 text-[#FAFAFA]"
+                    : "border-[#262626] bg-[#1A1A1A] text-[#A3A3A3]"
                 }`}
               >
                 <span className="flex items-center gap-2">
@@ -590,7 +590,7 @@ export function ExportModal({
                     checked={effectiveScope === "current"}
                     disabled={isExporting}
                     onChange={() => setScope("current")}
-                    className="accent-[#3B82F6]"
+                    className="accent-[#4F46E5]"
                   />
                   <span>
                     {recordCount > 0
@@ -598,7 +598,7 @@ export function ExportModal({
                       : "Current Certificate"}
                   </span>
                 </span>
-                <span className="text-[11px] font-mono text-[#6B7280]">
+                <span className="text-[11px] font-mono text-[#737373]">
                   1 {format.toUpperCase()}
                 </span>
               </label>
@@ -608,10 +608,10 @@ export function ExportModal({
                   <label
                     className={`flex items-center justify-between rounded-lg border px-3 py-2 text-xs ${
                       selectedCount === 0
-                        ? "opacity-45 cursor-not-allowed border-[#252D3A] bg-[#161B26] text-[#6B7280]"
+                        ? "opacity-45 cursor-not-allowed border-[#262626] bg-[#1A1A1A] text-[#737373]"
                         : effectiveScope === "selected"
-                          ? "border-[#3B82F6] bg-[#3B82F6]/10 text-[#F9FAFB] cursor-pointer"
-                          : "border-[#252D3A] bg-[#161B26] text-[#9CA3AF] cursor-pointer"
+                          ? "border-[#4F46E5] bg-[#4F46E5]/10 text-[#FAFAFA] cursor-pointer"
+                          : "border-[#262626] bg-[#1A1A1A] text-[#A3A3A3] cursor-pointer"
                     }`}
                   >
                     <span className="flex items-center gap-2">
@@ -621,11 +621,11 @@ export function ExportModal({
                         checked={effectiveScope === "selected"}
                         disabled={isExporting || selectedCount === 0}
                         onChange={() => setScope("selected")}
-                        className="accent-[#3B82F6]"
+                        className="accent-[#4F46E5]"
                       />
                       <span>Selected Participants ({selectedCount})</span>
                     </span>
-                    <span className="text-[11px] font-mono text-[#6B7280]">
+                    <span className="text-[11px] font-mono text-[#737373]">
                       ZIP
                     </span>
                   </label>
@@ -633,8 +633,8 @@ export function ExportModal({
                   <label
                     className={`flex items-center justify-between rounded-lg border px-3 py-2 text-xs cursor-pointer ${
                       effectiveScope === "all"
-                        ? "border-[#3B82F6] bg-[#3B82F6]/10 text-[#F9FAFB]"
-                        : "border-[#252D3A] bg-[#161B26] text-[#9CA3AF]"
+                        ? "border-[#4F46E5] bg-[#4F46E5]/10 text-[#FAFAFA]"
+                        : "border-[#262626] bg-[#1A1A1A] text-[#A3A3A3]"
                     }`}
                   >
                     <span className="flex items-center gap-2">
@@ -644,11 +644,11 @@ export function ExportModal({
                         checked={effectiveScope === "all"}
                         disabled={isExporting}
                         onChange={() => setScope("all")}
-                        className="accent-[#3B82F6]"
+                        className="accent-[#4F46E5]"
                       />
                       <span>All Participants ({recordCount})</span>
                     </span>
-                    <span className="text-[11px] font-mono text-[#6B7280]">
+                    <span className="text-[11px] font-mono text-[#737373]">
                       ZIP
                     </span>
                   </label>
@@ -708,23 +708,23 @@ export function ExportModal({
 
           {/* Progress Bar */}
           {(isExporting || progress.total > 1) && progress.total > 0 && (
-            <div className="rounded-lg border border-[#252D3A] bg-[#161B26] p-3 space-y-1.5">
+            <div className="rounded-lg border border-[#262626] bg-[#1A1A1A] p-3 space-y-1.5">
               <div className="flex items-center justify-between text-xs">
-                <span className="font-medium text-[#F9FAFB]">
+                <span className="font-medium text-[#FAFAFA]">
                   {isExporting ? "Generating certificates..." : "Export progress"}
                 </span>
-                <span className="font-mono text-[11px] text-[#93C5FD]">
+                <span className="font-mono text-[11px] text-[#A5B4FC] tabular-nums">
                   {progress.completed} / {progress.total} ({percent}%)
                 </span>
               </div>
-              <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#0D1117]">
+              <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#111111]">
                 <div
-                  className="h-full bg-[#3B82F6] transition-all"
+                  className="h-full bg-[#4F46E5] transition-all"
                   style={{ width: `${percent}%` }}
                 />
               </div>
               {isExporting && (
-                <p className="text-[11px] text-[#9CA3AF]">
+                <p className="text-[11px] text-[#A3A3A3]">
                   Remaining: {remaining} certificate(s)
                 </p>
               )}

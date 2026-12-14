@@ -44,20 +44,20 @@ export default function CertificateIdPanel({
       idValidation.invalidFormatCount > 0);
 
   return (
-    <div className="rounded-lg border border-[#252D3A] bg-[#161B26] overflow-hidden">
+    <div className="rounded-lg border border-[#262626] bg-[#1A1A1A] overflow-hidden">
       <button
         type="button"
         onClick={() => setExpanded((v) => !v)}
-        className="flex w-full items-center justify-between px-3 py-2.5 text-left hover:bg-[#1E2534] transition-colors cursor-pointer"
+        className="flex w-full items-center justify-between px-3 py-2.5 text-left hover:bg-[#222222] transition-colors cursor-pointer"
         aria-expanded={expanded}
       >
         <div className="flex items-center gap-2 min-w-0">
-          <Fingerprint className="h-4 w-4 text-[#60A5FA] shrink-0" />
+          <Fingerprint className="h-4 w-4 text-[#818CF8] shrink-0" />
           <div className="min-w-0">
-            <p className="text-xs font-semibold text-[#F9FAFB]">
+            <p className="text-xs font-semibold text-[#FAFAFA]">
               Certificate ID Generator
             </p>
-            <p className="truncate text-[10px] font-mono text-[#9CA3AF]">
+            <p className="truncate text-[10px] font-mono text-[#A3A3A3]">
               {cfg.method === "manual" && detectedOriginalColumn
                 ? `Manual (${detectedOriginalColumn})`
                 : `Preview: ${sampleId}`}
@@ -65,20 +65,20 @@ export default function CertificateIdPanel({
           </div>
         </div>
         {expanded ? (
-          <ChevronDown className="h-3.5 w-3.5 text-[#6B7280]" />
+          <ChevronDown className="h-3.5 w-3.5 text-[#737373]" />
         ) : (
-          <ChevronRight className="h-3.5 w-3.5 text-[#6B7280]" />
+          <ChevronRight className="h-3.5 w-3.5 text-[#737373]" />
         )}
       </button>
 
       {expanded && (
-        <div className="border-t border-[#252D3A] p-3 space-y-3">
+        <div className="border-t border-[#262626] p-3 space-y-3">
           {/* Existing column detection notice */}
           {detectedOriginalColumn && (
-            <div className="rounded-md border border-[#3B82F6]/30 bg-[#3B82F6]/10 p-2 text-[11px] text-[#93C5FD] flex items-center justify-between gap-2">
+            <div className="rounded-md border border-[#4F46E5]/30 bg-[#4F46E5]/10 p-2 text-[11px] text-[#A5B4FC] flex items-center justify-between gap-2">
               <span className="truncate">
                 Detected column:{" "}
-                <strong className="font-mono text-[#F9FAFB]">
+                <strong className="font-mono text-[#FAFAFA]">
                   {detectedOriginalColumn}
                 </strong>
               </span>
@@ -86,7 +86,7 @@ export default function CertificateIdPanel({
                 <button
                   type="button"
                   onClick={onUseExistingColumn}
-                  className="shrink-0 rounded border border-[#3B82F6]/40 bg-[#111827] px-2 py-0.5 text-[10px] font-medium text-[#60A5FA] hover:bg-[#161B26] cursor-pointer"
+                  className="shrink-0 rounded border border-[#4F46E5]/40 bg-[#141414] px-2 py-0.5 text-[10px] font-medium text-[#818CF8] hover:bg-[#1A1A1A] cursor-pointer"
                 >
                   Use Existing
                 </button>
@@ -119,7 +119,7 @@ export default function CertificateIdPanel({
           {/* Method selector */}
           <div className="grid grid-cols-2 gap-2">
             <label className="block col-span-2">
-              <span className="block text-[10px] font-medium text-[#9CA3AF] mb-1">
+              <span className="block text-[10px] font-medium text-[#A3A3A3] mb-1">
                 Generation Method
               </span>
               <select
@@ -132,7 +132,7 @@ export default function CertificateIdPanel({
                     update({ method: nextMethod });
                   }
                 }}
-                className="h-8 w-full rounded-md border border-[#252D3A] bg-[#0D1117] px-2 text-xs text-[#F9FAFB] focus:border-[#3B82F6] focus:outline-none"
+                className="h-8 w-full rounded-md border border-[#262626] bg-[#111111] px-2 text-xs text-[#FAFAFA] focus:border-[#4F46E5] focus:outline-none"
               >
                 <option value="sequential">Sequential IDs</option>
                 <option value="random">Random Unique IDs</option>
@@ -149,7 +149,7 @@ export default function CertificateIdPanel({
             <div className="space-y-2.5">
               <div className="grid grid-cols-2 gap-2">
                 <label className="block">
-                  <span className="block text-[10px] font-medium text-[#9CA3AF] mb-1">
+                  <span className="block text-[10px] font-medium text-[#A3A3A3] mb-1">
                     Prefix
                   </span>
                   <input
@@ -157,18 +157,18 @@ export default function CertificateIdPanel({
                     value={cfg.prefix}
                     onChange={(e) => update({ prefix: e.target.value })}
                     placeholder="CERT"
-                    className="h-7 w-full rounded border border-[#252D3A] bg-[#0D1117] px-2 text-xs text-[#F9FAFB] focus:border-[#3B82F6] focus:outline-none"
+                    className="h-7 w-full rounded border border-[#262626] bg-[#111111] px-2 text-xs text-[#FAFAFA] focus:border-[#4F46E5] focus:outline-none"
                   />
                 </label>
 
                 <label className="block">
-                  <span className="block text-[10px] font-medium text-[#9CA3AF] mb-1">
+                  <span className="block text-[10px] font-medium text-[#A3A3A3] mb-1">
                     Separator
                   </span>
                   <select
                     value={cfg.separator}
                     onChange={(e) => update({ separator: e.target.value })}
-                    className="h-7 w-full rounded border border-[#252D3A] bg-[#0D1117] px-2 text-xs text-[#F9FAFB] focus:border-[#3B82F6] focus:outline-none"
+                    className="h-7 w-full rounded border border-[#262626] bg-[#111111] px-2 text-xs text-[#FAFAFA] focus:border-[#4F46E5] focus:outline-none"
                   >
                     <option value="-">Hyphen (-)</option>
                     <option value="_">Underscore (_)</option>
@@ -180,7 +180,7 @@ export default function CertificateIdPanel({
 
               {cfg.separator === "custom" && (
                 <label className="block">
-                  <span className="block text-[10px] font-medium text-[#9CA3AF] mb-1">
+                  <span className="block text-[10px] font-medium text-[#A3A3A3] mb-1">
                     Custom Separator
                   </span>
                   <input
@@ -188,7 +188,7 @@ export default function CertificateIdPanel({
                     value={cfg.customSeparator || ""}
                     onChange={(e) => update({ customSeparator: e.target.value })}
                     placeholder="e.g. /"
-                    className="h-7 w-full rounded border border-[#252D3A] bg-[#0D1117] px-2 text-xs text-[#F9FAFB]"
+                    className="h-7 w-full rounded border border-[#262626] bg-[#111111] px-2 text-xs text-[#FAFAFA]"
                   />
                 </label>
               )}
@@ -196,7 +196,7 @@ export default function CertificateIdPanel({
               {cfg.method === "sequential" ? (
                 <div className="grid grid-cols-2 gap-2">
                   <label className="block">
-                    <span className="block text-[10px] font-medium text-[#9CA3AF] mb-1">
+                    <span className="block text-[10px] font-medium text-[#A3A3A3] mb-1">
                       Start Number
                     </span>
                     <input
@@ -206,11 +206,11 @@ export default function CertificateIdPanel({
                       onChange={(e) =>
                         update({ startNumber: Math.max(0, Number(e.target.value) || 0) })
                       }
-                      className="h-7 w-full rounded border border-[#252D3A] bg-[#0D1117] px-2 text-xs text-[#F9FAFB] tabular-nums"
+                      className="h-7 w-full rounded border border-[#262626] bg-[#111111] px-2 text-xs text-[#FAFAFA] tabular-nums"
                     />
                   </label>
                   <label className="block">
-                    <span className="block text-[10px] font-medium text-[#9CA3AF] mb-1">
+                    <span className="block text-[10px] font-medium text-[#A3A3A3] mb-1">
                       Digits (Padding)
                     </span>
                     <input
@@ -223,13 +223,13 @@ export default function CertificateIdPanel({
                           digits: Math.max(1, Math.min(10, Number(e.target.value) || 3)),
                         })
                       }
-                      className="h-7 w-full rounded border border-[#252D3A] bg-[#0D1117] px-2 text-xs text-[#F9FAFB] tabular-nums"
+                      className="h-7 w-full rounded border border-[#262626] bg-[#111111] px-2 text-xs text-[#FAFAFA] tabular-nums"
                     />
                   </label>
                 </div>
               ) : (
                 <label className="block">
-                  <span className="block text-[10px] font-medium text-[#9CA3AF] mb-1">
+                  <span className="block text-[10px] font-medium text-[#A3A3A3] mb-1">
                     Random Code Length
                   </span>
                   <input
@@ -245,18 +245,18 @@ export default function CertificateIdPanel({
                         ),
                       })
                     }
-                    className="h-7 w-full rounded border border-[#252D3A] bg-[#0D1117] px-2 text-xs text-[#F9FAFB] tabular-nums"
+                    className="h-7 w-full rounded border border-[#262626] bg-[#111111] px-2 text-xs text-[#FAFAFA] tabular-nums"
                   />
                 </label>
               )}
 
               <div className="grid grid-cols-2 gap-2 items-center">
-                <label className="inline-flex items-center gap-1.5 text-[11px] text-[#E5E7EB] cursor-pointer">
+                <label className="inline-flex items-center gap-1.5 text-[11px] text-[#E5E5E5] cursor-pointer">
                   <input
                     type="checkbox"
                     checked={Boolean(cfg.includeYear)}
                     onChange={(e) => update({ includeYear: e.target.checked })}
-                    className="accent-[#3B82F6]"
+                    className="accent-[#4F46E5]"
                   />
                   <span>Include Year</span>
                 </label>
@@ -269,13 +269,13 @@ export default function CertificateIdPanel({
                       update({ year: Number(e.target.value) || 2026 })
                     }
                     aria-label="Certificate ID year"
-                    className="h-7 w-full rounded border border-[#252D3A] bg-[#0D1117] px-2 text-xs text-[#F9FAFB] tabular-nums"
+                    className="h-7 w-full rounded border border-[#262626] bg-[#111111] px-2 text-xs text-[#FAFAFA] tabular-nums"
                   />
                 )}
               </div>
 
               <label className="block">
-                <span className="block text-[10px] font-medium text-[#9CA3AF] mb-1">
+                <span className="block text-[10px] font-medium text-[#A3A3A3] mb-1">
                   Custom Format (optional)
                 </span>
                 <input
@@ -283,7 +283,7 @@ export default function CertificateIdPanel({
                   value={cfg.customFormat || ""}
                   onChange={(e) => update({ customFormat: e.target.value })}
                   placeholder="{PREFIX}-{YEAR}-{NUM}"
-                  className="h-7 w-full rounded border border-[#252D3A] bg-[#0D1117] px-2 font-mono text-[11px] text-[#F9FAFB] placeholder:text-[#6B7280]"
+                  className="h-7 w-full rounded border border-[#262626] bg-[#111111] px-2 font-mono text-[11px] text-[#FAFAFA] placeholder:text-[#737373]"
                 />
               </label>
             </div>
@@ -291,9 +291,9 @@ export default function CertificateIdPanel({
 
           {/* Sample preview & Target column */}
           {cfg.method !== "manual" && (
-            <div className="rounded border border-[#252D3A] bg-[#0D1117] px-2.5 py-1.5 flex items-center justify-between text-[11px]">
-              <span className="text-[#9CA3AF]">Next ID Format:</span>
-              <span className="font-mono font-semibold text-[#60A5FA]">
+            <div className="rounded border border-[#262626] bg-[#111111] px-2.5 py-1.5 flex items-center justify-between text-[11px]">
+              <span className="text-[#A3A3A3]">Next ID Format:</span>
+              <span className="font-mono font-semibold text-[#818CF8]">
                 {sampleId}
               </span>
             </div>
@@ -315,7 +315,7 @@ export default function CertificateIdPanel({
                 <button
                   type="button"
                   onClick={() => setConfirmMode(null)}
-                  className="h-6 rounded border border-[#252D3A] bg-[#111827] px-2 text-[10px] text-[#9CA3AF] hover:text-[#F9FAFB] cursor-pointer"
+                  className="h-6 rounded border border-[#262626] bg-[#141414] px-2 text-[10px] text-[#A3A3A3] hover:text-[#FAFAFA] cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -333,7 +333,7 @@ export default function CertificateIdPanel({
                     }
                     setConfirmMode(null);
                   }}
-                  className="h-6 rounded bg-[#3B82F6] px-2.5 text-[10px] font-medium text-white hover:bg-[#2563EB] cursor-pointer"
+                  className="h-6 rounded bg-[#4F46E5] px-2.5 text-[10px] font-medium text-white hover:bg-[#4338CA] cursor-pointer"
                 >
                   Confirm Regenerate
                 </button>
@@ -346,7 +346,7 @@ export default function CertificateIdPanel({
                   <button
                     type="button"
                     onClick={() => setConfirmMode("all")}
-                    className="flex-1 inline-flex h-7 items-center justify-center gap-1 rounded border border-[#3B82F6]/40 bg-[#3B82F6]/15 px-2 text-[11px] font-medium text-[#93C5FD] hover:bg-[#3B82F6]/25 cursor-pointer"
+                    className="flex-1 inline-flex h-7 items-center justify-center gap-1 rounded border border-[#4F46E5]/40 bg-[#4F46E5]/15 px-2 text-[11px] font-medium text-[#A5B4FC] hover:bg-[#4F46E5]/25 cursor-pointer"
                   >
                     <RefreshCw className="h-3 w-3" />
                     <span>Regenerate All</span>
@@ -354,7 +354,7 @@ export default function CertificateIdPanel({
                   <button
                     type="button"
                     onClick={() => setConfirmMode("selected")}
-                    className="inline-flex h-7 items-center justify-center gap-1 rounded border border-[#252D3A] bg-[#111827] px-2 text-[11px] font-medium text-[#E5E7EB] hover:border-[#3B82F6] cursor-pointer"
+                    className="inline-flex h-7 items-center justify-center gap-1 rounded border border-[#262626] bg-[#141414] px-2 text-[11px] font-medium text-[#E5E5E5] hover:border-[#4F46E5] cursor-pointer"
                     title="Regenerate selected rows or current participant"
                   >
                     <span>
@@ -370,7 +370,7 @@ export default function CertificateIdPanel({
                 onClick={onResetConfig}
                 title="Reset generator configuration"
                 aria-label="Reset ID generator settings"
-                className="inline-flex h-7 w-7 items-center justify-center rounded border border-[#252D3A] bg-[#111827] text-[#9CA3AF] hover:text-[#F9FAFB] cursor-pointer"
+                className="inline-flex h-7 w-7 items-center justify-center rounded border border-[#262626] bg-[#141414] text-[#A3A3A3] hover:text-[#FAFAFA] cursor-pointer"
               >
                 <RotateCcw className="h-3 w-3" />
               </button>

@@ -50,7 +50,7 @@ const STATUS_BADGE = {
   },
   suggested: {
     label: "Suggested",
-    classes: "bg-[#3B82F6]/15 text-[#93C5FD] border-[#3B82F6]/35",
+    classes: "bg-[#4F46E5]/15 text-[#A5B4FC] border-[#4F46E5]/35",
   },
   unmapped: {
     label: "Unmapped",
@@ -351,10 +351,10 @@ export default function DataPanel({
       <div className="space-y-4">
         {filePicker}
         <div>
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-[#9CA3AF]">
+          <h2 className="text-xs font-semibold uppercase tracking-wider text-[#A3A3A3]">
             Participant Data
           </h2>
-          <p className="mt-1 text-[11px] text-[#6B7280] leading-relaxed">
+          <p className="mt-1 text-[11px] text-[#737373] leading-relaxed">
             Import a CSV or Excel spreadsheet locally in your browser to map
             columns and preview personalized certificates.
           </p>
@@ -374,18 +374,18 @@ export default function DataPanel({
           }}
           className={`flex flex-col items-center justify-center rounded-xl border border-dashed px-4 py-8 text-center transition-colors ${
             dragActive
-              ? "border-[#3B82F6] bg-[#3B82F6]/10"
-              : "border-[#252D3A] bg-[#161B26]"
+              ? "border-[#4F46E5] bg-[#4F46E5]/10"
+              : "border-[#262626] bg-[#1A1A1A]"
           }`}
         >
-          <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-[#111827] border border-[#252D3A] text-[#60A5FA]">
+          <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-[#141414] border border-[#262626] text-[#818CF8]">
             <FileSpreadsheet className="h-5 w-5" aria-hidden="true" />
           </div>
 
-          <p className="text-xs font-medium text-[#F9FAFB]">
+          <p className="text-xs font-medium text-[#FAFAFA]">
             {loading ? "Parsing spreadsheet..." : "Drop CSV or Excel file here"}
           </p>
-          <p className="mt-1 text-[11px] text-[#9CA3AF]">
+          <p className="mt-1 text-[11px] text-[#A3A3A3]">
             Supports .csv, .xlsx, .xls up to 15 MB
           </p>
 
@@ -393,7 +393,7 @@ export default function DataPanel({
             type="button"
             disabled={loading}
             onClick={() => fileInputRef.current?.click()}
-            className="mt-4 inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#3B82F6] px-3.5 text-xs font-medium text-white hover:bg-[#2563EB] disabled:opacity-50 cursor-pointer"
+            className="mt-4 inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#4F46E5] px-3.5 text-xs font-medium text-white hover:bg-[#4338CA] disabled:opacity-50 cursor-pointer"
           >
             <Upload className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{loading ? "Reading..." : "Browse Files"}</span>
@@ -410,8 +410,8 @@ export default function DataPanel({
           </div>
         )}
 
-        <div className="rounded-lg border border-[#252D3A] bg-[#161B26] p-3 text-[11px] text-[#9CA3AF] space-y-1">
-          <p className="font-medium text-[#F9FAFB]">Browser-only privacy</p>
+        <div className="rounded-lg border border-[#262626] bg-[#1A1A1A] p-3 text-[11px] text-[#A3A3A3] space-y-1">
+          <p className="font-medium text-[#FAFAFA]">Browser-only privacy</p>
           <p>
             Files are parsed directly in your browser using PapaParse and
             SheetJS. Participant records are never uploaded to any server.
@@ -433,15 +433,15 @@ export default function DataPanel({
       {filePicker}
 
       {/* Uploaded File Summary */}
-      <div className="rounded-lg border border-[#252D3A] bg-[#161B26] p-3 space-y-2.5">
+      <div className="rounded-lg border border-[#262626] bg-[#1A1A1A] p-3 space-y-2.5">
         <div className="flex items-start justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
-            <FileSpreadsheet className="h-4 w-4 shrink-0 text-[#60A5FA]" />
+            <FileSpreadsheet className="h-4 w-4 shrink-0 text-[#818CF8]" />
             <div className="min-w-0">
-              <p className="truncate text-xs font-semibold text-[#F9FAFB]">
+              <p className="truncate text-xs font-semibold text-[#FAFAFA]">
                 {dataset.fileName}
               </p>
-              <p className="text-[11px] text-[#9CA3AF]">
+              <p className="text-[11px] text-[#A3A3A3] tabular-nums">
                 {formatBytes(dataset.fileSize)} · {totalRecords} records ·{" "}
                 {dataset.headers.length} columns
               </p>
@@ -454,7 +454,7 @@ export default function DataPanel({
               onClick={() => fileInputRef.current?.click()}
               title="Replace dataset"
               aria-label="Replace dataset"
-              className="inline-flex h-6 w-6 items-center justify-center rounded border border-[#252D3A] bg-[#111827] text-[#9CA3AF] hover:text-[#F9FAFB] cursor-pointer"
+              className="inline-flex h-6 w-6 items-center justify-center rounded border border-[#262626] bg-[#141414] text-[#A3A3A3] hover:text-[#FAFAFA] cursor-pointer"
             >
               <RefreshCw className="h-3 w-3" />
             </button>
@@ -467,7 +467,7 @@ export default function DataPanel({
               }}
               title="Remove dataset"
               aria-label="Remove dataset"
-              className="inline-flex h-6 w-6 items-center justify-center rounded border border-[#252D3A] bg-[#111827] text-[#9CA3AF] hover:text-[#F87171] cursor-pointer"
+              className="inline-flex h-6 w-6 items-center justify-center rounded border border-[#262626] bg-[#141414] text-[#A3A3A3] hover:text-[#F87171] cursor-pointer"
             >
               <Trash2 className="h-3 w-3" />
             </button>
@@ -476,15 +476,15 @@ export default function DataPanel({
 
         {/* Excel Worksheet Selector */}
         {dataset.sheets && dataset.sheets.length > 1 && (
-          <label className="block pt-1 border-t border-[#252D3A]">
-            <span className="block text-[10px] font-medium uppercase tracking-wider text-[#9CA3AF] mb-1">
+          <label className="block pt-1 border-t border-[#262626]">
+            <span className="block text-[10px] font-medium uppercase tracking-wider text-[#A3A3A3] mb-1">
               Worksheet
             </span>
             <select
               value={dataset.activeSheet || dataset.sheets[0]}
               onChange={(e) => handleSheetChange(e.target.value)}
               disabled={!hasWorkbookBuffer}
-              className="h-7 w-full rounded border border-[#252D3A] bg-[#0D1117] px-2 text-xs text-[#F9FAFB] focus:border-[#3B82F6] focus:outline-none disabled:opacity-50"
+              className="h-7 w-full rounded border border-[#262626] bg-[#111111] px-2 text-xs text-[#FAFAFA] focus:border-[#4F46E5] focus:outline-none disabled:opacity-50"
             >
               {dataset.sheets.map((sheet) => (
                 <option key={sheet} value={sheet}>
@@ -493,7 +493,7 @@ export default function DataPanel({
               ))}
             </select>
             {!hasWorkbookBuffer && (
-              <p className="mt-1 text-[10px] text-[#9CA3AF]">
+              <p className="mt-1 text-[10px] text-[#A3A3A3]">
                 Re-upload the Excel workbook to switch worksheets after reload.
               </p>
             )}
@@ -505,12 +505,12 @@ export default function DataPanel({
 
       {/* Live Participant Navigator */}
       {totalRecords > 0 && (
-        <div className="rounded-lg border border-[#3B82F6]/35 bg-[#3B82F6]/10 p-3 space-y-2">
+        <div className="rounded-lg border border-[#4F46E5]/35 bg-[#4F46E5]/10 p-3 space-y-2">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-semibold text-[#F9FAFB]">
+            <span className="text-[11px] font-semibold text-[#FAFAFA]">
               Live Certificate Preview
             </span>
-            <span className="text-[11px] font-mono text-[#93C5FD]">
+            <span className="text-[11px] font-mono text-[#A5B4FC] tabular-nums">
               Record {safeRecordIdx + 1} of {totalRecords}
             </span>
           </div>
@@ -520,7 +520,7 @@ export default function DataPanel({
               type="button"
               onClick={() => onSelectRecordIndex(Math.max(0, safeRecordIdx - 1))}
               disabled={safeRecordIdx <= 0}
-              className="inline-flex h-7 w-7 items-center justify-center rounded border border-[#252D3A] bg-[#111827] text-[#F9FAFB] disabled:opacity-40 cursor-pointer"
+              className="inline-flex h-7 w-7 items-center justify-center rounded border border-[#262626] bg-[#141414] text-[#FAFAFA] disabled:opacity-40 cursor-pointer"
               aria-label="Previous participant"
             >
               <ChevronLeft className="h-3.5 w-3.5" />
@@ -530,7 +530,7 @@ export default function DataPanel({
               value={safeRecordIdx}
               onChange={(e) => onSelectRecordIndex(Number(e.target.value))}
               aria-label="Select participant record"
-              className="h-7 flex-1 min-w-0 rounded border border-[#252D3A] bg-[#111827] px-2 text-xs text-[#F9FAFB] focus:border-[#3B82F6] focus:outline-none"
+              className="h-7 flex-1 min-w-0 rounded border border-[#262626] bg-[#141414] px-2 text-xs text-[#FAFAFA] focus:border-[#4F46E5] focus:outline-none"
             >
               {dataset.rows.slice(0, 300).map((row, idx) => {
                 const nameEval = columnMappings.full_name
@@ -569,7 +569,7 @@ export default function DataPanel({
                 onSelectRecordIndex(Math.min(totalRecords - 1, safeRecordIdx + 1))
               }
               disabled={safeRecordIdx >= totalRecords - 1}
-              className="inline-flex h-7 w-7 items-center justify-center rounded border border-[#252D3A] bg-[#111827] text-[#F9FAFB] disabled:opacity-40 cursor-pointer"
+              className="inline-flex h-7 w-7 items-center justify-center rounded border border-[#262626] bg-[#141414] text-[#FAFAFA] disabled:opacity-40 cursor-pointer"
               aria-label="Next participant"
             >
               <ChevronRight className="h-3.5 w-3.5" />
@@ -721,7 +721,7 @@ export default function DataPanel({
       {/* Placeholder-First Mapping Section */}
       <div className="space-y-2.5">
         <div className="flex items-center justify-between">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-[#9CA3AF]">
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-[#A3A3A3]">
             Placeholder Mappings
           </h3>
           <button
@@ -734,7 +734,7 @@ export default function DataPanel({
               );
               onChangeMappings(refreshed);
             }}
-            className="inline-flex items-center gap-1 text-[11px] font-medium text-[#60A5FA] hover:underline cursor-pointer"
+            className="inline-flex items-center gap-1 text-[11px] font-medium text-[#818CF8] hover:underline cursor-pointer"
             title="Auto-detect matching & composite columns"
           >
             <Sparkles className="h-3 w-3" />
@@ -743,7 +743,7 @@ export default function DataPanel({
         </div>
 
         {allPlaceholders.length === 0 ? (
-          <p className="rounded-lg border border-dashed border-[#252D3A] bg-[#161B26] p-3 text-center text-[11px] text-[#9CA3AF]">
+          <p className="rounded-lg border border-dashed border-[#262626] bg-[#1A1A1A] p-3 text-center text-[11px] text-[#A3A3A3]">
             No {"{{placeholders}}"} detected on the certificate yet. Add a
             placeholder component or create a custom field below.
           </p>
@@ -764,10 +764,10 @@ export default function DataPanel({
               return (
                 <div
                   key={key}
-                  className="rounded-lg border border-[#252D3A] bg-[#161B26] p-2.5 space-y-1.5"
+                  className="rounded-lg border border-[#262626] bg-[#1A1A1A] p-2.5 space-y-1.5"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="truncate font-mono text-xs font-semibold text-[#F9FAFB]">
+                    <span className="truncate font-mono text-xs font-semibold text-[#FAFAFA]">
                       {`{{${key}}}`}
                     </span>
                     <span
@@ -777,26 +777,26 @@ export default function DataPanel({
                     </span>
                   </div>
 
-                  <div className="text-[11px] text-[#9CA3AF] space-y-0.5">
+                  <div className="text-[11px] text-[#A3A3A3] space-y-0.5">
                     <p>
-                      <span className="text-[#6B7280]">Type:</span>{" "}
+                      <span className="text-[#737373]">Type:</span>{" "}
                       {getMappingTypeLabel(cfg)}
                     </p>
                     {cfg.type !== "unmapped" && cfg.type !== "fixed" && (
                       <p className="truncate">
-                        <span className="text-[#6B7280]">Source:</span>{" "}
-                        <span className="font-mono text-[#E5E7EB]">
+                        <span className="text-[#737373]">Source:</span>{" "}
+                        <span className="font-mono text-[#E5E5E5]">
                           {(cfg.sourceColumns || []).join(" + ") || "None"}
                         </span>
                       </p>
                     )}
                     <p className="truncate">
-                      <span className="text-[#6B7280]">Sample:</span>{" "}
+                      <span className="text-[#737373]">Sample:</span>{" "}
                       <span
                         className={
                           sampleEval.isUnmapped
                             ? "text-amber-300"
-                            : "text-[#F9FAFB] font-medium"
+                            : "text-[#FAFAFA] font-medium"
                         }
                       >
                         {sampleEval.isUnmapped
@@ -806,7 +806,7 @@ export default function DataPanel({
                     </p>
                   </div>
 
-                  <div className="flex items-center justify-end gap-1.5 pt-1 border-t border-[#252D3A]/80">
+                  <div className="flex items-center justify-end gap-1.5 pt-1 border-t border-[#262626]/80">
                     {status === "suggested" && (
                       <button
                         type="button"
@@ -820,7 +820,7 @@ export default function DataPanel({
                     <button
                       type="button"
                       onClick={() => onOpenMappingEditor(key)}
-                      className="inline-flex h-6 items-center gap-1 rounded border border-[#252D3A] bg-[#111827] px-2 text-[10px] font-medium text-[#F9FAFB] hover:border-[#3B82F6] hover:text-[#60A5FA] cursor-pointer"
+                      className="inline-flex h-6 items-center gap-1 rounded border border-[#262626] bg-[#141414] px-2 text-[10px] font-medium text-[#FAFAFA] hover:border-[#4F46E5] hover:text-[#818CF8] cursor-pointer"
                     >
                       <Pencil className="h-2.5 w-2.5" />
                       <span>Edit</span>
@@ -829,7 +829,7 @@ export default function DataPanel({
                       <button
                         type="button"
                         onClick={() => handleClearMapping(key)}
-                        className="inline-flex h-6 items-center justify-center rounded border border-[#252D3A] bg-[#111827] px-1.5 text-[10px] text-[#9CA3AF] hover:text-[#F87171] cursor-pointer"
+                        className="inline-flex h-6 items-center justify-center rounded border border-[#262626] bg-[#141414] px-1.5 text-[10px] text-[#A3A3A3] hover:text-[#F87171] cursor-pointer"
                         title="Clear mapping"
                         aria-label={`Clear mapping for ${key}`}
                       >
@@ -851,12 +851,12 @@ export default function DataPanel({
             onChange={(e) => setCustomFieldName(e.target.value)}
             placeholder="New custom field (e.g. department)"
             aria-label="New custom placeholder name"
-            className="h-7 flex-1 rounded border border-[#252D3A] bg-[#0D1117] px-2 text-[11px] text-[#F9FAFB] placeholder:text-[#6B7280] focus:border-[#3B82F6] focus:outline-none"
+            className="h-7 flex-1 rounded border border-[#262626] bg-[#111111] px-2 text-[11px] text-[#FAFAFA] placeholder:text-[#737373] focus:border-[#4F46E5] focus:outline-none"
           />
           <button
             type="submit"
             disabled={!customFieldName.trim()}
-            className="inline-flex h-7 items-center gap-1 rounded border border-[#252D3A] bg-[#161B26] px-2 text-[11px] font-medium text-[#60A5FA] hover:border-[#3B82F6] disabled:opacity-40 cursor-pointer"
+            className="inline-flex h-7 items-center gap-1 rounded border border-[#262626] bg-[#1A1A1A] px-2 text-[11px] font-medium text-[#818CF8] hover:border-[#4F46E5] disabled:opacity-40 cursor-pointer"
           >
             <Plus className="h-3 w-3" />
             <span>Add</span>
@@ -865,9 +865,9 @@ export default function DataPanel({
       </div>
 
       {/* Data Preview Table */}
-      <div className="space-y-2 pt-1 border-t border-[#252D3A]">
+      <div className="space-y-2 pt-1 border-t border-[#262626]">
         <div className="flex items-center justify-between gap-2">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-[#9CA3AF]">
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-[#A3A3A3]">
             Records Preview
           </h3>
           <button
@@ -879,7 +879,7 @@ export default function DataPanel({
                 `${dataset.fileName.replace(/\.[^.]+$/, "")}-edited.csv`
               )
             }
-            className="inline-flex items-center gap-1 text-[11px] font-medium text-[#60A5FA] hover:underline cursor-pointer"
+            className="inline-flex items-center gap-1 text-[11px] font-medium text-[#818CF8] hover:underline cursor-pointer"
           >
             <Download className="h-3 w-3" />
             <span>Export CSV</span>
@@ -888,7 +888,7 @@ export default function DataPanel({
 
         <div className="relative">
           <Search
-            className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#6B7280]"
+            className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#737373]"
             aria-hidden="true"
           />
           <input
@@ -900,7 +900,7 @@ export default function DataPanel({
             }}
             placeholder="Search participants..."
             aria-label="Search participant records"
-            className="h-7 w-full rounded-md border border-[#252D3A] bg-[#0D1117] pl-8 pr-2.5 text-xs text-[#F9FAFB] placeholder:text-[#6B7280] focus:border-[#3B82F6] focus:outline-none"
+            className="h-7 w-full rounded-md border border-[#262626] bg-[#111111] pl-8 pr-2.5 text-xs text-[#FAFAFA] placeholder:text-[#737373] focus:border-[#4F46E5] focus:outline-none"
           />
         </div>
 
@@ -912,10 +912,10 @@ export default function DataPanel({
               : dataset.headers.slice(0, 4);
 
           return (
-            <div className="overflow-x-auto rounded-lg border border-[#252D3A] bg-[#0D1117]">
+            <div className="overflow-x-auto rounded-lg border border-[#262626] bg-[#111111]">
               <table className="w-full text-left border-collapse text-[11px]">
                 <thead>
-                  <tr className="border-b border-[#252D3A] bg-[#161B26] text-[#9CA3AF]">
+                  <tr className="border-b border-[#262626] bg-[#1A1A1A] text-[#A3A3A3]">
                     <th className="px-1.5 py-1.5 w-6">
                       <input
                         type="checkbox"
@@ -945,7 +945,7 @@ export default function DataPanel({
                             );
                           }
                         }}
-                        className="accent-[#3B82F6] cursor-pointer"
+                        className="accent-[#4F46E5] cursor-pointer"
                       />
                     </th>
                     <th className="px-1.5 py-1.5 font-medium w-8">#</th>
@@ -960,7 +960,7 @@ export default function DataPanel({
                     ))}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#252D3A]">
+                <tbody className="divide-y divide-[#262626]">
                   {pageRows.map(({ row, originalIndex }) => {
                     const isSelected = originalIndex === safeRecordIdx;
                     const isChecked = selectedRowIndices.includes(originalIndex);
@@ -980,8 +980,8 @@ export default function DataPanel({
                         onClick={() => onSelectRecordIndex(originalIndex)}
                         className={`cursor-pointer transition-colors ${
                           isSelected
-                            ? "bg-[#3B82F6]/15 text-[#F9FAFB]"
-                            : "text-[#E5E7EB] hover:bg-[#161B26]"
+                            ? "bg-[#4F46E5]/15 text-[#FAFAFA]"
+                            : "text-[#E5E5E5] hover:bg-[#1A1A1A]"
                         }`}
                       >
                         <td
@@ -1003,10 +1003,10 @@ export default function DataPanel({
                                 );
                               }
                             }}
-                            className="accent-[#3B82F6] cursor-pointer"
+                            className="accent-[#4F46E5] cursor-pointer"
                           />
                         </td>
-                        <td className="px-1.5 py-1.5 font-mono text-[10px] text-[#6B7280] whitespace-nowrap">
+                        <td className="px-1.5 py-1.5 font-mono text-[10px] text-[#737373] whitespace-nowrap">
                           {originalIndex + 1}
                           {(isInvalid || isIdEmpty || isIdBadFormat) && (
                             <span
@@ -1042,8 +1042,8 @@ export default function DataPanel({
                                 }
                                 placeholder="—"
                                 aria-label={`Row ${originalIndex + 1} ${header}`}
-                                className={`w-full truncate rounded px-1 py-0.5 text-[11px] bg-transparent placeholder:text-[#6B7280] focus:bg-[#111827] focus:outline-none focus:ring-1 focus:ring-[#3B82F6] ${
-                                  isIdCell ? "font-mono text-[#93C5FD]" : ""
+                                className={`w-full truncate rounded px-1 py-0.5 text-[11px] bg-transparent placeholder:text-[#737373] focus:bg-[#141414] focus:outline-none focus:ring-1 focus:ring-[#4F46E5] ${
+                                  isIdCell ? "font-mono text-[#A5B4FC]" : ""
                                 }`}
                               />
                             </td>
@@ -1059,7 +1059,7 @@ export default function DataPanel({
         })()}
 
         {totalPages > 1 && (
-          <div className="flex items-center justify-between text-[11px] text-[#9CA3AF]">
+          <div className="flex items-center justify-between text-[11px] text-[#A3A3A3]">
             <span>
               Page {safePage + 1} of {totalPages}
             </span>
@@ -1068,7 +1068,7 @@ export default function DataPanel({
                 type="button"
                 disabled={safePage === 0}
                 onClick={() => setPage((p) => Math.max(0, p - 1))}
-                className="rounded border border-[#252D3A] bg-[#161B26] px-2 py-0.5 disabled:opacity-40 cursor-pointer"
+                className="rounded border border-[#262626] bg-[#1A1A1A] px-2 py-0.5 disabled:opacity-40 cursor-pointer"
               >
                 Prev
               </button>
@@ -1076,7 +1076,7 @@ export default function DataPanel({
                 type="button"
                 disabled={safePage >= totalPages - 1}
                 onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
-                className="rounded border border-[#252D3A] bg-[#161B26] px-2 py-0.5 disabled:opacity-40 cursor-pointer"
+                className="rounded border border-[#262626] bg-[#1A1A1A] px-2 py-0.5 disabled:opacity-40 cursor-pointer"
               >
                 Next
               </button>

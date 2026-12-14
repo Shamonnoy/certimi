@@ -52,7 +52,7 @@ export default function TemplateGallery() {
   return (
     <div className="space-y-6">
       {/* Filter toolbar */}
-      <div className="flex flex-col gap-3 rounded-xl border border-[#252D3A] bg-[#111827] p-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 rounded-xl border border-[#262626] bg-[#111111] p-4 sm:flex-row sm:items-center sm:justify-between">
         <div
           className="flex flex-wrap items-center gap-1.5"
           role="tablist"
@@ -69,8 +69,8 @@ export default function TemplateGallery() {
                 onClick={() => setSelectedCategory(category)}
                 className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
                   active
-                    ? "bg-[#3B82F6]/15 text-[#60A5FA]"
-                    : "text-[#9CA3AF] hover:bg-[#161B26] hover:text-[#F9FAFB]"
+                    ? "bg-[#4F46E5]/15 text-[#FAFAFA] border border-[#4F46E5]/40"
+                    : "text-[#A3A3A3] border border-transparent hover:bg-[#1A1A1A] hover:text-[#FAFAFA]"
                 }`}
               >
                 {category}
@@ -80,7 +80,7 @@ export default function TemplateGallery() {
         </div>
 
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-          <div className="inline-flex rounded-lg border border-[#252D3A] bg-[#0D1117] p-0.5">
+          <div className="inline-flex rounded-lg border border-[#262626] bg-[#0A0A0A] p-0.5">
             {ORIENTATION_OPTIONS.map((option) => {
               const active = selectedOrientation === option.id;
               return (
@@ -90,8 +90,8 @@ export default function TemplateGallery() {
                   onClick={() => setSelectedOrientation(option.id)}
                   className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer ${
                     active
-                      ? "bg-[#161B26] text-[#F9FAFB]"
-                      : "text-[#9CA3AF] hover:text-[#F9FAFB]"
+                      ? "bg-[#1A1A1A] text-[#FAFAFA]"
+                      : "text-[#A3A3A3] hover:text-[#FAFAFA]"
                   }`}
                 >
                   {option.label}
@@ -102,7 +102,7 @@ export default function TemplateGallery() {
 
           <div className="relative">
             <Search
-              className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#6B7280]"
+              className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#737373]"
               aria-hidden="true"
             />
             <input
@@ -111,7 +111,7 @@ export default function TemplateGallery() {
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search templates..."
               aria-label="Search templates"
-              className="h-8 w-full sm:w-52 rounded-lg border border-[#252D3A] bg-[#0D1117] pl-8 pr-3 text-xs text-[#F9FAFB] placeholder:text-[#6B7280] focus:border-[#3B82F6] focus:outline-none"
+              className="h-8 w-full sm:w-52 rounded-lg border border-[#262626] bg-[#0A0A0A] pl-8 pr-3 text-xs text-[#FAFAFA] placeholder:text-[#737373] focus:border-[#4F46E5] focus:outline-none"
             />
           </div>
         </div>

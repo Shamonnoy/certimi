@@ -35,18 +35,18 @@ function CollapsibleSection({ title, defaultOpen = true, children }) {
   const [open, setOpen] = useState(defaultOpen);
 
   return (
-    <section className="border-b border-[#252D3A]">
+    <section className="border-b border-[#262626]">
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
-        className="flex w-full items-center justify-between px-4 py-2.5 text-left text-xs font-semibold uppercase tracking-wider text-[#9CA3AF] hover:bg-[#161B26] cursor-pointer"
+        className="flex w-full items-center justify-between px-4 py-2.5 text-left text-xs font-semibold uppercase tracking-wider text-[#A3A3A3] hover:bg-[#1A1A1A] cursor-pointer"
         aria-expanded={open}
       >
         <span>{title}</span>
         {open ? (
-          <ChevronDown className="h-3.5 w-3.5 text-[#6B7280]" />
+          <ChevronDown className="h-3.5 w-3.5 text-[#737373]" />
         ) : (
-          <ChevronRight className="h-3.5 w-3.5 text-[#6B7280]" />
+          <ChevronRight className="h-3.5 w-3.5 text-[#737373]" />
         )}
       </button>
       {open && <div className="px-4 pb-4 pt-1 space-y-3">{children}</div>}
@@ -76,7 +76,7 @@ function NumberField({
 
   return (
     <label className="block">
-      <span className="block text-[11px] font-medium text-[#9CA3AF] mb-1">
+      <span className="block text-[11px] font-medium text-[#A3A3A3] mb-1">
         {label}
       </span>
       <div className="relative flex items-center">
@@ -114,10 +114,10 @@ function NumberField({
               e.currentTarget.blur();
             }
           }}
-          className="h-8 w-full rounded-md border border-[#252D3A] bg-[#0D1117] px-2.5 text-xs text-[#F9FAFB] tabular-nums focus:border-[#3B82F6] focus:outline-none"
+          className="h-8 w-full rounded-md border border-[#262626] bg-[#111111] px-2.5 text-xs text-[#FAFAFA] tabular-nums focus:border-[#4F46E5] focus:outline-none"
         />
         {suffix && (
-          <span className="pointer-events-none absolute right-2 text-[10px] text-[#6B7280]">
+          <span className="pointer-events-none absolute right-2 text-[10px] text-[#737373]">
             {suffix}
           </span>
         )}
@@ -138,7 +138,7 @@ function AlignmentBar({ onAlign, showDistribute = false }) {
 
   return (
     <div className="space-y-2">
-      <div className="grid grid-cols-6 gap-1 rounded-md border border-[#252D3A] bg-[#0D1117] p-1">
+      <div className="grid grid-cols-6 gap-1 rounded-md border border-[#262626] bg-[#111111] p-1">
         {buttons.map((b) => {
           const Icon = b.icon;
           return (
@@ -148,7 +148,7 @@ function AlignmentBar({ onAlign, showDistribute = false }) {
               onClick={() => onAlign(b.id)}
               title={b.label}
               aria-label={b.label}
-              className="flex h-6 items-center justify-center rounded text-[#9CA3AF] hover:bg-[#161B26] hover:text-[#F9FAFB] cursor-pointer"
+              className="flex h-6 items-center justify-center rounded text-[#A3A3A3] hover:bg-[#1A1A1A] hover:text-[#FAFAFA] cursor-pointer"
             >
               <Icon className="h-3.5 w-3.5" />
             </button>
@@ -160,7 +160,7 @@ function AlignmentBar({ onAlign, showDistribute = false }) {
         <button
           type="button"
           onClick={() => onAlign("center-canvas")}
-          className="flex-1 h-7 rounded-md border border-[#252D3A] bg-[#0D1117] text-[11px] font-medium text-[#9CA3AF] hover:bg-[#161B26] hover:text-[#F9FAFB] cursor-pointer"
+          className="flex-1 h-7 rounded-md border border-[#262626] bg-[#111111] text-[11px] font-medium text-[#A3A3A3] hover:bg-[#1A1A1A] hover:text-[#FAFAFA] cursor-pointer"
         >
           Center on Certificate
         </button>
@@ -169,7 +169,7 @@ function AlignmentBar({ onAlign, showDistribute = false }) {
             <button
               type="button"
               onClick={() => onAlign("distribute-h")}
-              className="h-7 px-2 rounded-md border border-[#252D3A] bg-[#0D1117] text-[11px] font-medium text-[#9CA3AF] hover:bg-[#161B26] hover:text-[#F9FAFB] cursor-pointer"
+              className="h-7 px-2 rounded-md border border-[#262626] bg-[#111111] text-[11px] font-medium text-[#A3A3A3] hover:bg-[#1A1A1A] hover:text-[#FAFAFA] cursor-pointer"
               title="Distribute Horizontally"
             >
               Dist H
@@ -177,7 +177,7 @@ function AlignmentBar({ onAlign, showDistribute = false }) {
             <button
               type="button"
               onClick={() => onAlign("distribute-v")}
-              className="h-7 px-2 rounded-md border border-[#252D3A] bg-[#0D1117] text-[11px] font-medium text-[#9CA3AF] hover:bg-[#161B26] hover:text-[#F9FAFB] cursor-pointer"
+              className="h-7 px-2 rounded-md border border-[#262626] bg-[#111111] text-[11px] font-medium text-[#A3A3A3] hover:bg-[#1A1A1A] hover:text-[#FAFAFA] cursor-pointer"
               title="Distribute Vertically"
             >
               Dist V
@@ -217,24 +217,24 @@ export default function PropertiesPanel({
   if (selectedElements.length === 0) {
     return (
       <div className={compact ? "text-xs" : ""}>
-        <div className="border-b border-[#252D3A] px-4 py-3 bg-[#161B26]">
-          <p className="text-xs font-semibold text-[#F9FAFB]">
+        <div className="border-b border-[#262626] px-4 py-3 bg-[#1A1A1A]">
+          <p className="text-xs font-semibold text-[#FAFAFA]">
             Canvas Settings
           </p>
-          <p className="text-[11px] text-[#9CA3AF]">
+          <p className="text-[11px] text-[#A3A3A3]">
             Certificate size, background &amp; guides
           </p>
         </div>
 
         <CollapsibleSection title="Certificate Dimensions" defaultOpen>
           <label className="block">
-            <span className="block text-[11px] font-medium text-[#9CA3AF] mb-1">
+            <span className="block text-[11px] font-medium text-[#A3A3A3] mb-1">
               Paper Preset
             </span>
             <select
               value={canvasPreset}
               onChange={(e) => onChangePreset(e.target.value)}
-              className="h-8 w-full rounded-md border border-[#252D3A] bg-[#0D1117] px-2 text-xs text-[#F9FAFB] focus:border-[#3B82F6] focus:outline-none"
+              className="h-8 w-full rounded-md border border-[#262626] bg-[#111111] px-2 text-xs text-[#FAFAFA] focus:border-[#4F46E5] focus:outline-none"
             >
               {Object.values(CANVAS_PRESETS).map((preset) => (
                 <option key={preset.id} value={preset.id}>
@@ -278,20 +278,20 @@ export default function PropertiesPanel({
         <CollapsibleSection title="Surface & Workspace" defaultOpen>
           <div>
             <div className="flex items-center justify-between mb-1">
-              <span className="text-[11px] font-medium text-[#9CA3AF]">
+              <span className="text-[11px] font-medium text-[#A3A3A3]">
                 Certificate Background
               </span>
               {canvasBackground !== "#FFFFFF" && (
                 <button
                   type="button"
                   onClick={() => onChangeCanvasBackground("#FFFFFF")}
-                  className="text-[11px] text-[#60A5FA] hover:underline cursor-pointer"
+                  className="text-[11px] text-[#818CF8] hover:underline cursor-pointer"
                 >
                   Reset #FFFFFF
                 </button>
               )}
             </div>
-            <div className="flex h-8 items-center gap-2 rounded-md border border-[#252D3A] bg-[#0D1117] px-2">
+            <div className="flex h-8 items-center gap-2 rounded-md border border-[#262626] bg-[#111111] px-2">
               <input
                 type="color"
                 aria-label="Certificate background color"
@@ -299,7 +299,7 @@ export default function PropertiesPanel({
                 onChange={(e) => onChangeCanvasBackground(e.target.value)}
                 className="h-5 w-5 shrink-0 cursor-pointer rounded border-0 bg-transparent p-0"
               />
-              <span className="font-mono text-[11px] uppercase text-[#9CA3AF]">
+              <span className="font-mono text-[11px] uppercase text-[#A3A3A3]">
                 {canvasBackground}
               </span>
             </div>
@@ -307,21 +307,21 @@ export default function PropertiesPanel({
 
           <div className="space-y-2 pt-1">
             <label className="flex items-center justify-between cursor-pointer">
-              <span className="text-xs text-[#E5E7EB]">Show Alignment Grid</span>
+              <span className="text-xs text-[#E5E5E5]">Show Alignment Grid</span>
               <input
                 type="checkbox"
                 checked={showGrid}
                 onChange={onToggleGrid}
-                className="accent-[#3B82F6] cursor-pointer"
+                className="accent-[#4F46E5] cursor-pointer"
               />
             </label>
             <label className="flex items-center justify-between cursor-pointer">
-              <span className="text-xs text-[#E5E7EB]">Snap to Grid (12px)</span>
+              <span className="text-xs text-[#E5E5E5]">Snap to Grid (12px)</span>
               <input
                 type="checkbox"
                 checked={snapToGrid}
                 onChange={onToggleSnap}
-                className="accent-[#3B82F6] cursor-pointer"
+                className="accent-[#4F46E5] cursor-pointer"
               />
             </label>
           </div>
@@ -335,12 +335,12 @@ export default function PropertiesPanel({
     const hasGrouped = selectedElements.some((el) => Boolean(el.groupId));
     return (
       <div className={compact ? "text-xs" : ""}>
-        <div className="flex items-center justify-between border-b border-[#252D3A] px-4 py-3 bg-[#161B26]">
+        <div className="flex items-center justify-between border-b border-[#262626] px-4 py-3 bg-[#1A1A1A]">
           <div>
-            <p className="text-xs font-semibold text-[#F9FAFB]">
+            <p className="text-xs font-semibold text-[#FAFAFA]">
               {selectedElements.length} Elements Selected
             </p>
-            <p className="text-[11px] text-[#9CA3AF]">
+            <p className="text-[11px] text-[#A3A3A3]">
               Multi-selection actions
             </p>
           </div>
@@ -351,7 +351,7 @@ export default function PropertiesPanel({
             <button
               type="button"
               onClick={onGroup}
-              className="inline-flex h-8 items-center justify-center gap-1.5 rounded-md border border-[#252D3A] bg-[#0D1117] text-xs font-medium text-[#F9FAFB] hover:border-[#3B82F6] hover:text-[#60A5FA] cursor-pointer"
+              className="inline-flex h-8 items-center justify-center gap-1.5 rounded-md border border-[#262626] bg-[#111111] text-xs font-medium text-[#FAFAFA] hover:border-[#4F46E5] hover:text-[#818CF8] cursor-pointer"
             >
               <Group className="h-3.5 w-3.5" />
               <span>Group</span>
@@ -360,7 +360,7 @@ export default function PropertiesPanel({
               type="button"
               onClick={onUngroup}
               disabled={!hasGrouped}
-              className="inline-flex h-8 items-center justify-center gap-1.5 rounded-md border border-[#252D3A] bg-[#0D1117] text-xs font-medium text-[#F9FAFB] hover:border-[#3B82F6] hover:text-[#60A5FA] disabled:opacity-40 cursor-pointer"
+              className="inline-flex h-8 items-center justify-center gap-1.5 rounded-md border border-[#262626] bg-[#111111] text-xs font-medium text-[#FAFAFA] hover:border-[#4F46E5] hover:text-[#818CF8] disabled:opacity-40 cursor-pointer"
             >
               <Ungroup className="h-3.5 w-3.5" />
               <span>Ungroup</span>
@@ -368,7 +368,7 @@ export default function PropertiesPanel({
             <button
               type="button"
               onClick={onDuplicateElements}
-              className="inline-flex h-8 items-center justify-center gap-1.5 rounded-md border border-[#252D3A] bg-[#0D1117] text-xs font-medium text-[#F9FAFB] hover:bg-[#161B26] cursor-pointer"
+              className="inline-flex h-8 items-center justify-center gap-1.5 rounded-md border border-[#262626] bg-[#111111] text-xs font-medium text-[#FAFAFA] hover:bg-[#1A1A1A] cursor-pointer"
             >
               <Copy className="h-3.5 w-3.5" />
               <span>Duplicate</span>
@@ -376,7 +376,7 @@ export default function PropertiesPanel({
             <button
               type="button"
               onClick={onDeleteElements}
-              className="inline-flex h-8 items-center justify-center gap-1.5 rounded-md border border-[#252D3A] bg-[#0D1117] text-xs font-medium text-[#F87171] hover:border-[#EF4444]/40 hover:bg-[#EF4444]/10 cursor-pointer"
+              className="inline-flex h-8 items-center justify-center gap-1.5 rounded-md border border-[#262626] bg-[#111111] text-xs font-medium text-[#F87171] hover:border-[#EF4444]/40 hover:bg-[#EF4444]/10 cursor-pointer"
             >
               <Trash2 className="h-3.5 w-3.5" />
               <span>Delete</span>
@@ -425,12 +425,12 @@ export default function PropertiesPanel({
   return (
     <div className={compact ? "text-xs" : ""}>
       {/* Selected Element Header */}
-      <div className="flex items-center justify-between gap-2 border-b border-[#252D3A] px-4 py-3 bg-[#161B26]">
+      <div className="flex items-center justify-between gap-2 border-b border-[#262626] px-4 py-3 bg-[#1A1A1A]">
         <div className="min-w-0">
-          <p className="truncate text-xs font-semibold text-[#F9FAFB]">
+          <p className="truncate text-xs font-semibold text-[#FAFAFA]">
             {element.name}
           </p>
-          <p className="text-[11px] capitalize text-[#9CA3AF]">
+          <p className="text-[11px] capitalize text-[#A3A3A3]">
             {element.type} element
           </p>
         </div>
@@ -441,8 +441,8 @@ export default function PropertiesPanel({
             onClick={() => update({ locked: !element.locked })}
             className={`inline-flex h-7 items-center gap-1 rounded-md border px-2 text-[11px] font-medium transition-colors cursor-pointer ${
               element.locked
-                ? "border-[#3B82F6] bg-[#3B82F6]/15 text-[#60A5FA]"
-                : "border-[#252D3A] bg-[#111827] text-[#9CA3AF] hover:text-[#F9FAFB]"
+                ? "border-[#4F46E5] bg-[#4F46E5]/15 text-[#818CF8]"
+                : "border-[#262626] bg-[#141414] text-[#A3A3A3] hover:text-[#FAFAFA]"
             }`}
             title={element.locked ? "Unlock element" : "Lock element"}
           >
@@ -462,7 +462,7 @@ export default function PropertiesPanel({
           <button
             type="button"
             onClick={onDuplicateElements}
-            className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-[#252D3A] bg-[#111827] text-[#9CA3AF] hover:text-[#F9FAFB] cursor-pointer"
+            className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-[#262626] bg-[#141414] text-[#A3A3A3] hover:text-[#FAFAFA] cursor-pointer"
             title="Duplicate element"
             aria-label={`Duplicate ${element.name}`}
           >
@@ -472,7 +472,7 @@ export default function PropertiesPanel({
           <button
             type="button"
             onClick={onDeleteElements}
-            className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-[#252D3A] bg-[#111827] text-[#9CA3AF] hover:border-[#EF4444]/40 hover:bg-[#EF4444]/10 hover:text-[#F87171] cursor-pointer"
+            className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-[#262626] bg-[#141414] text-[#A3A3A3] hover:border-[#EF4444]/40 hover:bg-[#EF4444]/10 hover:text-[#F87171] cursor-pointer"
             title="Delete element"
             aria-label={`Delete ${element.name}`}
           >
@@ -542,8 +542,8 @@ export default function PropertiesPanel({
           onClick={() => update({ aspectLocked: !element.aspectLocked })}
           className={`inline-flex h-7 w-full items-center justify-center gap-1.5 rounded-md border text-[11px] font-medium cursor-pointer ${
             element.aspectLocked
-              ? "border-[#3B82F6] bg-[#3B82F6]/15 text-[#60A5FA]"
-              : "border-[#252D3A] bg-[#0D1117] text-[#9CA3AF] hover:text-[#F9FAFB]"
+              ? "border-[#4F46E5] bg-[#4F46E5]/15 text-[#818CF8]"
+              : "border-[#262626] bg-[#111111] text-[#A3A3A3] hover:text-[#FAFAFA]"
           }`}
         >
           {element.aspectLocked ? (
@@ -577,7 +577,7 @@ export default function PropertiesPanel({
               onClick={() => update({ rotation: 0 })}
               title="Reset rotation to 0°"
               aria-label="Reset rotation"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[#252D3A] bg-[#0D1117] text-[#9CA3AF] hover:text-[#F9FAFB] cursor-pointer"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[#262626] bg-[#111111] text-[#A3A3A3] hover:text-[#FAFAFA] cursor-pointer"
             >
               <RotateCcw className="h-3.5 w-3.5" />
             </button>
@@ -585,10 +585,10 @@ export default function PropertiesPanel({
 
           <div>
             <div className="flex items-center justify-between mb-1">
-              <span className="text-[11px] font-medium text-[#9CA3AF]">
+              <span className="text-[11px] font-medium text-[#A3A3A3]">
                 Opacity
               </span>
-              <span className="text-[11px] font-medium text-[#F9FAFB] tabular-nums">
+              <span className="text-[11px] font-medium text-[#FAFAFA] tabular-nums">
                 {element.opacity ?? 100}%
               </span>
             </div>
@@ -602,7 +602,7 @@ export default function PropertiesPanel({
               onKeyUp={() => onCommitHistory?.()}
               onBlur={() => onCommitHistory?.()}
               aria-label="Opacity"
-              className="mt-2 h-1.5 w-full cursor-pointer accent-[#3B82F6]"
+              className="mt-2 h-1.5 w-full cursor-pointer accent-[#4F46E5]"
             />
           </div>
         </div>
@@ -623,7 +623,7 @@ export default function PropertiesPanel({
             <button
               type="button"
               onClick={() => imageInputRef.current?.click()}
-              className="flex-1 inline-flex h-8 items-center justify-center gap-1.5 rounded-md border border-[#252D3A] bg-[#0D1117] px-2.5 text-xs font-medium text-[#F9FAFB] hover:border-[#3B82F6] hover:text-[#60A5FA] cursor-pointer"
+              className="flex-1 inline-flex h-8 items-center justify-center gap-1.5 rounded-md border border-[#262626] bg-[#111111] px-2.5 text-xs font-medium text-[#FAFAFA] hover:border-[#4F46E5] hover:text-[#818CF8] cursor-pointer"
             >
               <Upload className="h-3.5 w-3.5" />
               <span>{element.src ? "Replace Image" : "Upload Image"}</span>
@@ -632,7 +632,7 @@ export default function PropertiesPanel({
               <button
                 type="button"
                 onClick={() => update({ src: null })}
-                className="inline-flex h-8 items-center justify-center rounded-md border border-[#252D3A] bg-[#0D1117] px-2.5 text-xs text-[#F87171] hover:bg-[#EF4444]/10 cursor-pointer"
+                className="inline-flex h-8 items-center justify-center rounded-md border border-[#262626] bg-[#111111] px-2.5 text-xs text-[#F87171] hover:bg-[#EF4444]/10 cursor-pointer"
               >
                 Remove
               </button>
@@ -647,13 +647,13 @@ export default function PropertiesPanel({
             <div className="space-y-2.5 pt-1">
               <div className="grid grid-cols-2 gap-2">
                 <label className="block">
-                  <span className="block text-[11px] font-medium text-[#9CA3AF] mb-1">
+                  <span className="block text-[11px] font-medium text-[#A3A3A3] mb-1">
                     Fit Mode
                   </span>
                   <select
                     value={element.objectFit || "contain"}
                     onChange={(e) => update({ objectFit: e.target.value })}
-                    className="h-8 w-full rounded-md border border-[#252D3A] bg-[#0D1117] px-2 text-xs text-[#F9FAFB] focus:border-[#3B82F6] focus:outline-none"
+                    className="h-8 w-full rounded-md border border-[#262626] bg-[#111111] px-2 text-xs text-[#FAFAFA] focus:border-[#4F46E5] focus:outline-none"
                   >
                     <option value="contain">Contain</option>
                     <option value="cover">Cover (Crop)</option>
@@ -675,7 +675,7 @@ export default function PropertiesPanel({
 
               <div className="grid grid-cols-2 gap-2.5">
                 <div>
-                  <span className="block text-[11px] font-medium text-[#9CA3AF] mb-1">
+                  <span className="block text-[11px] font-medium text-[#A3A3A3] mb-1">
                     Crop X ({element.cropX ?? 50}%)
                   </span>
                   <input
@@ -687,11 +687,11 @@ export default function PropertiesPanel({
                     onPointerUp={() => onCommitHistory?.()}
                     onKeyUp={() => onCommitHistory?.()}
                     onBlur={() => onCommitHistory?.()}
-                    className="h-1.5 w-full cursor-pointer accent-[#3B82F6]"
+                    className="h-1.5 w-full cursor-pointer accent-[#4F46E5]"
                   />
                 </div>
                 <div>
-                  <span className="block text-[11px] font-medium text-[#9CA3AF] mb-1">
+                  <span className="block text-[11px] font-medium text-[#A3A3A3] mb-1">
                     Crop Y ({element.cropY ?? 50}%)
                   </span>
                   <input
@@ -703,7 +703,7 @@ export default function PropertiesPanel({
                     onPointerUp={() => onCommitHistory?.()}
                     onKeyUp={() => onCommitHistory?.()}
                     onBlur={() => onCommitHistory?.()}
-                    className="h-1.5 w-full cursor-pointer accent-[#3B82F6]"
+                    className="h-1.5 w-full cursor-pointer accent-[#4F46E5]"
                   />
                 </div>
               </div>
@@ -718,7 +718,7 @@ export default function PropertiesPanel({
           <div>
             <label
               htmlFor="prop-text-content"
-              className="block text-[11px] font-medium text-[#9CA3AF] mb-1"
+              className="block text-[11px] font-medium text-[#A3A3A3] mb-1"
             >
               Text Content (or {"{{placeholder}}"})
             </label>
@@ -728,7 +728,7 @@ export default function PropertiesPanel({
               value={element.text || ""}
               onChange={(e) => update({ text: e.target.value }, false)}
               onBlur={() => onCommitHistory?.()}
-              className="w-full rounded-md border border-[#252D3A] bg-[#0D1117] px-2.5 py-1.5 text-xs text-[#F9FAFB] placeholder:text-[#6B7280] focus:border-[#3B82F6] focus:outline-none resize-y"
+              className="w-full rounded-md border border-[#262626] bg-[#111111] px-2.5 py-1.5 text-xs text-[#FAFAFA] placeholder:text-[#737373] focus:border-[#4F46E5] focus:outline-none resize-y"
               placeholder="Enter text or {{placeholder}}"
             />
           </div>
@@ -736,7 +736,7 @@ export default function PropertiesPanel({
           <div>
             <label
               htmlFor="prop-font-family"
-              className="block text-[11px] font-medium text-[#9CA3AF] mb-1"
+              className="block text-[11px] font-medium text-[#A3A3A3] mb-1"
             >
               Font Family
             </label>
@@ -744,7 +744,7 @@ export default function PropertiesPanel({
               id="prop-font-family"
               value={element.fontFamily}
               onChange={(e) => update({ fontFamily: e.target.value })}
-              className="h-8 w-full rounded-md border border-[#252D3A] bg-[#0D1117] px-2 text-xs text-[#F9FAFB] focus:border-[#3B82F6] focus:outline-none"
+              className="h-8 w-full rounded-md border border-[#262626] bg-[#111111] px-2 text-xs text-[#FAFAFA] focus:border-[#4F46E5] focus:outline-none"
             >
               {FONT_FAMILIES.map((font) => (
                 <option key={font.value} value={font.value}>
@@ -765,13 +765,13 @@ export default function PropertiesPanel({
               suffix="px"
             />
             <label className="block">
-              <span className="block text-[11px] font-medium text-[#9CA3AF] mb-1">
+              <span className="block text-[11px] font-medium text-[#A3A3A3] mb-1">
                 Font Weight
               </span>
               <select
                 value={element.fontWeight || "400"}
                 onChange={(e) => update({ fontWeight: e.target.value })}
-                className="h-8 w-full rounded-md border border-[#252D3A] bg-[#0D1117] px-2 text-xs text-[#F9FAFB] focus:border-[#3B82F6] focus:outline-none"
+                className="h-8 w-full rounded-md border border-[#262626] bg-[#111111] px-2 text-xs text-[#FAFAFA] focus:border-[#4F46E5] focus:outline-none"
               >
                 <option value="400">Regular (400)</option>
                 <option value="500">Medium (500)</option>
@@ -782,7 +782,7 @@ export default function PropertiesPanel({
           </div>
 
           {/* Style toggles: Bold, Italic, Underline, Strikethrough */}
-          <div className="grid grid-cols-4 gap-1 rounded-md border border-[#252D3A] bg-[#0D1117] p-0.5">
+          <div className="grid grid-cols-4 gap-1 rounded-md border border-[#262626] bg-[#111111] p-0.5">
             <button
               type="button"
               onClick={() =>
@@ -793,8 +793,8 @@ export default function PropertiesPanel({
               aria-label="Bold"
               className={`flex h-7 items-center justify-center rounded cursor-pointer ${
                 element.fontWeight === "700"
-                  ? "bg-[#161B26] text-[#60A5FA]"
-                  : "text-[#9CA3AF] hover:text-[#F9FAFB]"
+                  ? "bg-[#1A1A1A] text-[#818CF8]"
+                  : "text-[#A3A3A3] hover:text-[#FAFAFA]"
               }`}
             >
               <Bold className="h-3.5 w-3.5" />
@@ -809,8 +809,8 @@ export default function PropertiesPanel({
               aria-label="Italic"
               className={`flex h-7 items-center justify-center rounded cursor-pointer ${
                 element.fontStyle === "italic"
-                  ? "bg-[#161B26] text-[#60A5FA]"
-                  : "text-[#9CA3AF] hover:text-[#F9FAFB]"
+                  ? "bg-[#1A1A1A] text-[#818CF8]"
+                  : "text-[#A3A3A3] hover:text-[#FAFAFA]"
               }`}
             >
               <Italic className="h-3.5 w-3.5" />
@@ -828,8 +828,8 @@ export default function PropertiesPanel({
               aria-label="Underline"
               className={`flex h-7 items-center justify-center rounded cursor-pointer ${
                 element.textDecoration === "underline"
-                  ? "bg-[#161B26] text-[#60A5FA]"
-                  : "text-[#9CA3AF] hover:text-[#F9FAFB]"
+                  ? "bg-[#1A1A1A] text-[#818CF8]"
+                  : "text-[#A3A3A3] hover:text-[#FAFAFA]"
               }`}
             >
               <Underline className="h-3.5 w-3.5" />
@@ -847,8 +847,8 @@ export default function PropertiesPanel({
               aria-label="Strikethrough"
               className={`flex h-7 items-center justify-center rounded cursor-pointer ${
                 element.textDecoration === "line-through"
-                  ? "bg-[#161B26] text-[#60A5FA]"
-                  : "text-[#9CA3AF] hover:text-[#F9FAFB]"
+                  ? "bg-[#1A1A1A] text-[#818CF8]"
+                  : "text-[#A3A3A3] hover:text-[#FAFAFA]"
               }`}
             >
               <Strikethrough className="h-3.5 w-3.5" />
@@ -857,10 +857,10 @@ export default function PropertiesPanel({
 
           <div className="grid grid-cols-2 gap-2.5 items-end">
             <div>
-              <span className="block text-[11px] font-medium text-[#9CA3AF] mb-1">
+              <span className="block text-[11px] font-medium text-[#A3A3A3] mb-1">
                 Alignment
               </span>
-              <div className="grid grid-cols-3 rounded-md border border-[#252D3A] bg-[#0D1117] p-0.5">
+              <div className="grid grid-cols-3 rounded-md border border-[#262626] bg-[#111111] p-0.5">
                 {[
                   { value: "left", icon: AlignLeft, label: "Align left" },
                   { value: "center", icon: AlignCenter, label: "Align center" },
@@ -876,8 +876,8 @@ export default function PropertiesPanel({
                       aria-label={opt.label}
                       className={`flex h-6 items-center justify-center rounded transition-colors cursor-pointer ${
                         active
-                          ? "bg-[#161B26] text-[#60A5FA]"
-                          : "text-[#6B7280] hover:text-[#F9FAFB]"
+                          ? "bg-[#1A1A1A] text-[#818CF8]"
+                          : "text-[#737373] hover:text-[#FAFAFA]"
                       }`}
                     >
                       <Icon className="h-3.5 w-3.5" />
@@ -890,11 +890,11 @@ export default function PropertiesPanel({
             <div>
               <label
                 htmlFor="prop-text-color"
-                className="block text-[11px] font-medium text-[#9CA3AF] mb-1"
+                className="block text-[11px] font-medium text-[#A3A3A3] mb-1"
               >
                 Text Color
               </label>
-              <div className="flex h-8 items-center gap-2 rounded-md border border-[#252D3A] bg-[#0D1117] px-2">
+              <div className="flex h-8 items-center gap-2 rounded-md border border-[#262626] bg-[#111111] px-2">
                 <input
                   id="prop-text-color"
                   type="color"
@@ -902,7 +902,7 @@ export default function PropertiesPanel({
                   onChange={(e) => update({ color: e.target.value })}
                   className="h-5 w-5 shrink-0 cursor-pointer rounded border-0 bg-transparent p-0"
                 />
-                <span className="font-mono text-[11px] uppercase text-[#9CA3AF]">
+                <span className="font-mono text-[11px] uppercase text-[#A3A3A3]">
                   {element.color || "#111827"}
                 </span>
               </div>
@@ -937,13 +937,13 @@ export default function PropertiesPanel({
 
           <div className="grid grid-cols-2 gap-2.5">
             <label className="block">
-              <span className="block text-[11px] font-medium text-[#9CA3AF] mb-1">
+              <span className="block text-[11px] font-medium text-[#A3A3A3] mb-1">
                 Text Transform
               </span>
               <select
                 value={element.textTransform || "none"}
                 onChange={(e) => update({ textTransform: e.target.value })}
-                className="h-8 w-full rounded-md border border-[#252D3A] bg-[#0D1117] px-2 text-xs text-[#F9FAFB] focus:border-[#3B82F6] focus:outline-none"
+                className="h-8 w-full rounded-md border border-[#262626] bg-[#111111] px-2 text-xs text-[#FAFAFA] focus:border-[#4F46E5] focus:outline-none"
               >
                 <option value="none">None</option>
                 <option value="uppercase">UPPERCASE</option>
@@ -970,11 +970,11 @@ export default function PropertiesPanel({
             <div>
               <label
                 htmlFor="prop-text-outline-color"
-                className="block text-[11px] font-medium text-[#9CA3AF] mb-1"
+                className="block text-[11px] font-medium text-[#A3A3A3] mb-1"
               >
                 Outline Color
               </label>
-              <div className="flex h-8 items-center gap-2 rounded-md border border-[#252D3A] bg-[#0D1117] px-2">
+              <div className="flex h-8 items-center gap-2 rounded-md border border-[#262626] bg-[#111111] px-2">
                 <input
                   id="prop-text-outline-color"
                   type="color"
@@ -982,7 +982,7 @@ export default function PropertiesPanel({
                   onChange={(e) => update({ textOutlineColor: e.target.value })}
                   className="h-5 w-5 shrink-0 cursor-pointer rounded border-0 bg-transparent p-0"
                 />
-                <span className="font-mono text-[11px] uppercase text-[#9CA3AF]">
+                <span className="font-mono text-[11px] uppercase text-[#A3A3A3]">
                   {element.textOutlineColor || "#FFFFFF"}
                 </span>
               </div>
@@ -998,7 +998,7 @@ export default function PropertiesPanel({
       >
         <div>
           <div className="flex items-center justify-between mb-1">
-            <span className="text-[11px] font-medium text-[#9CA3AF]">
+            <span className="text-[11px] font-medium text-[#A3A3A3]">
               Fill / Background Color
             </span>
             <button
@@ -1008,17 +1008,17 @@ export default function PropertiesPanel({
                   backgroundColor: hasTransparentBg ? "#FFFFFF" : "transparent",
                 })
               }
-              className="text-[11px] font-medium text-[#60A5FA] hover:underline cursor-pointer"
+              className="text-[11px] font-medium text-[#818CF8] hover:underline cursor-pointer"
             >
               {hasTransparentBg ? "Set fill" : "Clear fill"}
             </button>
           </div>
           {hasTransparentBg ? (
-            <div className="flex h-8 items-center rounded-md border border-dashed border-[#252D3A] bg-[#0D1117] px-2.5 text-xs text-[#6B7280]">
+            <div className="flex h-8 items-center rounded-md border border-dashed border-[#262626] bg-[#111111] px-2.5 text-xs text-[#737373]">
               Transparent
             </div>
           ) : (
-            <div className="flex h-8 items-center gap-2 rounded-md border border-[#252D3A] bg-[#0D1117] px-2">
+            <div className="flex h-8 items-center gap-2 rounded-md border border-[#262626] bg-[#111111] px-2">
               <input
                 type="color"
                 aria-label="Background color"
@@ -1026,7 +1026,7 @@ export default function PropertiesPanel({
                 onChange={(e) => update({ backgroundColor: e.target.value })}
                 className="h-5 w-5 shrink-0 cursor-pointer rounded border-0 bg-transparent p-0"
               />
-              <span className="font-mono text-[11px] uppercase text-[#9CA3AF]">
+              <span className="font-mono text-[11px] uppercase text-[#A3A3A3]">
                 {element.backgroundColor}
               </span>
             </div>
@@ -1056,13 +1056,13 @@ export default function PropertiesPanel({
 
         <div className="grid grid-cols-2 gap-2.5">
           <label className="block">
-            <span className="block text-[11px] font-medium text-[#9CA3AF] mb-1">
+            <span className="block text-[11px] font-medium text-[#A3A3A3] mb-1">
               Border Style
             </span>
             <select
               value={element.borderStyle || "solid"}
               onChange={(e) => update({ borderStyle: e.target.value })}
-              className="h-8 w-full rounded-md border border-[#252D3A] bg-[#0D1117] px-2 text-xs text-[#F9FAFB] focus:border-[#3B82F6] focus:outline-none"
+              className="h-8 w-full rounded-md border border-[#262626] bg-[#111111] px-2 text-xs text-[#FAFAFA] focus:border-[#4F46E5] focus:outline-none"
             >
               <option value="solid">Solid</option>
               <option value="dashed">Dashed</option>
@@ -1073,33 +1073,33 @@ export default function PropertiesPanel({
           <div>
             <label
               htmlFor="prop-border-color"
-              className="block text-[11px] font-medium text-[#9CA3AF] mb-1"
+              className="block text-[11px] font-medium text-[#A3A3A3] mb-1"
             >
               Border Color
             </label>
-            <div className="flex h-8 items-center gap-2 rounded-md border border-[#252D3A] bg-[#0D1117] px-2">
+            <div className="flex h-8 items-center gap-2 rounded-md border border-[#262626] bg-[#111111] px-2">
               <input
                 id="prop-border-color"
                 type="color"
-                value={element.borderColor || "#E5E7EB"}
+                value={element.borderColor || "#E5E5E5"}
                 onChange={(e) => update({ borderColor: e.target.value })}
                 className="h-5 w-5 shrink-0 cursor-pointer rounded border-0 bg-transparent p-0"
               />
-              <span className="font-mono text-[11px] uppercase text-[#9CA3AF]">
-                {element.borderColor || "#E5E7EB"}
+              <span className="font-mono text-[11px] uppercase text-[#A3A3A3]">
+                {element.borderColor || "#E5E5E5"}
               </span>
             </div>
           </div>
         </div>
 
         <label className="block">
-          <span className="block text-[11px] font-medium text-[#9CA3AF] mb-1">
+          <span className="block text-[11px] font-medium text-[#A3A3A3] mb-1">
             Shadow
           </span>
           <select
             value={element.shadow || "none"}
             onChange={(e) => update({ shadow: e.target.value })}
-            className="h-8 w-full rounded-md border border-[#252D3A] bg-[#0D1117] px-2 text-xs text-[#F9FAFB] focus:border-[#3B82F6] focus:outline-none"
+            className="h-8 w-full rounded-md border border-[#262626] bg-[#111111] px-2 text-xs text-[#FAFAFA] focus:border-[#4F46E5] focus:outline-none"
           >
             <option value="none">None</option>
             <option value="sm">Subtle</option>

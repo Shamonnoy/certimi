@@ -8,13 +8,13 @@ export default function StatsCards({
     {
       label: "Total Projects",
       value: totalProjects.toLocaleString(),
-      hint: "Saved certificate templates & drafts",
+      hint: "Saved certificate layouts and drafts",
       icon: FolderKanban,
     },
     {
       label: "Total Certificates Generated",
       value: totalCertificates.toLocaleString(),
-      hint: "Across all completed project batches",
+      hint: "Across exported PDF and PNG batch runs",
       icon: Award,
     },
   ];
@@ -29,16 +29,16 @@ export default function StatsCards({
         return (
           <div
             key={stat.label}
-            className="flex items-start justify-between rounded-xl border border-[#252D3A] bg-[#111827] px-5 py-4"
+            className="flex items-start justify-between rounded-xl border border-[#262626] bg-[#111111] px-5 py-4"
           >
             <div>
-              <p className="text-xs font-medium text-[#9CA3AF]">{stat.label}</p>
-              <p className="mt-1.5 text-2xl font-semibold tracking-tight text-[#F9FAFB]">
+              <p className="text-xs font-medium text-[#A3A3A3]">{stat.label}</p>
+              <p className="mt-1.5 text-2xl font-semibold tracking-tight text-[#FAFAFA] tabular-nums">
                 {stat.value}
               </p>
-              <p className="mt-1 text-xs text-[#6B7280]">{stat.hint}</p>
+              <p className="mt-1 text-xs text-[#737373]">{stat.hint}</p>
             </div>
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#3B82F6]/15 text-[#60A5FA]">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#262626] bg-[#1A1A1A] text-[#A3A3A3]">
               <Icon className="h-4.5 w-4.5" strokeWidth={1.85} aria-hidden="true" />
             </div>
           </div>

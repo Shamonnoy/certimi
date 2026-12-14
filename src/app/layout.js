@@ -1,9 +1,10 @@
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist_Mono, Poppins } from "next/font/google";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const poppins = Poppins({
+  variable: "--font-poppins",
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
 });
 
 const geistMono = Geist_Mono({
@@ -12,18 +13,18 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata = {
-  title: "CerTimi — Certificates made simple",
+  title: "CerTimi — Local Certificate Studio",
   description:
-    "Minimalist, open-source bulk certificate generator. Design templates, map participant fields, and export certificates cleanly.",
+    "Open-source, browser-only certificate editor and bulk PDF/PNG generator.",
 };
 
 export default function RootLayout({ children }) {
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${poppins.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full bg-[#090B10] text-[#F9FAFB] flex flex-col">
+      <body className="min-h-full bg-[#0A0A0A] text-[#FAFAFA] flex flex-col">
         {children}
       </body>
     </html>

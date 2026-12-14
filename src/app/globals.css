@@ -2,16 +2,16 @@
 
 :root {
   color-scheme: dark;
-  --bg-main: #090b10;
-  --bg-sidebar: #0d1117;
-  --bg-panel: #111827;
-  --bg-panel-secondary: #161b26;
-  --border-color: #252d3a;
-  --accent-primary: #3b82f6;
-  --accent-secondary: #60a5fa;
-  --text-primary: #f9fafb;
-  --text-secondary: #9ca3af;
-  --text-muted: #6b7280;
+  --bg-main: #0a0a0a;
+  --bg-sidebar: #111111;
+  --bg-panel: #141414;
+  --bg-panel-secondary: #1a1a1a;
+  --border-color: #262626;
+  --accent-primary: #4f46e5;
+  --accent-secondary: #818cf8;
+  --text-primary: #fafafa;
+  --text-secondary: #a3a3a3;
+  --text-muted: #737373;
 }
 
 @theme inline {
@@ -25,7 +25,7 @@
   --color-border: var(--border-color);
   --color-brand: var(--accent-primary);
   --color-brand-soft: var(--accent-secondary);
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-sans: var(--font-poppins), ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
@@ -44,16 +44,16 @@ body {
 
 /* Dark dot workspace backdrop surrounding the white certificate canvas */
 .editor-workspace-grid {
-  background-color: #090b10;
-  background-image: radial-gradient(#1f2735 1px, transparent 1px);
+  background-color: #0a0a0a;
+  background-image: radial-gradient(#202020 1px, transparent 1px);
   background-size: 20px 20px;
 }
 
 /* Optional alignment grid overlay on the white certificate canvas */
 .canvas-alignment-grid {
   background-image:
-    linear-gradient(to right, rgba(59, 130, 246, 0.1) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(59, 130, 246, 0.1) 1px, transparent 1px);
+    linear-gradient(to right, rgba(79, 70, 229, 0.1) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(79, 70, 229, 0.1) 1px, transparent 1px);
   background-size: 24px 24px;
 }
 
@@ -68,10 +68,10 @@ body {
 }
 
 .panel-scroll::-webkit-scrollbar-thumb {
-  background: #252d3a;
+  background: #262626;
   border-radius: 9999px;
 }
 
 .panel-scroll::-webkit-scrollbar-thumb:hover {
-  background: #374151;
+  background: #3f3f46;
 }

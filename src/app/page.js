@@ -17,7 +17,7 @@ export default function DashboardPage() {
   return (
     <AppLayout
       title="Dashboard"
-      subtitle="Overview of your certificate templates and recent projects"
+      subtitle="Saved templates, active projects, and batch export status"
     >
       <div className="space-y-6">
         <WelcomeSection />

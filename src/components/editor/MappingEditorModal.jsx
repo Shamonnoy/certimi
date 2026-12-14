@@ -113,20 +113,20 @@ export default function MappingEditorModal({
       aria-modal="true"
       aria-labelledby="mapping-editor-title"
     >
-      <div className="flex max-h-[90vh] w-full max-w-lg flex-col rounded-xl border border-[#252D3A] bg-[#111827] shadow-2xl overflow-hidden">
+      <div className="flex max-h-[90vh] w-full max-w-lg flex-col rounded-xl border border-[#262626] bg-[#141414] shadow-2xl overflow-hidden">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-[#252D3A] bg-[#0D1117] px-5 py-3.5">
+        <div className="flex items-center justify-between border-b border-[#262626] bg-[#111111] px-5 py-3.5">
           <div className="flex items-center gap-2 min-w-0">
             <SlidersHorizontal
-              className="h-4 w-4 text-[#60A5FA] shrink-0"
+              className="h-4 w-4 text-[#818CF8] shrink-0"
               aria-hidden="true"
             />
             <h2
               id="mapping-editor-title"
-              className="truncate text-sm font-semibold text-[#F9FAFB]"
+              className="truncate text-sm font-semibold text-[#FAFAFA]"
             >
               Configure Mapping:{" "}
-              <span className="font-mono text-[#60A5FA]">
+              <span className="font-mono text-[#818CF8]">
                 {`{{${placeholderKey}}}`}
               </span>
             </h2>
@@ -134,7 +134,7 @@ export default function MappingEditorModal({
           <button
             type="button"
             onClick={onClose}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-md text-[#9CA3AF] hover:bg-[#161B26] hover:text-[#F9FAFB] cursor-pointer"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-md text-[#A3A3A3] hover:bg-[#1A1A1A] hover:text-[#FAFAFA] cursor-pointer"
             aria-label="Close mapping editor"
           >
             <X className="h-4 w-4" />
@@ -147,7 +147,7 @@ export default function MappingEditorModal({
           <div>
             <label
               htmlFor="mapping-type-select"
-              className="block text-xs font-medium text-[#9CA3AF] mb-1.5"
+              className="block text-xs font-medium text-[#A3A3A3] mb-1.5"
             >
               Mapping Type
             </label>
@@ -165,7 +165,7 @@ export default function MappingEditorModal({
                 }
                 updateDraft({ type: nextType, sourceColumns: nextCols });
               }}
-              className="h-9 w-full rounded-lg border border-[#252D3A] bg-[#0D1117] px-3 text-xs text-[#F9FAFB] focus:border-[#3B82F6] focus:outline-none"
+              className="h-9 w-full rounded-lg border border-[#262626] bg-[#111111] px-3 text-xs text-[#FAFAFA] focus:border-[#4F46E5] focus:outline-none"
             >
               {MAPPING_TYPES.map((t) => (
                 <option key={t.id} value={t.id}>
@@ -180,7 +180,7 @@ export default function MappingEditorModal({
             <div>
               <label
                 htmlFor="single-col-select"
-                className="block text-xs font-medium text-[#9CA3AF] mb-1.5"
+                className="block text-xs font-medium text-[#A3A3A3] mb-1.5"
               >
                 Source Column
               </label>
@@ -192,7 +192,7 @@ export default function MappingEditorModal({
                     sourceColumns: e.target.value ? [e.target.value] : [],
                   })
                 }
-                className="h-9 w-full rounded-lg border border-[#252D3A] bg-[#0D1117] px-3 text-xs text-[#F9FAFB] focus:border-[#3B82F6] focus:outline-none"
+                className="h-9 w-full rounded-lg border border-[#262626] bg-[#111111] px-3 text-xs text-[#FAFAFA] focus:border-[#4F46E5] focus:outline-none"
               >
                 <option value="">Select column...</option>
                 {headers.map((h) => (
@@ -206,10 +206,10 @@ export default function MappingEditorModal({
 
           {/* Composite / Expression Source Columns */}
           {(draft.type === "composite" || draft.type === "expression") && (
-            <div className="space-y-2.5 rounded-lg border border-[#252D3A] bg-[#161B26] p-3">
+            <div className="space-y-2.5 rounded-lg border border-[#262626] bg-[#1A1A1A] p-3">
               {draft.type === "expression" && (
                 <div>
-                  <label className="block text-[11px] font-medium text-[#9CA3AF] mb-1">
+                  <label className="block text-[11px] font-medium text-[#A3A3A3] mb-1">
                     Operation
                   </label>
                   <select
@@ -217,7 +217,7 @@ export default function MappingEditorModal({
                     onChange={(e) =>
                       updateDraft({ expressionOp: e.target.value })
                     }
-                    className="h-8 w-full rounded-md border border-[#252D3A] bg-[#0D1117] px-2 text-xs text-[#F9FAFB] focus:border-[#3B82F6] focus:outline-none"
+                    className="h-8 w-full rounded-md border border-[#262626] bg-[#111111] px-2 text-xs text-[#FAFAFA] focus:border-[#4F46E5] focus:outline-none"
                   >
                     {EXPRESSION_OPS.map((op) => (
                       <option key={op.id} value={op.id}>
@@ -229,16 +229,16 @@ export default function MappingEditorModal({
               )}
 
               <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-[#F9FAFB]">
+                <span className="text-xs font-medium text-[#FAFAFA]">
                   Source Columns (in order)
                 </span>
-                <span className="text-[11px] text-[#9CA3AF]">
+                <span className="text-[11px] text-[#A3A3A3]">
                   {(draft.sourceColumns || []).length} selected
                 </span>
               </div>
 
               {(draft.sourceColumns || []).length === 0 ? (
-                <p className="text-[11px] text-[#6B7280] py-2">
+                <p className="text-[11px] text-[#737373] py-2">
                   No columns added yet. Pick columns below to combine.
                 </p>
               ) : (
@@ -246,9 +246,9 @@ export default function MappingEditorModal({
                   {(draft.sourceColumns || []).map((col, idx) => (
                     <li
                       key={`${col}-${idx}`}
-                      className="flex items-center justify-between gap-2 rounded-md border border-[#252D3A] bg-[#0D1117] px-2.5 py-1.5"
+                      className="flex items-center justify-between gap-2 rounded-md border border-[#262626] bg-[#111111] px-2.5 py-1.5"
                     >
-                      <span className="truncate font-mono text-xs text-[#F9FAFB]">
+                      <span className="truncate font-mono text-xs text-[#FAFAFA]">
                         {idx + 1}. {col}
                       </span>
                       <div className="flex items-center gap-1 shrink-0">
@@ -256,7 +256,7 @@ export default function MappingEditorModal({
                           type="button"
                           disabled={idx === 0}
                           onClick={() => moveSourceColumn(idx, -1)}
-                          className="h-6 w-6 inline-flex items-center justify-center rounded text-[#9CA3AF] hover:bg-[#161B26] hover:text-[#F9FAFB] disabled:opacity-30 cursor-pointer"
+                          className="h-6 w-6 inline-flex items-center justify-center rounded text-[#A3A3A3] hover:bg-[#1A1A1A] hover:text-[#FAFAFA] disabled:opacity-30 cursor-pointer"
                           aria-label={`Move ${col} up`}
                         >
                           <ArrowUp className="h-3 w-3" />
@@ -265,7 +265,7 @@ export default function MappingEditorModal({
                           type="button"
                           disabled={idx === draft.sourceColumns.length - 1}
                           onClick={() => moveSourceColumn(idx, 1)}
-                          className="h-6 w-6 inline-flex items-center justify-center rounded text-[#9CA3AF] hover:bg-[#161B26] hover:text-[#F9FAFB] disabled:opacity-30 cursor-pointer"
+                          className="h-6 w-6 inline-flex items-center justify-center rounded text-[#A3A3A3] hover:bg-[#1A1A1A] hover:text-[#FAFAFA] disabled:opacity-30 cursor-pointer"
                           aria-label={`Move ${col} down`}
                         >
                           <ArrowDown className="h-3 w-3" />
@@ -273,7 +273,7 @@ export default function MappingEditorModal({
                         <button
                           type="button"
                           onClick={() => removeSourceColumn(idx)}
-                          className="h-6 w-6 inline-flex items-center justify-center rounded text-[#9CA3AF] hover:bg-[#EF4444]/15 hover:text-[#F87171] cursor-pointer"
+                          className="h-6 w-6 inline-flex items-center justify-center rounded text-[#A3A3A3] hover:bg-[#EF4444]/15 hover:text-[#F87171] cursor-pointer"
                           aria-label={`Remove ${col}`}
                         >
                           <Trash2 className="h-3 w-3" />
@@ -294,7 +294,7 @@ export default function MappingEditorModal({
                     }
                   }}
                   aria-label="Add source column"
-                  className="h-8 flex-1 rounded-md border border-[#252D3A] bg-[#0D1117] px-2 text-xs text-[#F9FAFB] focus:border-[#3B82F6] focus:outline-none"
+                  className="h-8 flex-1 rounded-md border border-[#262626] bg-[#111111] px-2 text-xs text-[#FAFAFA] focus:border-[#4F46E5] focus:outline-none"
                 >
                   <option value="">+ Add column to combine...</option>
                   {headers.map((h) => (
@@ -303,20 +303,20 @@ export default function MappingEditorModal({
                     </option>
                   ))}
                 </select>
-                <span className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[#252D3A] bg-[#111827] text-[#60A5FA]">
+                <span className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[#262626] bg-[#141414] text-[#818CF8]">
                   <Plus className="h-3.5 w-3.5" />
                 </span>
               </div>
 
               <div className="grid grid-cols-2 gap-2 pt-1">
                 <label className="block">
-                  <span className="block text-[11px] font-medium text-[#9CA3AF] mb-1">
+                  <span className="block text-[11px] font-medium text-[#A3A3A3] mb-1">
                     Separator
                   </span>
                   <select
                     value={draft.separator || "space"}
                     onChange={(e) => updateDraft({ separator: e.target.value })}
-                    className="h-8 w-full rounded-md border border-[#252D3A] bg-[#0D1117] px-2 text-xs text-[#F9FAFB] focus:border-[#3B82F6] focus:outline-none"
+                    className="h-8 w-full rounded-md border border-[#262626] bg-[#111111] px-2 text-xs text-[#FAFAFA] focus:border-[#4F46E5] focus:outline-none"
                   >
                     {SEPARATORS.map((s) => (
                       <option key={s.id} value={s.id}>
@@ -328,7 +328,7 @@ export default function MappingEditorModal({
 
                 {draft.separator === "custom" && (
                   <label className="block">
-                    <span className="block text-[11px] font-medium text-[#9CA3AF] mb-1">
+                    <span className="block text-[11px] font-medium text-[#A3A3A3] mb-1">
                       Custom Separator
                     </span>
                     <input
@@ -338,7 +338,7 @@ export default function MappingEditorModal({
                         updateDraft({ customSeparator: e.target.value })
                       }
                       placeholder="e.g. | "
-                      className="h-8 w-full rounded-md border border-[#252D3A] bg-[#0D1117] px-2 text-xs text-[#F9FAFB] focus:border-[#3B82F6] focus:outline-none"
+                      className="h-8 w-full rounded-md border border-[#262626] bg-[#111111] px-2 text-xs text-[#FAFAFA] focus:border-[#4F46E5] focus:outline-none"
                     />
                   </label>
                 )}
@@ -351,7 +351,7 @@ export default function MappingEditorModal({
             <div>
               <label
                 htmlFor="fixed-text-input"
-                className="block text-xs font-medium text-[#9CA3AF] mb-1.5"
+                className="block text-xs font-medium text-[#A3A3A3] mb-1.5"
               >
                 Fixed Text Value
               </label>
@@ -361,26 +361,26 @@ export default function MappingEditorModal({
                 value={draft.fixedText || ""}
                 onChange={(e) => updateDraft({ fixedText: e.target.value })}
                 placeholder="Enter constant text for all certificates..."
-                className="h-9 w-full rounded-lg border border-[#252D3A] bg-[#0D1117] px-3 text-xs text-[#F9FAFB] focus:border-[#3B82F6] focus:outline-none"
+                className="h-9 w-full rounded-lg border border-[#262626] bg-[#111111] px-3 text-xs text-[#FAFAFA] focus:border-[#4F46E5] focus:outline-none"
               />
             </div>
           )}
 
           {/* Formatting & Transformations */}
           {draft.type !== "unmapped" && (
-            <div className="space-y-3 rounded-lg border border-[#252D3A] bg-[#161B26] p-3">
+            <div className="space-y-3 rounded-lg border border-[#262626] bg-[#1A1A1A] p-3">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-[#F9FAFB]">
+                <span className="text-xs font-medium text-[#FAFAFA]">
                   Formatting &amp; Transformations
                 </span>
-                <label className="inline-flex items-center gap-1.5 text-[11px] text-[#9CA3AF] cursor-pointer">
+                <label className="inline-flex items-center gap-1.5 text-[11px] text-[#A3A3A3] cursor-pointer">
                   <input
                     type="checkbox"
                     checked={draft.formatting?.trim !== false}
                     onChange={(e) =>
                       updateFormatting({ trim: e.target.checked })
                     }
-                    className="accent-[#3B82F6]"
+                    className="accent-[#4F46E5]"
                   />
                   <span>Trim whitespace</span>
                 </label>
@@ -388,7 +388,7 @@ export default function MappingEditorModal({
 
               <div className="grid grid-cols-3 gap-2">
                 <label className="block">
-                  <span className="block text-[10px] font-medium text-[#9CA3AF] mb-1">
+                  <span className="block text-[10px] font-medium text-[#A3A3A3] mb-1">
                     Text Case
                   </span>
                   <select
@@ -396,7 +396,7 @@ export default function MappingEditorModal({
                     onChange={(e) =>
                       updateFormatting({ textCase: e.target.value })
                     }
-                    className="h-8 w-full rounded-md border border-[#252D3A] bg-[#0D1117] px-1.5 text-[11px] text-[#F9FAFB]"
+                    className="h-8 w-full rounded-md border border-[#262626] bg-[#111111] px-1.5 text-[11px] text-[#FAFAFA]"
                   >
                     <option value="none">Original</option>
                     <option value="title">Title Case</option>
@@ -406,7 +406,7 @@ export default function MappingEditorModal({
                 </label>
 
                 <label className="block">
-                  <span className="block text-[10px] font-medium text-[#9CA3AF] mb-1">
+                  <span className="block text-[10px] font-medium text-[#A3A3A3] mb-1">
                     Date Format
                   </span>
                   <select
@@ -414,7 +414,7 @@ export default function MappingEditorModal({
                     onChange={(e) =>
                       updateFormatting({ dateFormat: e.target.value })
                     }
-                    className="h-8 w-full rounded-md border border-[#252D3A] bg-[#0D1117] px-1.5 text-[11px] text-[#F9FAFB]"
+                    className="h-8 w-full rounded-md border border-[#262626] bg-[#111111] px-1.5 text-[11px] text-[#FAFAFA]"
                   >
                     <option value="none">Original</option>
                     <option value="DD MMMM YYYY">10 December 2026</option>
@@ -427,7 +427,7 @@ export default function MappingEditorModal({
                 </label>
 
                 <label className="block">
-                  <span className="block text-[10px] font-medium text-[#9CA3AF] mb-1">
+                  <span className="block text-[10px] font-medium text-[#A3A3A3] mb-1">
                     Number Format
                   </span>
                   <select
@@ -435,7 +435,7 @@ export default function MappingEditorModal({
                     onChange={(e) =>
                       updateFormatting({ numberFormat: e.target.value })
                     }
-                    className="h-8 w-full rounded-md border border-[#252D3A] bg-[#0D1117] px-1.5 text-[11px] text-[#F9FAFB]"
+                    className="h-8 w-full rounded-md border border-[#262626] bg-[#111111] px-1.5 text-[11px] text-[#FAFAFA]"
                   >
                     <option value="none">Original</option>
                     <option value="integer">Integer (1,000)</option>
@@ -447,7 +447,7 @@ export default function MappingEditorModal({
 
               <div className="grid grid-cols-3 gap-2">
                 <label className="block">
-                  <span className="block text-[10px] font-medium text-[#9CA3AF] mb-1">
+                  <span className="block text-[10px] font-medium text-[#A3A3A3] mb-1">
                     Prefix
                   </span>
                   <input
@@ -457,11 +457,11 @@ export default function MappingEditorModal({
                       updateFormatting({ prefix: e.target.value })
                     }
                     placeholder="e.g. ID: "
-                    className="h-8 w-full rounded-md border border-[#252D3A] bg-[#0D1117] px-2 text-[11px] text-[#F9FAFB]"
+                    className="h-8 w-full rounded-md border border-[#262626] bg-[#111111] px-2 text-[11px] text-[#FAFAFA]"
                   />
                 </label>
                 <label className="block">
-                  <span className="block text-[10px] font-medium text-[#9CA3AF] mb-1">
+                  <span className="block text-[10px] font-medium text-[#A3A3A3] mb-1">
                     Suffix
                   </span>
                   <input
@@ -471,11 +471,11 @@ export default function MappingEditorModal({
                       updateFormatting({ suffix: e.target.value })
                     }
                     placeholder="e.g.  Cohort"
-                    className="h-8 w-full rounded-md border border-[#252D3A] bg-[#0D1117] px-2 text-[11px] text-[#F9FAFB]"
+                    className="h-8 w-full rounded-md border border-[#262626] bg-[#111111] px-2 text-[11px] text-[#FAFAFA]"
                   />
                 </label>
                 <label className="block">
-                  <span className="block text-[10px] font-medium text-[#9CA3AF] mb-1">
+                  <span className="block text-[10px] font-medium text-[#A3A3A3] mb-1">
                     Fallback Value
                   </span>
                   <input
@@ -483,7 +483,7 @@ export default function MappingEditorModal({
                     value={draft.fallback || ""}
                     onChange={(e) => updateDraft({ fallback: e.target.value })}
                     placeholder="If empty..."
-                    className="h-8 w-full rounded-md border border-[#252D3A] bg-[#0D1117] px-2 text-[11px] text-[#F9FAFB]"
+                    className="h-8 w-full rounded-md border border-[#262626] bg-[#111111] px-2 text-[11px] text-[#FAFAFA]"
                   />
                 </label>
               </div>
@@ -491,16 +491,16 @@ export default function MappingEditorModal({
           )}
 
           {/* Live Sample Output */}
-          <div className="rounded-lg border border-[#3B82F6]/35 bg-[#3B82F6]/10 p-3">
+          <div className="rounded-lg border border-[#4F46E5]/35 bg-[#4F46E5]/10 p-3">
             <div className="flex items-center justify-between mb-1">
-              <span className="text-[11px] font-medium text-[#93C5FD]">
+              <span className="text-[11px] font-medium text-[#A5B4FC]">
                 Sample Output (Current Participant)
               </span>
               {previewEval.isFallback && (
                 <span className="text-[10px] text-amber-300">Fallback used</span>
               )}
             </div>
-            <p className="text-sm font-semibold text-[#F9FAFB] break-words">
+            <p className="text-sm font-semibold text-[#FAFAFA] break-words">
               {previewEval.isUnmapped
                 ? `{{${placeholderKey}}} (Unmapped)`
                 : previewEval.value || "(Empty)"}
@@ -509,7 +509,7 @@ export default function MappingEditorModal({
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-between border-t border-[#252D3A] bg-[#0D1117] px-5 py-3">
+        <div className="flex items-center justify-between border-t border-[#262626] bg-[#111111] px-5 py-3">
           <Button
             variant="danger"
             size="sm"

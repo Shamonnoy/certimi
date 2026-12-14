@@ -268,7 +268,7 @@ export default function CertificatePreview({
 
   return (
     <div
-      className={`relative w-full overflow-hidden rounded-lg border border-[#252D3A] bg-[#090B10] flex items-center justify-center ${className}`}
+      className={`relative w-full overflow-hidden rounded-lg border border-[#262626] bg-[#0A0A0A] flex items-center justify-center ${className}`}
       style={{ aspectRatio: orientation === "portrait" ? "4 / 3" : "16 / 11" }}
     >
       <div

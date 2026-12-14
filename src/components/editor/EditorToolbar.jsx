@@ -113,7 +113,7 @@ export default function EditorToolbar({
   };
 
   return (
-    <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-2 border-b border-[#252D3A] bg-[#0D1117] px-3 sm:px-4">
+    <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-2 border-b border-[#262626] bg-[#111111] px-3 sm:px-4">
       <input
         ref={imageInputRef}
         type="file"
@@ -127,7 +127,7 @@ export default function EditorToolbar({
         <Tooltip label="Back to Dashboard" position="bottom">
           <Link
             href="/"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[#252D3A] bg-[#111827] text-[#9CA3AF] hover:bg-[#161B26] hover:text-[#F9FAFB] transition-colors"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[#262626] bg-[#141414] text-[#A3A3A3] hover:bg-[#1A1A1A] hover:text-[#FAFAFA] transition-colors"
             aria-label="Back to Dashboard"
           >
             <ArrowLeft className="h-4 w-4" />
@@ -138,7 +138,7 @@ export default function EditorToolbar({
           <Logo href="/" compact />
         </div>
 
-        <div className="h-5 w-px bg-[#252D3A] hidden sm:block" aria-hidden="true" />
+        <div className="h-5 w-px bg-[#262626] hidden sm:block" aria-hidden="true" />
 
         <div className="min-w-0 flex items-center gap-2">
           <label htmlFor="editor-project-name" className="sr-only">
@@ -149,7 +149,7 @@ export default function EditorToolbar({
             type="text"
             value={projectName}
             onChange={(e) => onProjectNameChange(e.target.value)}
-            className="h-8 w-32 sm:w-44 md:w-56 truncate rounded-md border border-transparent bg-transparent px-2 text-sm font-semibold text-[#F9FAFB] hover:border-[#252D3A] focus:border-[#3B82F6] focus:bg-[#111827] focus:outline-none"
+            className="h-8 w-32 sm:w-44 md:w-56 truncate rounded-md border border-transparent bg-transparent px-2 text-sm font-semibold text-[#FAFAFA] hover:border-[#262626] focus:border-[#4F46E5] focus:bg-[#141414] focus:outline-none"
             placeholder="Untitled Certificate"
           />
         </div>
@@ -160,7 +160,7 @@ export default function EditorToolbar({
         {/* Creation & Selection Tools */}
         <div
           ref={shapeMenuContainerRef}
-          className="relative flex items-center rounded-lg border border-[#252D3A] bg-[#111827] p-0.5"
+          className="relative flex items-center rounded-lg border border-[#262626] bg-[#141414] p-0.5"
         >
           <Tooltip label="Select Tool">
             <button
@@ -168,8 +168,8 @@ export default function EditorToolbar({
               onClick={() => onSetTool("select")}
               className={`inline-flex h-7 w-7 items-center justify-center rounded-md cursor-pointer ${
                 activeTool === "select"
-                  ? "bg-[#161B26] text-[#60A5FA]"
-                  : "text-[#9CA3AF] hover:bg-[#161B26] hover:text-[#F9FAFB]"
+                  ? "bg-[#1A1A1A] text-[#818CF8]"
+                  : "text-[#A3A3A3] hover:bg-[#1A1A1A] hover:text-[#FAFAFA]"
               }`}
               aria-label="Select tool"
             >
@@ -180,7 +180,7 @@ export default function EditorToolbar({
             <button
               type="button"
               onClick={onAddQuickText}
-              className="inline-flex h-7 w-7 items-center justify-center rounded-md text-[#9CA3AF] hover:bg-[#161B26] hover:text-[#F9FAFB] cursor-pointer"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-md text-[#A3A3A3] hover:bg-[#1A1A1A] hover:text-[#FAFAFA] cursor-pointer"
               aria-label="Add text element"
             >
               <Type className="h-3.5 w-3.5" />
@@ -190,7 +190,7 @@ export default function EditorToolbar({
             <button
               type="button"
               onClick={() => imageInputRef.current?.click()}
-              className="inline-flex h-7 w-7 items-center justify-center rounded-md text-[#9CA3AF] hover:bg-[#161B26] hover:text-[#F9FAFB] cursor-pointer"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-md text-[#A3A3A3] hover:bg-[#1A1A1A] hover:text-[#FAFAFA] cursor-pointer"
               aria-label="Upload image"
             >
               <ImageIcon className="h-3.5 w-3.5" />
@@ -202,8 +202,8 @@ export default function EditorToolbar({
               onClick={() => setShapeMenuOpen((v) => !v)}
               className={`inline-flex h-7 w-7 items-center justify-center rounded-md cursor-pointer ${
                 shapeMenuOpen
-                  ? "bg-[#161B26] text-[#60A5FA]"
-                  : "text-[#9CA3AF] hover:bg-[#161B26] hover:text-[#F9FAFB]"
+                  ? "bg-[#1A1A1A] text-[#818CF8]"
+                  : "text-[#A3A3A3] hover:bg-[#1A1A1A] hover:text-[#FAFAFA]"
               }`}
               aria-label="Insert shape"
               aria-expanded={shapeMenuOpen}
@@ -214,7 +214,7 @@ export default function EditorToolbar({
 
           {shapeMenuOpen && (
             <div
-              className="absolute left-0 top-full mt-1.5 z-40 w-44 rounded-lg border border-[#252D3A] bg-[#111827] p-1 shadow-xl"
+              className="absolute left-0 top-full mt-1.5 z-40 w-44 rounded-lg border border-[#262626] bg-[#141414] p-1 shadow-xl"
               onMouseLeave={() => setShapeMenuOpen(false)}
             >
               {QUICK_SHAPES.map((shape) => (
@@ -225,7 +225,7 @@ export default function EditorToolbar({
                     onAddQuickShape(shape.key);
                     setShapeMenuOpen(false);
                   }}
-                  className="flex w-full items-center rounded-md px-2.5 py-1.5 text-left text-xs text-[#E5E7EB] hover:bg-[#161B26] hover:text-[#60A5FA] cursor-pointer"
+                  className="flex w-full items-center rounded-md px-2.5 py-1.5 text-left text-xs text-[#E5E5E5] hover:bg-[#1A1A1A] hover:text-[#818CF8] cursor-pointer"
                 >
                   {shape.label}
                 </button>
@@ -235,13 +235,13 @@ export default function EditorToolbar({
         </div>
 
         {/* History */}
-        <div className="flex items-center rounded-lg border border-[#252D3A] bg-[#111827] p-0.5">
+        <div className="flex items-center rounded-lg border border-[#262626] bg-[#141414] p-0.5">
           <Tooltip label="Undo" shortcut="Ctrl+Z">
             <button
               type="button"
               onClick={onUndo}
               disabled={!canUndo}
-              className="inline-flex h-7 w-7 items-center justify-center rounded-md text-[#9CA3AF] hover:bg-[#161B26] hover:text-[#F9FAFB] disabled:opacity-35 disabled:pointer-events-none cursor-pointer"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-md text-[#A3A3A3] hover:bg-[#1A1A1A] hover:text-[#FAFAFA] disabled:opacity-35 disabled:pointer-events-none cursor-pointer"
               aria-label="Undo"
             >
               <Undo2 className="h-3.5 w-3.5" />
@@ -252,7 +252,7 @@ export default function EditorToolbar({
               type="button"
               onClick={onRedo}
               disabled={!canRedo}
-              className="inline-flex h-7 w-7 items-center justify-center rounded-md text-[#9CA3AF] hover:bg-[#161B26] hover:text-[#F9FAFB] disabled:opacity-35 disabled:pointer-events-none cursor-pointer"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-md text-[#A3A3A3] hover:bg-[#1A1A1A] hover:text-[#FAFAFA] disabled:opacity-35 disabled:pointer-events-none cursor-pointer"
               aria-label="Redo"
             >
               <Redo2 className="h-3.5 w-3.5" />
@@ -261,12 +261,12 @@ export default function EditorToolbar({
         </div>
 
         {/* Zoom & Grid */}
-        <div className="hidden xl:flex items-center rounded-lg border border-[#252D3A] bg-[#111827] p-0.5">
+        <div className="hidden xl:flex items-center rounded-lg border border-[#262626] bg-[#141414] p-0.5">
           <Tooltip label="Zoom Out">
             <button
               type="button"
               onClick={onZoomOut}
-              className="inline-flex h-7 w-7 items-center justify-center rounded-md text-[#9CA3AF] hover:bg-[#161B26] hover:text-[#F9FAFB] cursor-pointer"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-md text-[#A3A3A3] hover:bg-[#1A1A1A] hover:text-[#FAFAFA] cursor-pointer"
               aria-label="Zoom out"
             >
               <ZoomOut className="h-3.5 w-3.5" />
@@ -276,7 +276,7 @@ export default function EditorToolbar({
             <button
               type="button"
               onClick={onFitToScreen}
-              className="h-7 px-2 text-xs font-medium text-[#9CA3AF] hover:bg-[#161B26] hover:text-[#F9FAFB] rounded-md tabular-nums cursor-pointer"
+              className="h-7 px-2 text-xs font-medium text-[#A3A3A3] hover:bg-[#1A1A1A] hover:text-[#FAFAFA] rounded-md tabular-nums cursor-pointer"
             >
               {Math.round(zoom * 100)}%
             </button>
@@ -285,7 +285,7 @@ export default function EditorToolbar({
             <button
               type="button"
               onClick={onZoomIn}
-              className="inline-flex h-7 w-7 items-center justify-center rounded-md text-[#9CA3AF] hover:bg-[#161B26] hover:text-[#F9FAFB] cursor-pointer"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-md text-[#A3A3A3] hover:bg-[#1A1A1A] hover:text-[#FAFAFA] cursor-pointer"
               aria-label="Zoom in"
             >
               <ZoomIn className="h-3.5 w-3.5" />
@@ -297,8 +297,8 @@ export default function EditorToolbar({
               onClick={onToggleGrid}
               className={`inline-flex h-7 w-7 items-center justify-center rounded-md cursor-pointer ${
                 showGrid
-                  ? "bg-[#3B82F6]/15 text-[#60A5FA]"
-                  : "text-[#9CA3AF] hover:bg-[#161B26] hover:text-[#F9FAFB]"
+                  ? "bg-[#4F46E5]/15 text-[#818CF8]"
+                  : "text-[#A3A3A3] hover:bg-[#1A1A1A] hover:text-[#FAFAFA]"
               }`}
               aria-label="Toggle grid"
             >
@@ -309,7 +309,7 @@ export default function EditorToolbar({
             <button
               type="button"
               onClick={onFitToScreen}
-              className="inline-flex h-7 w-7 items-center justify-center rounded-md text-[#9CA3AF] hover:bg-[#161B26] hover:text-[#F9FAFB] cursor-pointer"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-md text-[#A3A3A3] hover:bg-[#1A1A1A] hover:text-[#FAFAFA] cursor-pointer"
               aria-label="Fit to screen"
             >
               <Maximize2 className="h-3.5 w-3.5" />
@@ -327,8 +327,8 @@ export default function EditorToolbar({
               onClick={onToggleLeftPanel}
               className={`inline-flex h-8 w-8 items-center justify-center rounded-md border text-xs cursor-pointer ${
                 leftPanelOpen
-                  ? "border-[#3B82F6] bg-[#3B82F6]/15 text-[#60A5FA]"
-                  : "border-[#252D3A] bg-[#111827] text-[#9CA3AF] hover:text-[#F9FAFB]"
+                  ? "border-[#4F46E5] bg-[#4F46E5]/15 text-[#818CF8]"
+                  : "border-[#262626] bg-[#141414] text-[#A3A3A3] hover:text-[#FAFAFA]"
               }`}
               aria-label="Toggle Properties panel"
             >
@@ -341,8 +341,8 @@ export default function EditorToolbar({
               onClick={onToggleRightPanel}
               className={`inline-flex h-8 w-8 items-center justify-center rounded-md border text-xs cursor-pointer ${
                 rightPanelOpen
-                  ? "border-[#3B82F6] bg-[#3B82F6]/15 text-[#60A5FA]"
-                  : "border-[#252D3A] bg-[#111827] text-[#9CA3AF] hover:text-[#F9FAFB]"
+                  ? "border-[#4F46E5] bg-[#4F46E5]/15 text-[#818CF8]"
+                  : "border-[#262626] bg-[#141414] text-[#A3A3A3] hover:text-[#FAFAFA]"
               }`}
               aria-label="Toggle Data, Components and Layers panel"
             >
@@ -358,7 +358,7 @@ export default function EditorToolbar({
             onClick={onOpenPreview}
             aria-label="Preview Certificate"
           >
-            <Eye className="h-3.5 w-3.5 text-[#9CA3AF]" aria-hidden="true" />
+            <Eye className="h-3.5 w-3.5 text-[#A3A3A3]" aria-hidden="true" />
             <span className="hidden sm:inline">Preview</span>
           </Button>
         </Tooltip>
@@ -371,9 +371,9 @@ export default function EditorToolbar({
             aria-label="Save project"
           >
             {justSaved ? (
-              <Check className="h-3.5 w-3.5 text-[#60A5FA]" aria-hidden="true" />
+              <Check className="h-3.5 w-3.5 text-[#818CF8]" aria-hidden="true" />
             ) : (
-              <Save className="h-3.5 w-3.5 text-[#9CA3AF]" aria-hidden="true" />
+              <Save className="h-3.5 w-3.5 text-[#A3A3A3]" aria-hidden="true" />
             )}
             <span className="hidden sm:inline">
               {justSaved ? "Saved" : "Save"}
@@ -389,7 +389,7 @@ export default function EditorToolbar({
               onClick={onResetWorkspace}
               aria-label="Start fresh project"
             >
-              <RotateCcw className="h-3.5 w-3.5 text-[#9CA3AF]" aria-hidden="true" />
+              <RotateCcw className="h-3.5 w-3.5 text-[#A3A3A3]" aria-hidden="true" />
             </Button>
           </Tooltip>
         )}
@@ -410,13 +410,13 @@ export default function EditorToolbar({
       {uploadError && (
         <div
           role="alert"
-          className="absolute right-4 top-full mt-1.5 z-40 flex items-center gap-2 rounded-lg border border-[#EF4444]/40 bg-[#111827] px-3 py-1.5 text-xs text-[#FCA5A5] shadow-xl"
+          className="absolute right-4 top-full mt-1.5 z-40 flex items-center gap-2 rounded-lg border border-[#EF4444]/40 bg-[#141414] px-3 py-1.5 text-xs text-[#FCA5A5] shadow-xl"
         >
           <span>{uploadError}</span>
           <button
             type="button"
             onClick={() => setUploadError(null)}
-            className="text-[#9CA3AF] hover:text-[#F9FAFB] cursor-pointer"
+            className="text-[#A3A3A3] hover:text-[#FAFAFA] cursor-pointer"
             aria-label="Dismiss upload error"
           >
             ×

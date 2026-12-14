@@ -41,10 +41,10 @@ export default function ProjectsPage() {
     >
       <div className="space-y-6">
         {/* Search & Summary bar */}
-        <div className="flex flex-col gap-3 rounded-xl border border-[#252D3A] bg-[#111827] p-4 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-xs font-medium text-[#9CA3AF]">
+        <div className="flex flex-col gap-3 rounded-xl border border-[#262626] bg-[#111111] p-4 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-xs font-medium text-[#A3A3A3] tabular-nums">
             Showing{" "}
-            <span className="font-semibold text-[#F9FAFB]">
+            <span className="font-semibold text-[#FAFAFA]">
               {filteredProjects.length}
             </span>{" "}
             of {projects.length} saved{" "}
@@ -53,7 +53,7 @@ export default function ProjectsPage() {
 
           <div className="relative">
             <Search
-              className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#6B7280]"
+              className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#737373]"
               aria-hidden="true"
             />
             <input
@@ -62,7 +62,7 @@ export default function ProjectsPage() {
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Filter projects..."
               aria-label="Filter projects"
-              className="h-8 w-full sm:w-64 rounded-lg border border-[#252D3A] bg-[#0D1117] pl-8 pr-3 text-xs text-[#F9FAFB] placeholder:text-[#6B7280] focus:border-[#3B82F6] focus:outline-none"
+              className="h-8 w-full sm:w-64 rounded-lg border border-[#262626] bg-[#0A0A0A] pl-8 pr-3 text-xs text-[#FAFAFA] placeholder:text-[#737373] focus:border-[#4F46E5] focus:outline-none"
             />
           </div>
         </div>
@@ -109,11 +109,11 @@ export default function ProjectsPage() {
             {filteredProjects.map((project) => (
               <article
                 key={project.id}
-                className="flex flex-col rounded-xl border border-[#252D3A] bg-[#111827] p-3.5 transition-colors hover:border-[#3B82F6]/60"
+                className="flex flex-col rounded-xl border border-[#262626] bg-[#111111] p-3.5 transition-colors hover:border-[#3F3F46]"
               >
                 <Link
                   href={`/editor?project=${encodeURIComponent(project.id)}`}
-                  className="block rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-[#3B82F6]"
+                  className="block rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5]"
                 >
                   <CertificatePreview
                     templateId={project.templateId}
@@ -126,26 +126,26 @@ export default function ProjectsPage() {
 
                 <div className="mt-3.5 flex flex-1 flex-col justify-between gap-3 px-0.5">
                   <div>
-                    <h2 className="truncate text-sm font-semibold text-[#F9FAFB]">
+                    <h2 className="truncate text-sm font-semibold text-[#FAFAFA]">
                       {project.name}
                     </h2>
-                    <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#9CA3AF]">
-                      <span className="inline-flex items-center gap-1">
-                        <Calendar className="h-3.5 w-3.5 text-[#6B7280]" aria-hidden="true" />
+                    <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#A3A3A3]">
+                      <span className="inline-flex items-center gap-1 tabular-nums">
+                        <Calendar className="h-3.5 w-3.5 text-[#737373]" aria-hidden="true" />
                         {project.lastModified}
                       </span>
-                      <span className="text-[#6B7280]">
+                      <span className="text-[#737373]">
                         {getTemplateName(project.templateId)}
                       </span>
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2 pt-2 border-t border-[#252D3A]">
+                  <div className="flex items-center gap-2 pt-2 border-t border-[#262626]">
                     <Button
                       href={`/editor?project=${encodeURIComponent(project.id)}`}
                       variant="secondary"
                       size="sm"
-                      className="flex-1 hover:border-[#3B82F6] hover:text-[#60A5FA]"
+                      className="flex-1 hover:border-[#4F46E5] hover:text-[#FAFAFA]"
                     >
                       <FolderOpen className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Open Project</span>
