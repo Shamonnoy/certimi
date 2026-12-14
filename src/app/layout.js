@@ -24,7 +24,7 @@ export default function RootLayout({ children }) {
       lang="en"
       className={`${poppins.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full bg-[#0A0A0A] text-[#FAFAFA] flex flex-col">
+      <body className={`${poppins.className} font-sans min-h-full bg-[#0A0A0A] text-[#FAFAFA] flex flex-col`}>
         {children}
       </body>
     </html>
