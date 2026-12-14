@@ -2,96 +2,89 @@
 
 **Local certificate studio.** CerTimi (`v0.1.0`) is an open-source, browser-only certificate template editor and bulk PDF/PNG generator built with Next.js and React.
 
----
-
-## Architecture & Privacy
-
-- **100% Browser-Only**: Spreadsheet parsing, template editing, ID generation, and PDF/PNG/ZIP rendering all execute locally in the browser. No backend API or server-side upload is used.
-- **Zero AI / Zero Telemetry**: No AI/LLM SDKs or analytics/telemetry packages are included.
-- **Tech Stack**:
-  - **Framework**: Next.js `16.5.1` (App Router, Turbopack), React `19.3.1`
-  - **Styling & Typography**: Tailwind CSS `4.3.3` (`@tailwindcss/turbopack`), `Poppins` (`400`–`700`) and `Geist_Mono` via `next/font/google`, `lucide-react`
-  - **Data Parsing**: `papaparse` (CSV), `xlsx` / SheetJS (`.xlsx`, `.xls`)
-  - **Export**: `html-to-image` (2× PNG), `jspdf` (PDF), `jszip` (bulk `.zip` archives)
+Everything runs locally in your browser—participant spreadsheets, uploaded logos/signatures, templates, and exported certificates never leave your machine, with zero AI dependencies and zero telemetry.
 
 ---
 
-## Routes & Core Workflows
+## Why CerTimi?
 
-| Route | Purpose |
-| :--- | :--- |
-| `/` | **Dashboard** — Workspace overview, `Total Projects` and `Total Certificates Generated` metrics, and a `Recent Projects` grid (up to 3 recent items, with sample-project restore when empty). |
-| `/templates` | **Templates** — Gallery of 10 built-in templates across 5 categories (`Academic`, `Workshop`, `Course Completion`, `Achievement`, `Appreciation`) in both `Landscape` (`842×595` px) and `Portrait` (`595×842` px), filterable by category, orientation, and search query. |
-| `/editor` | **Editor** — Supports `/editor`, `/editor?template=<id>`, and `/editor?project=<id>`. Full canvas editor, data importer, placeholder mapper, ID generator, live preview, and export dialog. |
-| `/projects` | **Projects** — Search/filter saved projects, open in `/editor`, delete projects, or restore the 4 default sample projects when empty. |
-| `/settings` | **Settings** — Configure default organization name, default date format, `autoSaveDrafts`, default alignment grid visibility, placeholder highlight badges, compact inspector mode, default canvas orientation/paper size, and reset defaults. |
-
-### Editor Capabilities (`/editor`)
-
-- **Canvas & Toolbar**:
-  - Drag, 8-handle resize (with optional aspect-ratio lock), rotation (`15°` Shift snap), marquee selection, grouping (`Ctrl/Cmd+G`), alignment/distribution, `12px` grid snap, `24px` alignment grid overlay, smart guides, spacebar/middle-click pan, zoom (`25%`–`200%`), undo/redo history, inline text editing, and keyboard shortcuts (`Ctrl/Cmd+Z/Y/S/A/C/V/D/G`, `Delete`/`Backspace`, `Escape`, arrow nudging).
-  - **Properties Inspector**: Canvas presets (`A4 Landscape`, `A4 Portrait`, `Letter Landscape`, `Letter Portrait`, or custom `200–2400 px`), canvas background color, typography (`Poppins`, `Georgia`, `Palatino`, `Geist Mono`, size, weight, style, decoration, alignment, line height, letter spacing, text transform, text outline width & color), fill/border/shadow, opacity, and image crop (`contain`/`cover`, zoom, X/Y).
-  - **Components & Layers**: Add dynamic placeholders (`{{full_name}}`, `{{course_name}}`, `{{event_name}}`, `{{organization}}`, `{{date}}`, `{{certificate_id}}`, `{{signature}}`), custom placeholders, text, shapes, or upload `PNG`/`JPG`/`WebP`/`SVG` images (up to `8 MB`, with SVG script/event-handler sanitization). Reorder, rename, lock, hide, duplicate, or delete layers.
-- **CSV / Excel Import & Placeholder Mapping**:
-  - Parses `.csv`, `.xlsx`, and `.xls` files up to `15 MB`, deduplicates duplicate column headers, strips blank rows, paginates (`15` rows/page), supports search, row selection checkboxes, inline cell editing, and CSV re-export.
-  - Maps `{{tokens}}` via `single`, `composite`, `fixed`, or `expression` (`concat`, `coalesce`, `initials`, `first_word`) modes with auto-suggestions, fallback values, and formatting (`trim`, `title`/`upper`/`lower` case, date formats including Excel serials/`YYYY-MM-DD`/`DD/MM/YYYY`/`MM/DD/YYYY`, number formats, prefix/suffix).
-- **Certificate ID Generator & Validation**:
-  - Modes: `sequential`, `random`, `uuid` (v4), or `manual` (uses detected ID column). Supports `prefix`, `separator`, `startNumber` (including `0`), `digits`, `includeYear`, and `customFormat` (`{PREFIX}`, `{YEAR}`, `{NUM}`, `{RAND}`).
-  - Validates duplicate, empty, and whitespace-containing IDs in the Data panel and surfaces warnings in the Export dialog.
-- **Preview & Export**:
-  - `PreviewModal` supports `Participant Data` / `Sample Data` and `Placeholders` views.
-  - `ExportModal` renders an isolated 1:1 offscreen artboard (suppressing editor validation badges and awaiting `document.fonts.ready` + `<img>` decode) to export single PDFs, single 2× PNGs, or bulk PDF/PNG `.zip` archives (`Current`, `Selected Participants`, `All Participants`) with progress, remaining count, and cancellation.
+- **Local-First & Private**: Parse `.csv`, `.xlsx`, and `.xls` rosters directly in the browser using `papaparse` and `xlsx` (SheetJS), and persist projects locally in `localStorage` and IndexedDB (`certimi_storage_v1`).
+- **Zero-AI, Deterministic Pipeline**: No LLM APIs, no external tracking, and predictable placeholder evaluation, formatting, and ID generation.
+- **Built for Batch Runs**: Design once on an exact pixel artboard (`A4`, `Letter`, or custom `200–2400 px`), preview any participant live, and export single PDFs/PNGs or bulk `.zip` archives.
 
 ---
 
-## Data Persistence & Storage Behavior
+## Tech Stack
 
-- **`localStorage` Keys**:
-  - `certimi.projects.v1` — Saved project list and snapshots.
-  - `certimi.settings.v1` — User preferences from `/settings`.
-  - `certimi.ui_session.v1.<draftKey>` — Lightweight UI/viewport session state (`selectedIds`, `selectedRecordIndex`, `zoom`, `canvasScroll`, `activeTool`, `showGrid`, `snapToGrid`, `rightTab`, panel drawer states).
-  - `certimi.draft.v1.<draftKey>` — Fallback storage key when IndexedDB is unavailable.
-- **IndexedDB (`certimi_storage_v1`, store `project_payloads`)**:
-  - Stores debounced full editor drafts (`certimi.draft.v1.<draftKey>`).
-  - Automatically offloads heavy project payloads (`projectId`) when `localStorage` quota is exceeded, stripping `dataset.rows` and base64 `data:` image `src` values from the `localStorage` snapshot while retaining `idConfig`, `activeIdColumn`, and `detectedOriginalIdColumn`.
-- **Session Isolation & Cleanup**:
-  - Auto-save is gated by `settings.autoSaveDrafts !== false` and `draftHydratedRef`.
-  - Saving a new `/editor` or `/editor?template=...` project writes the draft under `project:<projectId>`, clears the temporary `active-workspace` / `template:<id>` draft, and updates the URL to `/editor?project=<id>`.
-  - Deleting a project in `/projects` removes it from `certimi.projects.v1`, clears `project:<id>` drafts and UI session state, and deletes its `project_payloads` entry in IndexedDB.
-- **Known Limitations**:
-  - Excel worksheet switching relies on an in-memory `workbookBufferRef`; multi-sheet workbooks must be re-uploaded to switch sheets after a page reload.
-  - External image URLs without permissive CORS headers may fail canvas serialization in `html-to-image`.
+- **Framework**: Next.js `16.5.1` (App Router, Turbopack), React `19.3.1`
+- **Styling & Typography**: Tailwind CSS `4.3.3` (`@tailwindcss/turbopack`), `Poppins` (`400`–`700`) and `Geist_Mono` via `next/font/google`, `lucide-react`
+- **Data & Export**: `papaparse`, `xlsx`, `html-to-image` (2× PNG), `jspdf` (PDF), `jszip` (`.zip`)
 
 ---
 
-## Getting Started, Testing & Linting
+## Installation & Local Setup
 
 ```bash
-# Install dependencies
+# 1. Install dependencies
 npm install
 
-# Start the development server
+# 2. Start the development server
 npm run dev
-
-# Run unit tests (Node built-in test runner)
-npm test
-
-# Run ESLint
-npm run lint
-
-# Build for production
-npm run build
-
-# Start production server (after build)
-npm run start
 ```
 
-- **Unit Tests (`npm test`)**: Runs `node --import ./tests/register-loader.mjs --test tests/*.test.mjs` covering `mappingEngine.js`, `valueFormatter.js`, `certificateIdGenerator.js`, `exportCertificates.js`, and `participantData.js`.
-- **Build Note**: `next build` fetches `Poppins` and `Geist_Mono` from `fonts.googleapis.com` via `next/font/google`, which requires network access at build time.
+Open [http://localhost:3000](http://localhost:3000) in your browser.
+
+### Available Scripts
+
+| Command | Description |
+| :--- | :--- |
+| `npm run dev` | Start the Next.js development server. |
+| `npm run build` | Create an optimized production build (requires network access for Google Fonts). |
+| `npm run start` | Serve the production build locally. |
+| `npm test` | Run the native Node unit test suite (`tests/*.test.mjs`). |
+| `npm run lint` | Run ESLint (`eslint-config-next/core-web-vitals`). |
 
 ---
 
-## License & Version
+## Usage Examples
 
-- **Version**: `0.1.0`
-- **License**: [MIT License](LICENSE)
+### 1. Design or Customize a Template (`/templates` & `/editor`)
+1. Open `/templates` to pick from 10 built-in templates across **Academic**, **Workshop**, **Course Completion**, **Achievement**, and **Appreciation** (in both **Landscape** `842×595` and **Portrait** `595×842`), or open `/editor` for a blank workspace.
+2. Add or customize text, dynamic placeholders (`{{full_name}}`, `{{course_name}}`, `{{event_name}}`, `{{organization}}`, `{{date}}`, `{{certificate_id}}`, `{{signature}}`), shapes, or uploaded `PNG`/`JPG`/`WebP`/`SVG` images (up to `8 MB`).
+3. Use the left **Properties** inspector for typography, fill/border/shadow, alignment, and canvas dimensions, and the right **Layers** tab to reorder, lock, hide, or rename elements.
+
+### 2. Import Participant Data & Map Placeholders (`Data` tab in `/editor`)
+1. Drop or browse a `.csv`, `.xlsx`, or `.xls` file (up to `15 MB`) in the **Data** tab.
+2. CerTimi auto-suggests mappings for template `{{placeholders}}` (including combining `First Name` + `Last Name` into `{{full_name}}`).
+3. Click **Edit** on any placeholder to configure:
+   - **Mapping type**: Single Column, Combine Columns, Fixed Text, or Safe Operation (`concat`, `coalesce`, `initials`, `first_word`).
+   - **Formatting**: Trim whitespace, `Title`/`UPPER`/`lower` case, date formats (supporting Excel serial dates, `YYYY-MM-DD`, `DD/MM/YYYY`, `MM/DD/YYYY`), number formats (`integer`, `decimal2`, `percent`), prefix/suffix, and fallback values.
+4. Use the **Live Certificate Preview** navigator or click any row in **Records Preview** to inspect how individual recipients render.
+
+### 3. Generate Certificate IDs & Export (`/editor`)
+1. Expand **Certificate ID Generator** in the **Data** tab to choose `Sequential IDs`, `Random Unique IDs`, `UUID (v4)`, or `Manual (From Uploaded Column)`.
+2. Customize `Prefix`, `Separator`, `Start Number` (including `0`), `Digits`, `Include Year`, or a `Custom Format` (such as `{PREFIX}-{YEAR}-{NUM}`), and review duplicate/empty/invalid-format alerts.
+3. Click **Export** in the top toolbar:
+   - Choose **PDF Document** or **PNG Image** (2× raster).
+   - Select **Current Participant**, **Selected Participants (N)** (checked rows in the Data table), or **All Participants (N)**.
+   - Download a single file directly or a bulk `.zip` archive with live progress and cancellation support.
+
+---
+
+## Routes & Persistence
+
+- **`/` (Dashboard)**: Workspace overview, project/certificate counts, and recent projects.
+- **`/templates`**: Category, orientation, and search filtering across built-in templates.
+- **`/editor`**: Canvas editor, data mapper, ID generator, preview, and export.
+- **`/projects`**: Manage, reopen, or delete saved projects.
+- **`/settings`**: Configure default organization name, date format, `autoSaveDrafts`, alignment grid, placeholder badges, compact inspector, and default orientation/paper size.
+
+Project metadata and preferences are stored in `localStorage` (`certimi.projects.v1`, `certimi.settings.v1`, `certimi.ui_session.v1.<draftKey>`), while full editor drafts and large datasets/images offload to IndexedDB (`certimi_storage_v1` / `project_payloads`).
+
+---
+
+## Community & License
+
+- [Contributing Guide](CONTRIBUTING.md)
+- [Code of Conduct](CODE_OF_CONDUCT.md)
+- [MIT License](LICENSE)
