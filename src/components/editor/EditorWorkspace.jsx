@@ -32,7 +32,18 @@ import CertificateCanvas from "./CertificateCanvas";
 import ComponentsPanel from "./ComponentsPanel";
 import LayersPanel from "./LayersPanel";
 import DataPanel from "./DataPanel";
+import AiDesignAssistantPanel from "./AiDesignAssistantPanel";
+import PanelResizeHandle from "./PanelResizeHandle";
 import { ExportModal, PreviewModal } from "./EditorModals";
+import { applyAiBackgroundToElements } from "@/lib/ai/imageProcessing";
+
+const PANEL_WIDTHS_STORAGE_KEY = "certimi.panel_widths.v1";
+const DEFAULT_PANEL_WIDTHS = { left: 288, right: 320, ai: 400 };
+const PANEL_WIDTH_BOUNDS = {
+  left: { min: 220, max: 440 },
+  right: { min: 240, max: 520 },
+  ai: { min: 300, max: 600 },
+};
 
 function resolvePresetFromDimensions(dims, orientation) {
   for (const preset of Object.values(CANVAS_PRESETS)) {
@@ -195,6 +206,20 @@ export default function EditorWorkspace({
   const [justSaved, setJustSaved] = useState(false);
   const [previewOpen, setPreviewOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
+  const [aiAssistantOpen, setAiAssistantOpen] = useState(false);
+  const [aiBackupState, setAiBackupState] = useState(null);
+  const [panelWidths, setPanelWidths] = useState(DEFAULT_PANEL_WIDTHS);
+
+  const persistPanelWidths = useCallback((nextWidths) => {
+    try {
+      window.localStorage.setItem(
+        PANEL_WIDTHS_STORAGE_KEY,
+        JSON.stringify(nextWidths)
+      );
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
 
   const [leftPanelOpen, setLeftPanelOpen] = useState(false);
   const [rightPanelOpen, setRightPanelOpen] = useState(false);
@@ -235,6 +260,30 @@ export default function EditorWorkspace({
 
       const draft = await loadEditorDraft(draftKey);
       const uiSession = loadUiSessionState(draftKey);
+
+      if (!cancelled) {
+        try {
+          const rawWidths = window.localStorage.getItem(PANEL_WIDTHS_STORAGE_KEY);
+          if (rawWidths) {
+            const parsed = JSON.parse(rawWidths);
+            if (parsed && typeof parsed === "object") {
+              const clampWidth = (val, bounds, fallback) => {
+                const n = Number(val);
+                return Number.isFinite(n)
+                  ? Math.max(bounds.min, Math.min(bounds.max, Math.round(n)))
+                  : fallback;
+              };
+              setPanelWidths({
+                left: clampWidth(parsed.left, PANEL_WIDTH_BOUNDS.left, DEFAULT_PANEL_WIDTHS.left),
+                right: clampWidth(parsed.right, PANEL_WIDTH_BOUNDS.right, DEFAULT_PANEL_WIDTHS.right),
+                ai: clampWidth(parsed.ai, PANEL_WIDTH_BOUNDS.ai, DEFAULT_PANEL_WIDTHS.ai),
+              });
+            }
+          }
+        } catch {
+          // Ignore storage errors
+        }
+      }
 
       if (!cancelled && draft && typeof draft === "object") {
         if (typeof draft.projectId === "string" && draft.projectId.trim()) {
@@ -1241,6 +1290,8 @@ export default function EditorWorkspace({
           setRightPanelOpen((v) => !v);
           setLeftPanelOpen(false);
         }}
+        aiAssistantOpen={aiAssistantOpen}
+        onToggleAiAssistant={() => setAiAssistantOpen((v) => !v)}
       />
 
       {/* Three-panel Workspace */}
@@ -1248,7 +1299,8 @@ export default function EditorWorkspace({
         {/* LEFT PANEL — Properties Inspector (Desktop) */}
         <aside
           aria-label="Properties Inspector"
-          className="hidden lg:flex lg:w-72 lg:flex-col border-r border-[#262626] bg-[#141414] shrink-0"
+          style={{ "--left-panel-width": `${panelWidths.left}px` }}
+          className="hidden lg:flex lg:w-[var(--left-panel-width)] lg:flex-col border-r border-[#262626] bg-[#141414] shrink-0"
         >
           <div className="flex h-10 items-center justify-between border-b border-[#262626] bg-[#111111] px-4">
             <h2 className="text-xs font-semibold uppercase tracking-wider text-[#A3A3A3]">
@@ -1289,6 +1341,19 @@ export default function EditorWorkspace({
             )}
           </div>
         </aside>
+
+        <PanelResizeHandle
+          side="left"
+          value={panelWidths.left}
+          min={PANEL_WIDTH_BOUNDS.left.min}
+          max={PANEL_WIDTH_BOUNDS.left.max}
+          defaultValue={DEFAULT_PANEL_WIDTHS.left}
+          label="Resize Properties panel"
+          onChange={(w) => setPanelWidths((prev) => ({ ...prev, left: w }))}
+          onCommit={(w) =>
+            persistPanelWidths({ ...panelWidths, left: w })
+          }
+        />
 
         {/* LEFT PANEL DRAWER (Mobile / Tablet) */}
         {leftPanelOpen && (
@@ -1394,10 +1459,24 @@ export default function EditorWorkspace({
           />
         )}
 
+        <PanelResizeHandle
+          side="right"
+          value={panelWidths.right}
+          min={PANEL_WIDTH_BOUNDS.right.min}
+          max={PANEL_WIDTH_BOUNDS.right.max}
+          defaultValue={DEFAULT_PANEL_WIDTHS.right}
+          label="Resize Data, Components and Layers panel"
+          onChange={(w) => setPanelWidths((prev) => ({ ...prev, right: w }))}
+          onCommit={(w) =>
+            persistPanelWidths({ ...panelWidths, right: w })
+          }
+        />
+
         {/* RIGHT PANEL — Data, Components & Layers (Desktop) */}
         <aside
           aria-label="Data, Components and Layers"
-          className="hidden lg:flex lg:w-80 lg:flex-col border-l border-[#262626] bg-[#141414] shrink-0"
+          style={{ "--right-panel-width": `${panelWidths.right}px` }}
+          className="hidden lg:flex lg:w-[var(--right-panel-width)] lg:flex-col border-l border-[#262626] bg-[#141414] shrink-0"
         >
           <div className="flex h-10 items-center justify-between border-b border-[#262626] bg-[#111111] px-3">
             <div className="flex w-full items-center gap-1 rounded-md bg-[#1A1A1A] p-0.5">
@@ -1476,6 +1555,74 @@ export default function EditorWorkspace({
               </div>
             </aside>
           </div>
+        )}
+
+        {/* AI DESIGN ASSISTANT PANEL */}
+        {aiAssistantOpen && isWorkspaceReady && (
+          <>
+            <PanelResizeHandle
+              side="right"
+              value={panelWidths.ai}
+              min={PANEL_WIDTH_BOUNDS.ai.min}
+              max={PANEL_WIDTH_BOUNDS.ai.max}
+              defaultValue={DEFAULT_PANEL_WIDTHS.ai}
+              label="Resize AI Design Assistant panel"
+              onChange={(w) => setPanelWidths((prev) => ({ ...prev, ai: w }))}
+              onCommit={(w) =>
+                persistPanelWidths({ ...panelWidths, ai: w })
+              }
+            />
+            <div className="fixed inset-0 top-14 z-40 flex justify-end lg:static lg:inset-auto lg:z-20">
+              <div
+                className="flex-1 bg-black/60 lg:hidden"
+                onClick={() => setAiAssistantOpen(false)}
+                aria-hidden="true"
+              />
+              <AiDesignAssistantPanel
+                open={aiAssistantOpen}
+                width={panelWidths.ai}
+                onClose={() => setAiAssistantOpen(false)}
+              elements={elements}
+              canvasDimensions={canvasDimensions}
+              canvasBackground={canvasBackground}
+              activeRecord={activeRecord}
+              columnMappings={columnMappings}
+              headers={dataset?.headers || []}
+              hasAppliedAiDesign={Boolean(aiBackupState) || elements.some((el) => el.isAiGenerated)}
+              onApplyDesign={(payload) => {
+                if (!aiBackupState) {
+                  setAiBackupState({
+                    elements: structuredClone(elements),
+                    canvasBackground,
+                  });
+                }
+                if (payload?.kind === "structured" && Array.isArray(payload.elements)) {
+                  if (payload.canvasBackground) {
+                    setCanvasBackground(payload.canvasBackground);
+                  }
+                  commitElements(payload.elements);
+                } else if (payload?.imageDataUrl) {
+                  const next = applyAiBackgroundToElements(
+                    elements,
+                    payload.imageDataUrl,
+                    canvasDimensions
+                  );
+                  commitElements(next);
+                }
+              }}
+              onDiscardApplied={() => {
+                if (aiBackupState) {
+                  setCanvasBackground(aiBackupState.canvasBackground);
+                  commitElements(aiBackupState.elements);
+                  setAiBackupState(null);
+                } else {
+                  const next = elements.filter((el) => !el.isAiGenerated);
+                  commitElements(next);
+                }
+              }}
+            />
+            </div>
+          </>
         )}
       </div>
 
