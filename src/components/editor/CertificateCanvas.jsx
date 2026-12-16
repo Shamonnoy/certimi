@@ -119,6 +119,32 @@ export default function CertificateCanvas({
     };
   }, []);
 
+  const handleZoomKeyDown = (e) => {
+    if (
+      e.defaultPrevented ||
+      !(e.ctrlKey || e.metaKey) ||
+      e.altKey ||
+      editingId ||
+      e.target?.isContentEditable ||
+      e.target?.closest?.('input, textarea, select, [role="textbox"]')
+    ) {
+      return;
+    }
+
+    const action =
+      e.key === "=" || e.key === "+"
+        ? onZoomIn
+        : e.key === "-"
+          ? onZoomOut
+          : e.key === "0"
+            ? onFitToScreen
+            : null;
+    if (action) {
+      e.preventDefault();
+      action();
+    }
+  };
+
   const isPanMode = activeTool === "pan" || spacePressed;
   const dims = canvasDimensions || { width: 842, height: 595 };
 
@@ -452,7 +478,10 @@ export default function CertificateCanvas({
   return (
     <section
       aria-label="Certificate Canvas Workspace"
-      className="relative flex flex-1 flex-col min-w-0 overflow-hidden editor-workspace-grid"
+      aria-keyshortcuts="Control+= Meta+= Control+- Meta+- Control+0 Meta+0"
+      tabIndex={0}
+      onKeyDown={handleZoomKeyDown}
+      className="relative flex flex-1 flex-col min-w-0 overflow-hidden editor-workspace-grid focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-indigo-400"
     >
       {/* Top Canvas Sub-bar */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#262626] bg-[#111111]/95 px-3 py-2">
