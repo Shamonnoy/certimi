@@ -1,0 +1,20 @@
+name: Welcome First-Time Contributors
+
+on:
+  pull_request_target:
+    types: [opened]
+
+permissions:
+  pull-requests: write
+
+jobs:
+  welcome:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Greet first-time PR contributor
+        uses: actions/first-interaction@v1
+        with:
+          repo-token: ${{ secrets.GITHUB_TOKEN }}
+          pr-message: |
+            Thanks for opening your first pull request to CerTimi!
+            Please make sure `npm test` and `npm run lint` pass and review `CONTRIBUTING.md` if you haven't already. A maintainer will take a look shortly.
