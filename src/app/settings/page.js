@@ -274,12 +274,12 @@ export default function SettingsPage() {
                     Source Repository
                   </p>
                   <a
-                    href="https://github.com/certimi/certimi"
+                    href="https://github.com/shamonnoy/certimi"
                     target="_blank"
                     rel="noreferrer"
                     className="mt-0.5 inline-flex items-center gap-1 text-[11px] font-medium text-[#818CF8] hover:underline"
                   >
-                    <span>github.com/certimi/certimi</span>
+                    <span>github.com/shamonnoy/certimi</span>
                     <ExternalLink className="h-3 w-3" aria-hidden="true" />
                   </a>
                 </div>
