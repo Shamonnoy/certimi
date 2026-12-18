@@ -1,4 +1,5 @@
 import { FolderKanban, Award } from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
 
 export default function StatsCards({
   totalProjects = 0,
@@ -27,21 +28,22 @@ export default function StatsCards({
       {stats.map((stat) => {
         const Icon = stat.icon;
         return (
-          <div
-            key={stat.label}
-            className="flex items-start justify-between rounded-xl border border-[#262626] bg-[#111111] px-5 py-4"
-          >
-            <div>
-              <p className="text-xs font-medium text-[#A3A3A3]">{stat.label}</p>
-              <p className="mt-1.5 text-2xl font-semibold tracking-tight text-[#FAFAFA] tabular-nums">
-                {stat.value}
-              </p>
-              <p className="mt-1 text-xs text-[#737373]">{stat.hint}</p>
-            </div>
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#262626] bg-[#1A1A1A] text-[#A3A3A3]">
-              <Icon className="h-4.5 w-4.5" strokeWidth={1.85} aria-hidden="true" />
-            </div>
-          </div>
+          <Card key={stat.label}>
+            <CardContent className="flex items-start justify-between px-5 py-4">
+              <div>
+                <p className="text-xs font-medium text-muted-foreground">
+                  {stat.label}
+                </p>
+                <p className="mt-1.5 text-2xl font-semibold tracking-tight text-foreground tabular-nums">
+                  {stat.value}
+                </p>
+                <p className="mt-1 text-xs text-[#737373]">{stat.hint}</p>
+              </div>
+              <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-secondary text-muted-foreground">
+                <Icon className="h-4.5 w-4.5" strokeWidth={1.85} aria-hidden="true" />
+              </div>
+            </CardContent>
+          </Card>
         );
       })}
     </section>

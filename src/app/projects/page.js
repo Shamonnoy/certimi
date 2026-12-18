@@ -6,12 +6,23 @@ import {
   Calendar,
   FolderKanban,
   FolderOpen,
+  MoreVertical,
   Plus,
   Search,
   Trash2,
 } from "lucide-react";
+import { toast } from "sonner";
 import AppLayout from "@/components/layout/AppLayout";
-import Button from "@/components/ui/Button";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Input } from "@/components/ui/input";
 import EmptyState from "@/components/ui/EmptyState";
 import CertificatePreview from "@/components/templates/CertificatePreview";
 import { CERTIFICATE_TEMPLATES } from "@/lib/mockData";
@@ -41,10 +52,10 @@ export default function ProjectsPage() {
     >
       <div className="space-y-6">
         {/* Search & Summary bar */}
-        <div className="flex flex-col gap-3 rounded-xl border border-[#262626] bg-[#111111] p-4 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-xs font-medium text-[#A3A3A3] tabular-nums">
+        <Card className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-xs font-medium text-muted-foreground tabular-nums">
             Showing{" "}
-            <span className="font-semibold text-[#FAFAFA]">
+            <span className="font-semibold text-foreground">
               {filteredProjects.length}
             </span>{" "}
             of {projects.length} saved{" "}
@@ -56,16 +67,16 @@ export default function ProjectsPage() {
               className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#737373]"
               aria-hidden="true"
             />
-            <input
+            <Input
               type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Filter projects..."
               aria-label="Filter projects"
-              className="h-8 w-full sm:w-64 rounded-lg border border-[#262626] bg-[#0A0A0A] pl-8 pr-3 text-xs text-[#FAFAFA] placeholder:text-[#737373] focus:border-[#4F46E5] focus:outline-none"
+              className="h-8 w-full sm:w-64 rounded-lg pl-8 pr-3 text-xs"
             />
           </div>
-        </div>
+        </Card>
 
         {/* Listing or Empty State */}
         {projects.length === 0 ? (
@@ -74,7 +85,7 @@ export default function ProjectsPage() {
             title="No saved projects"
             description="Your saved certificate projects will appear here. Start a new design in the editor or load sample projects to explore."
             action={
-              <Button href="/editor" size="md">
+              <Button size="lg" render={<Link href="/editor" />}>
                 <Plus className="h-4 w-4" aria-hidden="true" />
                 <span>Create New Certificate</span>
               </Button>
@@ -82,7 +93,7 @@ export default function ProjectsPage() {
             secondaryAction={
               <Button
                 variant="secondary"
-                size="md"
+                size="lg"
                 onClick={restoreSampleProjects}
               >
                 Restore Sample Projects
@@ -107,13 +118,13 @@ export default function ProjectsPage() {
         ) : (
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {filteredProjects.map((project) => (
-              <article
+              <Card
                 key={project.id}
-                className="flex flex-col rounded-xl border border-[#262626] bg-[#111111] p-3.5 transition-colors hover:border-[#3F3F46]"
+                className="flex flex-col p-3.5 transition-colors hover:border-[#3F3F46]"
               >
                 <Link
                   href={`/editor?project=${encodeURIComponent(project.id)}`}
-                  className="block rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5]"
+                  className="block rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <CertificatePreview
                     templateId={project.templateId}
@@ -126,10 +137,10 @@ export default function ProjectsPage() {
 
                 <div className="mt-3.5 flex flex-1 flex-col justify-between gap-3 px-0.5">
                   <div>
-                    <h2 className="truncate text-sm font-semibold text-[#FAFAFA]">
+                    <h2 className="truncate text-sm font-semibold text-foreground">
                       {project.name}
                     </h2>
-                    <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#A3A3A3]">
+                    <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
                       <span className="inline-flex items-center gap-1 tabular-nums">
                         <Calendar className="h-3.5 w-3.5 text-[#737373]" aria-hidden="true" />
                         {project.lastModified}
@@ -140,28 +151,51 @@ export default function ProjectsPage() {
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2 pt-2 border-t border-[#262626]">
+                  <div className="flex items-center gap-2 pt-2 border-t border-border">
                     <Button
-                      href={`/editor?project=${encodeURIComponent(project.id)}`}
                       variant="secondary"
                       size="sm"
-                      className="flex-1 hover:border-[#4F46E5] hover:text-[#FAFAFA]"
+                      className="flex-1 hover:border-primary hover:text-foreground"
+                      render={<Link href={`/editor?project=${encodeURIComponent(project.id)}`} />}
                     >
                       <FolderOpen className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Open Project</span>
                     </Button>
-                    <Button
-                      variant="danger"
-                      size="icon"
-                      onClick={() => deleteProject(project.id)}
-                      aria-label={`Delete ${project.name}`}
-                      title={`Delete ${project.name}`}
-                    >
-                      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    </Button>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger
+                        render={
+                          <Button
+                            variant="secondary"
+                            size="icon"
+                            aria-label={`Actions for ${project.name}`}
+                          />
+                        }
+                      >
+                        <MoreVertical className="h-3.5 w-3.5" aria-hidden="true" />
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem
+                          render={<Link href={`/editor?project=${encodeURIComponent(project.id)}`} />}
+                        >
+                          <FolderOpen className="h-3.5 w-3.5" />
+                          <span>Open in Editor</span>
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem
+                          variant="destructive"
+                          onClick={() => {
+                            deleteProject(project.id);
+                            toast.success(`Deleted "${project.name}"`);
+                          }}
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                          <span>Delete Project</span>
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
                   </div>
                 </div>
-              </article>
+              </Card>
             ))}
           </div>
         )}

@@ -10,7 +10,13 @@ import {
   Trash2,
   X,
 } from "lucide-react";
-import Button from "@/components/ui/Button";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import {
   createEmptyMapping,
   evaluateMapping,
@@ -107,13 +113,16 @@ export default function MappingEditorModal({
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="mapping-editor-title"
+    <Dialog
+      open={open}
+      onOpenChange={(nextOpen) => {
+        if (!nextOpen) onClose();
+      }}
     >
-      <div className="flex max-h-[90vh] w-full max-w-lg flex-col rounded-xl border border-[#262626] bg-[#141414] shadow-2xl overflow-hidden">
+      <DialogContent
+        showCloseButton={false}
+        className="flex max-h-[90vh] w-full max-w-lg sm:max-w-lg flex-col gap-0 overflow-hidden border-[#262626] bg-[#141414] p-0 shadow-2xl"
+      >
         {/* Header */}
         <div className="flex items-center justify-between border-b border-[#262626] bg-[#111111] px-5 py-3.5">
           <div className="flex items-center gap-2 min-w-0">
@@ -121,24 +130,23 @@ export default function MappingEditorModal({
               className="h-4 w-4 text-[#818CF8] shrink-0"
               aria-hidden="true"
             />
-            <h2
-              id="mapping-editor-title"
-              className="truncate text-sm font-semibold text-[#FAFAFA]"
-            >
+            <DialogTitle className="truncate text-sm font-semibold text-[#FAFAFA]">
               Configure Mapping:{" "}
               <span className="font-mono text-[#818CF8]">
                 {`{{${placeholderKey}}}`}
               </span>
-            </h2>
+            </DialogTitle>
           </div>
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="icon-sm"
             onClick={onClose}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-md text-[#A3A3A3] hover:bg-[#1A1A1A] hover:text-[#FAFAFA] cursor-pointer"
+            className="text-[#A3A3A3] hover:bg-[#1A1A1A] hover:text-[#FAFAFA]"
             aria-label="Close mapping editor"
           >
             <X className="h-4 w-4" />
-          </button>
+          </Button>
         </div>
 
         {/* Body */}
@@ -509,9 +517,9 @@ export default function MappingEditorModal({
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-between border-t border-[#262626] bg-[#111111] px-5 py-3">
+        <DialogFooter className="flex-row items-center justify-between sm:justify-between border-t border-[#262626] bg-[#111111] px-5 py-3 mx-0 mb-0 rounded-none">
           <Button
-            variant="danger"
+            variant="destructive"
             size="sm"
             onClick={() => {
               onClear(placeholderKey);
@@ -524,13 +532,13 @@ export default function MappingEditorModal({
             <Button variant="secondary" size="sm" onClick={onClose}>
               Cancel
             </Button>
-            <Button variant="primary" size="sm" onClick={handleApply}>
+            <Button variant="default" size="sm" onClick={handleApply}>
               <Check className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Save Mapping</span>
             </Button>
           </div>
-        </div>
-      </div>
-    </div>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }

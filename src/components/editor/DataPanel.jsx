@@ -26,6 +26,16 @@ import {
   suggestColumnMappings,
   validateParticipantRecords,
 } from "@/lib/participantData";
+import { Input } from "@/components/ui/input";
+import { Checkbox } from "@/components/ui/checkbox";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import {
   createEmptyMapping,
   evaluateMapping,
@@ -888,10 +898,10 @@ export default function DataPanel({
 
         <div className="relative">
           <Search
-            className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#737373]"
+            className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#737373] z-10"
             aria-hidden="true"
           />
-          <input
+          <Input
             type="search"
             value={searchQuery}
             onChange={(e) => {
@@ -900,7 +910,7 @@ export default function DataPanel({
             }}
             placeholder="Search participants..."
             aria-label="Search participant records"
-            className="h-7 w-full rounded-md border border-[#262626] bg-[#111111] pl-8 pr-2.5 text-xs text-[#FAFAFA] placeholder:text-[#737373] focus:border-[#4F46E5] focus:outline-none"
+            className="h-7 w-full border-[#262626] bg-[#111111] pl-8 pr-2.5 text-xs text-[#FAFAFA] placeholder:text-[#737373]"
           />
         </div>
 
@@ -913,12 +923,11 @@ export default function DataPanel({
 
           return (
             <div className="overflow-x-auto rounded-lg border border-[#262626] bg-[#111111]">
-              <table className="w-full text-left border-collapse text-[11px]">
-                <thead>
-                  <tr className="border-b border-[#262626] bg-[#1A1A1A] text-[#A3A3A3]">
-                    <th className="px-1.5 py-1.5 w-6">
-                      <input
-                        type="checkbox"
+              <Table className="text-[11px]">
+                <TableHeader>
+                  <TableRow className="border-b border-[#262626] bg-[#1A1A1A] text-[#A3A3A3] hover:bg-[#1A1A1A]">
+                    <TableHead className="px-1.5 py-1.5 w-6 h-auto">
+                      <Checkbox
                         aria-label="Select all visible rows"
                         checked={
                           pageRows.length > 0 &&
@@ -926,8 +935,8 @@ export default function DataPanel({
                             selectedRowIndices.includes(p.originalIndex)
                           )
                         }
-                        onChange={(e) => {
-                          if (e.target.checked) {
+                        onCheckedChange={(checked) => {
+                          if (checked) {
                             setSelectedRowIndices((prev) =>
                               Array.from(
                                 new Set([
@@ -945,22 +954,23 @@ export default function DataPanel({
                             );
                           }
                         }}
-                        className="accent-[#4F46E5] cursor-pointer"
                       />
-                    </th>
-                    <th className="px-1.5 py-1.5 font-medium w-8">#</th>
+                    </TableHead>
+                    <TableHead className="px-1.5 py-1.5 font-medium w-8 h-auto text-[#A3A3A3]">
+                      #
+                    </TableHead>
                     {visibleHeaders.map((h) => (
-                      <th
+                      <TableHead
                         key={h}
-                        className="px-2 py-1.5 font-medium truncate max-w-[90px]"
+                        className="px-2 py-1.5 font-medium truncate max-w-[90px] h-auto text-[#A3A3A3]"
                         title={h}
                       >
                         {h}
-                      </th>
+                      </TableHead>
                     ))}
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#262626]">
+                  </TableRow>
+                </TableHeader>
+                <TableBody className="divide-y divide-[#262626]">
                   {pageRows.map(({ row, originalIndex }) => {
                     const isSelected = originalIndex === safeRecordIdx;
                     const isChecked = selectedRowIndices.includes(originalIndex);
@@ -975,25 +985,24 @@ export default function DataPanel({
                       idValidation?.invalidFormatIndices.has(originalIndex);
 
                     return (
-                      <tr
+                      <TableRow
                         key={originalIndex}
                         onClick={() => onSelectRecordIndex(originalIndex)}
-                        className={`cursor-pointer transition-colors ${
+                        className={`cursor-pointer border-b-0 transition-colors ${
                           isSelected
-                            ? "bg-[#4F46E5]/15 text-[#FAFAFA]"
+                            ? "bg-[#4F46E5]/15 text-[#FAFAFA] hover:bg-[#4F46E5]/20"
                             : "text-[#E5E5E5] hover:bg-[#1A1A1A]"
                         }`}
                       >
-                        <td
+                        <TableCell
                           className="px-1.5 py-1.5"
                           onClick={(e) => e.stopPropagation()}
                         >
-                          <input
-                            type="checkbox"
+                          <Checkbox
                             checked={isChecked}
                             aria-label={`Select row ${originalIndex + 1}`}
-                            onChange={(e) => {
-                              if (e.target.checked) {
+                            onCheckedChange={(checked) => {
+                              if (checked) {
                                 setSelectedRowIndices((prev) =>
                                   Array.from(new Set([...prev, originalIndex]))
                                 );
@@ -1003,10 +1012,9 @@ export default function DataPanel({
                                 );
                               }
                             }}
-                            className="accent-[#4F46E5] cursor-pointer"
                           />
-                        </td>
-                        <td className="px-1.5 py-1.5 font-mono text-[10px] text-[#737373] whitespace-nowrap">
+                        </TableCell>
+                        <TableCell className="px-1.5 py-1.5 font-mono text-[10px] text-[#737373] whitespace-nowrap">
                           {originalIndex + 1}
                           {(isInvalid || isIdEmpty || isIdBadFormat) && (
                             <span
@@ -1020,12 +1028,12 @@ export default function DataPanel({
                               title="Duplicate certificate ID"
                             />
                           )}
-                        </td>
+                        </TableCell>
                         {visibleHeaders.map((header) => {
                           const val = row[header] ?? "";
                           const isIdCell = header === activeIdColumn;
                           return (
-                            <td key={header} className="px-1.5 py-1 max-w-[110px]">
+                            <TableCell key={header} className="px-1.5 py-1 max-w-[110px]">
                               <input
                                 type="text"
                                 value={val}
@@ -1046,14 +1054,14 @@ export default function DataPanel({
                                   isIdCell ? "font-mono text-[#A5B4FC]" : ""
                                 }`}
                               />
-                            </td>
+                            </TableCell>
                           );
                         })}
-                      </tr>
+                      </TableRow>
                     );
                   })}
-                </tbody>
-              </table>
+                </TableBody>
+              </Table>
             </div>
           );
         })()}

@@ -19,7 +19,27 @@ import {
   snapValue,
 } from "@/lib/canvasGeometry";
 import { CertificateElementContent } from "@/components/templates/CertificatePreview";
-import Tooltip from "@/components/ui/Tooltip";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+
+function CanvasTooltip({ label, shortcut, children }) {
+  return (
+    <Tooltip>
+      <TooltipTrigger render={children} />
+      <TooltipContent side="bottom">
+        <span>{label}</span>
+        {shortcut && (
+          <kbd className="rounded bg-border px-1 py-0.2 font-mono text-[10px] text-muted-foreground">
+            {shortcut}
+          </kbd>
+        )}
+      </TooltipContent>
+    </Tooltip>
+  );
+}
 
 const RESIZE_HANDLES = [
   { id: "nw", cursor: "nwse-resize", posClass: "-left-1.5 -top-1.5" },
@@ -503,7 +523,7 @@ export default function CertificateCanvas({
           </select>
 
           <div className="flex items-center rounded-md border border-[#262626] bg-[#141414] p-0.5">
-            <Tooltip label="Select Tool">
+            <CanvasTooltip label="Select Tool">
               <button
                 type="button"
                 onClick={() => onSetTool("select")}
@@ -516,8 +536,8 @@ export default function CertificateCanvas({
               >
                 <MousePointer2 className="h-3.5 w-3.5" />
               </button>
-            </Tooltip>
-            <Tooltip label="Pan Workspace" shortcut="Space+Drag">
+            </CanvasTooltip>
+            <CanvasTooltip label="Pan Workspace" shortcut="Space+Drag">
               <button
                 type="button"
                 onClick={() => onSetTool(activeTool === "pan" ? "select" : "pan")}
@@ -530,12 +550,12 @@ export default function CertificateCanvas({
               >
                 <Hand className="h-3.5 w-3.5" />
               </button>
-            </Tooltip>
+            </CanvasTooltip>
           </div>
         </div>
 
         <div className="flex items-center gap-1.5">
-          <Tooltip label={showGrid ? "Hide Grid" : "Show Alignment Grid"}>
+          <CanvasTooltip label={showGrid ? "Hide Grid" : "Show Alignment Grid"}>
             <button
               type="button"
               onClick={onToggleGrid}
@@ -549,9 +569,9 @@ export default function CertificateCanvas({
               <Grid3x3 className="h-3.5 w-3.5" aria-hidden="true" />
               <span className="hidden sm:inline">Grid</span>
             </button>
-          </Tooltip>
+          </CanvasTooltip>
 
-          <Tooltip label={snapToGrid ? "Disable Snap to Grid" : "Snap to Grid (12px)"}>
+          <CanvasTooltip label={snapToGrid ? "Disable Snap to Grid" : "Snap to Grid (12px)"}>
             <button
               type="button"
               onClick={onToggleSnap}
@@ -565,10 +585,10 @@ export default function CertificateCanvas({
               <Magnet className="h-3.5 w-3.5" aria-hidden="true" />
               <span className="hidden sm:inline">Snap</span>
             </button>
-          </Tooltip>
+          </CanvasTooltip>
 
           <div className="flex items-center rounded-md border border-[#262626] bg-[#141414]">
-            <Tooltip label="Zoom Out">
+            <CanvasTooltip label="Zoom Out">
               <button
                 type="button"
                 onClick={onZoomOut}
@@ -577,8 +597,8 @@ export default function CertificateCanvas({
               >
                 <ZoomOut className="h-3.5 w-3.5" />
               </button>
-            </Tooltip>
-            <Tooltip label="Actual Size (100%)">
+            </CanvasTooltip>
+            <CanvasTooltip label="Actual Size (100%)">
               <button
                 type="button"
                 onClick={onZoomActual}
@@ -587,8 +607,8 @@ export default function CertificateCanvas({
               >
                 {Math.round(zoom * 100)}%
               </button>
-            </Tooltip>
-            <Tooltip label="Zoom In">
+            </CanvasTooltip>
+            <CanvasTooltip label="Zoom In">
               <button
                 type="button"
                 onClick={onZoomIn}
@@ -597,10 +617,10 @@ export default function CertificateCanvas({
               >
                 <ZoomIn className="h-3.5 w-3.5" />
               </button>
-            </Tooltip>
+            </CanvasTooltip>
           </div>
 
-          <Tooltip label="Fit Canvas to Screen">
+          <CanvasTooltip label="Fit Canvas to Screen">
             <button
               type="button"
               onClick={onFitToScreen}
@@ -610,7 +630,7 @@ export default function CertificateCanvas({
               <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
               <span className="hidden sm:inline">Fit</span>
             </button>
-          </Tooltip>
+          </CanvasTooltip>
         </div>
       </div>
 

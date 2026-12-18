@@ -8,7 +8,8 @@ import {
   LayoutTemplate,
   Plus,
 } from "lucide-react";
-import Button from "@/components/ui/Button";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import EmptyState from "@/components/ui/EmptyState";
 import CertificatePreview from "@/components/templates/CertificatePreview";
 
@@ -47,22 +48,22 @@ export default function RecentProjects({
           title="No certificate projects yet"
           description="Create your first certificate design from scratch or choose a ready-to-use layout from the template gallery."
           action={
-            <Button href="/editor" size="md">
+            <Button size="lg" render={<Link href="/editor" />}>
               <Plus className="h-4 w-4" aria-hidden="true" />
               <span>Create New Certificate</span>
             </Button>
           }
           secondaryAction={
             <div className="flex items-center gap-2">
-              <Button href="/templates" variant="secondary" size="md">
-                <LayoutTemplate className="h-4 w-4 text-[#9CA3AF]" aria-hidden="true" />
+              <Button variant="secondary" size="lg" render={<Link href="/templates" />}>
+                <LayoutTemplate className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
                 <span>Browse Templates</span>
               </Button>
               {onRestoreSamples && (
                 <Button
                   type="button"
                   variant="ghost"
-                  size="md"
+                  size="lg"
                   onClick={onRestoreSamples}
                 >
                   Load sample projects
@@ -74,9 +75,9 @@ export default function RecentProjects({
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {projects.slice(0, 3).map((project) => (
-            <article
+            <Card
               key={project.id}
-              className="group flex flex-col rounded-xl border border-[#262626] bg-[#111111] p-3.5 transition-colors hover:border-[#3F3F46]"
+              className="group flex flex-col p-3.5 transition-colors hover:border-[#3F3F46]"
             >
               <Link
                 href={`/editor?project=${encodeURIComponent(project.id)}`}
@@ -116,7 +117,7 @@ export default function RecentProjects({
                   <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </Link>
               </div>
-            </article>
+            </Card>
           ))}
         </div>
       )}

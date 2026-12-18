@@ -19,7 +19,7 @@ import {
   Wand2,
   X,
 } from "lucide-react";
-import Button from "@/components/ui/Button";
+import { Button } from "@/components/ui/button";
 import { CertificateElementContent } from "@/components/templates/CertificatePreview";
 import {
   AI_PROMPT_SUGGESTIONS,
@@ -687,7 +687,7 @@ export default function AiDesignAssistantPanel({
           {/* Generate Button + Status */}
           <div className="space-y-2">
             <Button
-              variant="primary"
+              variant="default"
               size="md"
               className="w-full justify-center"
               disabled={isGenerating || prompt.trim().length < 3}
@@ -860,7 +860,7 @@ export default function AiDesignAssistantPanel({
               {/* Action Buttons */}
               <div className="grid grid-cols-2 gap-2 pt-1">
                 <Button
-                  variant="primary"
+                  variant="default"
                   size="sm"
                   className="col-span-2 justify-center"
                   onClick={handleApply}

@@ -22,6 +22,9 @@ import {
   Unlock,
 } from "lucide-react";
 
+import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+
 function getLayerIcon(type) {
   switch (type) {
     case "placeholder":
@@ -81,9 +84,12 @@ export default function LayersPanel({
         <h2 className="text-xs font-semibold uppercase tracking-wider text-[#A3A3A3]">
           Layers
         </h2>
-        <span className="rounded bg-[#1A1A1A] border border-[#262626] px-1.5 py-0.5 text-[11px] font-medium text-[#A3A3A3] tabular-nums">
+        <Badge
+          variant="outline"
+          className="h-5 rounded bg-[#1A1A1A] border-[#262626] px-1.5 text-[11px] font-medium text-[#A3A3A3] tabular-nums"
+        >
           {elements.length}
-        </span>
+        </Badge>
       </div>
 
       {reversed.length === 0 ? (
@@ -130,7 +136,7 @@ export default function LayersPanel({
 
                     <div className="min-w-0 flex-1">
                       {isRenaming ? (
-                        <input
+                        <Input
                           autoFocus
                           type="text"
                           value={draftName}
@@ -142,7 +148,7 @@ export default function LayersPanel({
                             if (e.key === "Escape") setRenamingId(null);
                           }}
                           onClick={(e) => e.stopPropagation()}
-                          className="h-5 w-full rounded border border-[#4F46E5] bg-[#111111] px-1 text-xs text-[#FAFAFA] focus:outline-none"
+                          className="h-5 w-full rounded border-[#4F46E5] bg-[#111111] px-1 py-0 text-xs text-[#FAFAFA]"
                         />
                       ) : (
                         <>

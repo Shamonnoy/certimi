@@ -1,7 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { Menu, Plus } from "lucide-react";
-import Button from "@/components/ui/Button";
+import { Button } from "@/components/ui/button";
 import Logo from "@/components/ui/Logo";
 
 export default function Header({
@@ -13,14 +14,15 @@ export default function Header({
   return (
     <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-[#262626] bg-[#111111] px-4 sm:px-6 lg:px-8">
       <div className="flex items-center gap-3 min-w-0">
-        <button
-          type="button"
+        <Button
+          variant="outline"
+          size="icon-lg"
           onClick={onOpenMenu}
-          className="inline-flex lg:hidden h-9 w-9 items-center justify-center rounded-lg border border-[#262626] bg-[#141414] text-[#A3A3A3] hover:bg-[#1A1A1A] hover:text-[#FAFAFA]"
+          className="lg:hidden"
           aria-label="Open navigation menu"
         >
           <Menu className="h-4 w-4" />
-        </button>
+        </Button>
 
         <div className="lg:hidden">
           <Logo href="/" compact />
@@ -44,7 +46,7 @@ export default function Header({
         {action !== undefined ? (
           action
         ) : (
-          <Button href="/editor" size="md">
+          <Button size="lg" render={<Link href="/editor" />}>
             <Plus className="h-4 w-4" aria-hidden="true" />
             <span className="hidden sm:inline">Create New Certificate</span>
             <span className="sm:hidden">New</span>

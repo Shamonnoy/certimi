@@ -24,9 +24,37 @@ import {
   ZoomOut,
 } from "lucide-react";
 import Logo from "@/components/ui/Logo";
-import Button from "@/components/ui/Button";
-import Tooltip from "@/components/ui/Tooltip";
+import { Button, buttonVariants } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Input } from "@/components/ui/input";
+import { Separator } from "@/components/ui/separator";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { readImageFileSafely } from "@/lib/canvasGeometry";
+
+function ActionTooltip({ label, shortcut, position = "bottom", children }) {
+  return (
+    <Tooltip>
+      <TooltipTrigger render={children} />
+      <TooltipContent side={position}>
+        <span>{label}</span>
+        {shortcut && (
+          <kbd className="rounded bg-border px-1 py-0.2 font-mono text-[10px] text-muted-foreground">
+            {shortcut}
+          </kbd>
+        )}
+      </TooltipContent>
+    </Tooltip>
+  );
+}
 
 const QUICK_SHAPES = [
   { key: "shape_rect", label: "Rectangle" },
@@ -68,33 +96,8 @@ export default function EditorToolbar({
   aiAssistantOpen = false,
   onToggleAiAssistant,
 }) {
-  const [shapeMenuOpen, setShapeMenuOpen] = useState(false);
   const [uploadError, setUploadError] = useState(null);
   const imageInputRef = useRef(null);
-  const shapeMenuContainerRef = useRef(null);
-
-  useEffect(() => {
-    if (!shapeMenuOpen) return;
-    const onPointerDown = (e) => {
-      if (
-        shapeMenuContainerRef.current &&
-        !shapeMenuContainerRef.current.contains(e.target)
-      ) {
-        setShapeMenuOpen(false);
-      }
-    };
-    const onKeyDown = (e) => {
-      if (e.key === "Escape") {
-        setShapeMenuOpen(false);
-      }
-    };
-    window.addEventListener("pointerdown", onPointerDown);
-    window.addEventListener("keydown", onKeyDown);
-    return () => {
-      window.removeEventListener("pointerdown", onPointerDown);
-      window.removeEventListener("keydown", onKeyDown);
-    };
-  }, [shapeMenuOpen]);
 
   useEffect(() => {
     if (!uploadError) return;
@@ -127,32 +130,32 @@ export default function EditorToolbar({
 
       {/* Left: Back, Logo, Project Name */}
       <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-        <Tooltip label="Back to Dashboard" position="bottom">
+        <ActionTooltip label="Back to Dashboard" position="bottom">
           <Link
             href="/"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[#262626] bg-[#141414] text-[#A3A3A3] hover:bg-[#1A1A1A] hover:text-[#FAFAFA] transition-colors"
+            className={buttonVariants({ variant: "outline", size: "icon" })}
             aria-label="Back to Dashboard"
           >
             <ArrowLeft className="h-4 w-4" />
           </Link>
-        </Tooltip>
+        </ActionTooltip>
 
         <div className="hidden sm:block">
           <Logo href="/" compact />
         </div>
 
-        <div className="h-5 w-px bg-[#262626] hidden sm:block" aria-hidden="true" />
+        <Separator orientation="vertical" className="h-5 hidden sm:block" />
 
         <div className="min-w-0 flex items-center gap-2">
           <label htmlFor="editor-project-name" className="sr-only">
             Project name
           </label>
-          <input
+          <Input
             id="editor-project-name"
             type="text"
             value={projectName}
             onChange={(e) => onProjectNameChange(e.target.value)}
-            className="h-8 w-32 sm:w-44 md:w-56 truncate rounded-md border border-transparent bg-transparent px-2 text-sm font-semibold text-[#FAFAFA] hover:border-[#262626] focus:border-[#4F46E5] focus:bg-[#141414] focus:outline-none"
+            className="h-8 w-32 sm:w-44 md:w-56 truncate border-transparent bg-transparent px-2 text-sm font-semibold hover:border-border focus-visible:border-ring focus-visible:bg-card"
             placeholder="Untitled Certificate"
           />
         </div>
@@ -161,202 +164,188 @@ export default function EditorToolbar({
       {/* Center: Tools, History & Zoom */}
       <div className="hidden md:flex items-center gap-1.5">
         {/* Creation & Selection Tools */}
-        <div
-          ref={shapeMenuContainerRef}
-          className="relative flex items-center rounded-lg border border-[#262626] bg-[#141414] p-0.5"
-        >
-          <Tooltip label="Select Tool">
+        <div className="relative flex items-center rounded-lg border border-border bg-card p-0.5">
+          <ActionTooltip label="Select Tool">
             <button
               type="button"
               onClick={() => onSetTool("select")}
               className={`inline-flex h-7 w-7 items-center justify-center rounded-md cursor-pointer ${
                 activeTool === "select"
-                  ? "bg-[#1A1A1A] text-[#818CF8]"
-                  : "text-[#A3A3A3] hover:bg-[#1A1A1A] hover:text-[#FAFAFA]"
+                  ? "bg-secondary text-[#818CF8]"
+                  : "text-muted-foreground hover:bg-secondary hover:text-foreground"
               }`}
               aria-label="Select tool"
             >
               <MousePointer2 className="h-3.5 w-3.5" />
             </button>
-          </Tooltip>
-          <Tooltip label="Add Text">
+          </ActionTooltip>
+          <ActionTooltip label="Add Text">
             <button
               type="button"
               onClick={onAddQuickText}
-              className="inline-flex h-7 w-7 items-center justify-center rounded-md text-[#A3A3A3] hover:bg-[#1A1A1A] hover:text-[#FAFAFA] cursor-pointer"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground hover:bg-secondary hover:text-foreground cursor-pointer"
               aria-label="Add text element"
             >
               <Type className="h-3.5 w-3.5" />
             </button>
-          </Tooltip>
-          <Tooltip label="Upload Image">
+          </ActionTooltip>
+          <ActionTooltip label="Upload Image">
             <button
               type="button"
               onClick={() => imageInputRef.current?.click()}
-              className="inline-flex h-7 w-7 items-center justify-center rounded-md text-[#A3A3A3] hover:bg-[#1A1A1A] hover:text-[#FAFAFA] cursor-pointer"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground hover:bg-secondary hover:text-foreground cursor-pointer"
               aria-label="Upload image"
             >
               <ImageIcon className="h-3.5 w-3.5" />
             </button>
-          </Tooltip>
-          <Tooltip label="Insert Shape">
-            <button
-              type="button"
-              onClick={() => setShapeMenuOpen((v) => !v)}
-              className={`inline-flex h-7 w-7 items-center justify-center rounded-md cursor-pointer ${
-                shapeMenuOpen
-                  ? "bg-[#1A1A1A] text-[#818CF8]"
-                  : "text-[#A3A3A3] hover:bg-[#1A1A1A] hover:text-[#FAFAFA]"
-              }`}
-              aria-label="Insert shape"
-              aria-expanded={shapeMenuOpen}
-            >
-              <Shapes className="h-3.5 w-3.5" />
-            </button>
-          </Tooltip>
-
-          {shapeMenuOpen && (
-            <div
-              className="absolute left-0 top-full mt-1.5 z-40 w-44 rounded-lg border border-[#262626] bg-[#141414] p-1 shadow-xl"
-              onMouseLeave={() => setShapeMenuOpen(false)}
-            >
+          </ActionTooltip>
+          <DropdownMenu>
+            <ActionTooltip label="Insert Shape">
+              <DropdownMenuTrigger
+                render={
+                  <button
+                    type="button"
+                    className="inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground hover:bg-secondary hover:text-foreground cursor-pointer"
+                    aria-label="Insert shape"
+                  />
+                }
+              >
+                <Shapes className="h-3.5 w-3.5" />
+              </DropdownMenuTrigger>
+            </ActionTooltip>
+            <DropdownMenuContent align="start" className="w-44">
               {QUICK_SHAPES.map((shape) => (
-                <button
+                <DropdownMenuItem
                   key={shape.key}
-                  type="button"
-                  onClick={() => {
-                    onAddQuickShape(shape.key);
-                    setShapeMenuOpen(false);
-                  }}
-                  className="flex w-full items-center rounded-md px-2.5 py-1.5 text-left text-xs text-[#E5E5E5] hover:bg-[#1A1A1A] hover:text-[#818CF8] cursor-pointer"
+                  onClick={() => onAddQuickShape(shape.key)}
                 >
                   {shape.label}
-                </button>
+                </DropdownMenuItem>
               ))}
-            </div>
-          )}
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
 
         {/* History */}
-        <div className="flex items-center rounded-lg border border-[#262626] bg-[#141414] p-0.5">
-          <Tooltip label="Undo" shortcut="Ctrl+Z">
+        <div className="flex items-center rounded-lg border border-border bg-card p-0.5">
+          <ActionTooltip label="Undo" shortcut="Ctrl+Z">
             <button
               type="button"
               onClick={onUndo}
               disabled={!canUndo}
-              className="inline-flex h-7 w-7 items-center justify-center rounded-md text-[#A3A3A3] hover:bg-[#1A1A1A] hover:text-[#FAFAFA] disabled:opacity-35 disabled:pointer-events-none cursor-pointer"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground hover:bg-secondary hover:text-foreground disabled:opacity-35 disabled:pointer-events-none cursor-pointer"
               aria-label="Undo"
             >
               <Undo2 className="h-3.5 w-3.5" />
             </button>
-          </Tooltip>
-          <Tooltip label="Redo" shortcut="Ctrl+Y">
+          </ActionTooltip>
+          <ActionTooltip label="Redo" shortcut="Ctrl+Y">
             <button
               type="button"
               onClick={onRedo}
               disabled={!canRedo}
-              className="inline-flex h-7 w-7 items-center justify-center rounded-md text-[#A3A3A3] hover:bg-[#1A1A1A] hover:text-[#FAFAFA] disabled:opacity-35 disabled:pointer-events-none cursor-pointer"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground hover:bg-secondary hover:text-foreground disabled:opacity-35 disabled:pointer-events-none cursor-pointer"
               aria-label="Redo"
             >
               <Redo2 className="h-3.5 w-3.5" />
             </button>
-          </Tooltip>
+          </ActionTooltip>
         </div>
 
         {/* Zoom & Grid */}
-        <div className="hidden xl:flex items-center rounded-lg border border-[#262626] bg-[#141414] p-0.5">
-          <Tooltip label="Zoom Out">
+        <div className="hidden xl:flex items-center rounded-lg border border-border bg-card p-0.5">
+          <ActionTooltip label="Zoom Out">
             <button
               type="button"
               onClick={onZoomOut}
-              className="inline-flex h-7 w-7 items-center justify-center rounded-md text-[#A3A3A3] hover:bg-[#1A1A1A] hover:text-[#FAFAFA] cursor-pointer"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground hover:bg-secondary hover:text-foreground cursor-pointer"
               aria-label="Zoom out"
             >
               <ZoomOut className="h-3.5 w-3.5" />
             </button>
-          </Tooltip>
-          <Tooltip label="Fit to Screen">
+          </ActionTooltip>
+          <ActionTooltip label="Fit to Screen">
             <button
               type="button"
               onClick={onFitToScreen}
-              className="h-7 px-2 text-xs font-medium text-[#A3A3A3] hover:bg-[#1A1A1A] hover:text-[#FAFAFA] rounded-md tabular-nums cursor-pointer"
+              className="h-7 px-2 text-xs font-medium text-muted-foreground hover:bg-secondary hover:text-foreground rounded-md tabular-nums cursor-pointer"
             >
               {Math.round(zoom * 100)}%
             </button>
-          </Tooltip>
-          <Tooltip label="Zoom In">
+          </ActionTooltip>
+          <ActionTooltip label="Zoom In">
             <button
               type="button"
               onClick={onZoomIn}
-              className="inline-flex h-7 w-7 items-center justify-center rounded-md text-[#A3A3A3] hover:bg-[#1A1A1A] hover:text-[#FAFAFA] cursor-pointer"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground hover:bg-secondary hover:text-foreground cursor-pointer"
               aria-label="Zoom in"
             >
               <ZoomIn className="h-3.5 w-3.5" />
             </button>
-          </Tooltip>
-          <Tooltip label="Toggle Grid">
+          </ActionTooltip>
+          <ActionTooltip label="Toggle Grid">
             <button
               type="button"
               onClick={onToggleGrid}
               className={`inline-flex h-7 w-7 items-center justify-center rounded-md cursor-pointer ${
                 showGrid
-                  ? "bg-[#4F46E5]/15 text-[#818CF8]"
-                  : "text-[#A3A3A3] hover:bg-[#1A1A1A] hover:text-[#FAFAFA]"
+                  ? "bg-primary/15 text-[#818CF8]"
+                  : "text-muted-foreground hover:bg-secondary hover:text-foreground"
               }`}
               aria-label="Toggle grid"
             >
               <Grid3x3 className="h-3.5 w-3.5" />
             </button>
-          </Tooltip>
-          <Tooltip label="Fit to Screen">
+          </ActionTooltip>
+          <ActionTooltip label="Fit to Screen">
             <button
               type="button"
               onClick={onFitToScreen}
-              className="inline-flex h-7 w-7 items-center justify-center rounded-md text-[#A3A3A3] hover:bg-[#1A1A1A] hover:text-[#FAFAFA] cursor-pointer"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground hover:bg-secondary hover:text-foreground cursor-pointer"
               aria-label="Fit to screen"
             >
               <Maximize2 className="h-3.5 w-3.5" />
             </button>
-          </Tooltip>
+          </ActionTooltip>
         </div>
       </div>
 
       {/* Right: Panel toggles (mobile/tablet) + Preview, Save, Export */}
       <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
         <div className="flex items-center gap-1 lg:hidden">
-          <Tooltip label="Toggle Properties Panel">
+          <ActionTooltip label="Toggle Properties Panel">
             <button
               type="button"
               onClick={onToggleLeftPanel}
               className={`inline-flex h-8 w-8 items-center justify-center rounded-md border text-xs cursor-pointer ${
                 leftPanelOpen
-                  ? "border-[#4F46E5] bg-[#4F46E5]/15 text-[#818CF8]"
-                  : "border-[#262626] bg-[#141414] text-[#A3A3A3] hover:text-[#FAFAFA]"
+                  ? "border-primary bg-primary/15 text-[#818CF8]"
+                  : "border-border bg-card text-muted-foreground hover:text-foreground"
               }`}
               aria-label="Toggle Properties panel"
             >
               <PanelLeft className="h-4 w-4" />
             </button>
-          </Tooltip>
-          <Tooltip label="Toggle Data, Components & Layers">
+          </ActionTooltip>
+          <ActionTooltip label="Toggle Data, Components & Layers">
             <button
               type="button"
               onClick={onToggleRightPanel}
               className={`inline-flex h-8 w-8 items-center justify-center rounded-md border text-xs cursor-pointer ${
                 rightPanelOpen
-                  ? "border-[#4F46E5] bg-[#4F46E5]/15 text-[#818CF8]"
-                  : "border-[#262626] bg-[#141414] text-[#A3A3A3] hover:text-[#FAFAFA]"
+                  ? "border-primary bg-primary/15 text-[#818CF8]"
+                  : "border-border bg-card text-muted-foreground hover:text-foreground"
               }`}
               aria-label="Toggle Data, Components and Layers panel"
             >
               <PanelRight className="h-4 w-4" />
             </button>
-          </Tooltip>
+          </ActionTooltip>
         </div>
 
-        <Tooltip label="AI Design Assistant">
+        <ActionTooltip label="AI Design Assistant">
           <Button
-            variant={aiAssistantOpen ? "primary" : "secondary"}
+            variant={aiAssistantOpen ? "default" : "secondary"}
             size="sm"
             onClick={onToggleAiAssistant}
             aria-label="AI Design Assistant"
@@ -375,21 +364,21 @@ export default function EditorToolbar({
             />
             <span className="hidden sm:inline">AI Design Assistant</span>
           </Button>
-        </Tooltip>
+        </ActionTooltip>
 
-        <Tooltip label="Preview Certificate">
+        <ActionTooltip label="Preview Certificate">
           <Button
             variant="secondary"
             size="sm"
             onClick={onOpenPreview}
             aria-label="Preview Certificate"
           >
-            <Eye className="h-3.5 w-3.5 text-[#A3A3A3]" aria-hidden="true" />
+            <Eye className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
             <span className="hidden sm:inline">Preview</span>
           </Button>
-        </Tooltip>
+        </ActionTooltip>
 
-        <Tooltip label="Save Project" shortcut="Ctrl+S">
+        <ActionTooltip label="Save Project" shortcut="Ctrl+S">
           <Button
             variant="secondary"
             size="sm"
@@ -399,30 +388,30 @@ export default function EditorToolbar({
             {justSaved ? (
               <Check className="h-3.5 w-3.5 text-[#818CF8]" aria-hidden="true" />
             ) : (
-              <Save className="h-3.5 w-3.5 text-[#A3A3A3]" aria-hidden="true" />
+              <Save className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
             )}
             <span className="hidden sm:inline">
               {justSaved ? "Saved" : "Save"}
             </span>
           </Button>
-        </Tooltip>
+        </ActionTooltip>
 
         {onResetWorkspace && (
-          <Tooltip label="Start Fresh / Reset Draft">
+          <ActionTooltip label="Start Fresh / Reset Draft">
             <Button
               variant="secondary"
               size="icon-sm"
               onClick={onResetWorkspace}
               aria-label="Start fresh project"
             >
-              <RotateCcw className="h-3.5 w-3.5 text-[#A3A3A3]" aria-hidden="true" />
+              <RotateCcw className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
             </Button>
-          </Tooltip>
+          </ActionTooltip>
         )}
 
-        <Tooltip label="Export Options">
+        <ActionTooltip label="Export Options">
           <Button
-            variant="primary"
+            variant="default"
             size="sm"
             onClick={onOpenExport}
             aria-label="Export Certificate"
@@ -430,7 +419,7 @@ export default function EditorToolbar({
             <Download className="h-3.5 w-3.5" aria-hidden="true" />
             <span className="hidden sm:inline">Export</span>
           </Button>
-        </Tooltip>
+        </ActionTooltip>
       </div>
 
       {uploadError && (

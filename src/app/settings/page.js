@@ -1,69 +1,65 @@
 "use client";
 
-import { useState } from "react";
 import {
   Award,
-  Check,
   Code2,
   ExternalLink,
   RotateCcw,
   ShieldCheck,
 } from "lucide-react";
+import { toast } from "sonner";
 import AppLayout from "@/components/layout/AppLayout";
-import Button from "@/components/ui/Button";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/components/ui/Card";
+} from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Separator } from "@/components/ui/separator";
+import { Switch } from "@/components/ui/switch";
 import { useSettingsStore } from "@/lib/projectsStore";
 
 function ToggleSwitch({ id, checked, onChange, label, description }) {
   return (
     <div className="flex items-start justify-between gap-4 py-2.5">
       <div>
-        <label
+        <Label
           htmlFor={id}
-          className="text-sm font-medium text-[#FAFAFA] cursor-pointer"
+          className="text-sm font-medium text-foreground cursor-pointer"
         >
           {label}
-        </label>
+        </Label>
         {description && (
-          <p className="mt-0.5 text-xs text-[#A3A3A3]">{description}</p>
+          <p className="mt-0.5 text-xs text-muted-foreground">{description}</p>
         )}
       </div>
-      <button
+      <Switch
         id={id}
-        type="button"
-        role="switch"
-        aria-checked={checked}
-        onClick={() => onChange(!checked)}
-        className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full border transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5] ${
-          checked
-            ? "bg-[#4F46E5] border-[#4F46E5]"
-            : "bg-[#1A1A1A] border-[#262626]"
-        }`}
-      >
-        <span
-          className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform ${
-            checked ? "translate-x-4.5" : "translate-x-0.5"
-          }`}
-        />
-      </button>
+        checked={checked}
+        onCheckedChange={onChange}
+      />
     </div>
   );
 }
 
 export default function SettingsPage() {
   const { settings, updateSettings, resetSettings } = useSettingsStore();
-  const [savedNotice, setSavedNotice] = useState(false);
 
   const handleUpdate = (patch) => {
     updateSettings(patch);
-    setSavedNotice(true);
-    window.setTimeout(() => setSavedNotice(false), 1800);
+    toast.success("Settings saved");
   };
 
   return (
@@ -71,26 +67,17 @@ export default function SettingsPage() {
       title="Settings"
       subtitle="Manage application preferences, default canvas dimensions, and project information"
       headerAction={
-        <div className="flex items-center gap-2">
-          {savedNotice && (
-            <span className="inline-flex items-center gap-1 rounded-md bg-[#4F46E5]/15 px-2.5 py-1 text-xs font-medium text-[#818CF8]">
-              <Check className="h-3.5 w-3.5" aria-hidden="true" />
-              Saved
-            </span>
-          )}
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={() => {
-              resetSettings();
-              setSavedNotice(true);
-              window.setTimeout(() => setSavedNotice(false), 1800);
-            }}
-          >
-            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Reset Defaults</span>
-          </Button>
-        </div>
+        <Button
+          variant="secondary"
+          size="sm"
+          onClick={() => {
+            resetSettings();
+            toast.success("Settings reset to defaults");
+          }}
+        >
+          <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>Reset Defaults</span>
+        </Button>
       }
     >
       <div className="max-w-3xl space-y-6">
@@ -104,56 +91,48 @@ export default function SettingsPage() {
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div>
-                <label
-                  htmlFor="org-name"
-                  className="block text-xs font-medium text-[#A3A3A3]"
-                >
-                  Default Organization Name
-                </label>
-                <input
+              <div className="space-y-1.5">
+                <Label htmlFor="org-name">Default Organization Name</Label>
+                <Input
                   id="org-name"
                   type="text"
                   value={settings.organizationName}
                   onChange={(e) =>
                     handleUpdate({ organizationName: e.target.value })
                   }
-                  className="mt-1.5 h-9 w-full rounded-lg border border-[#262626] bg-[#0A0A0A] px-3 text-sm text-[#FAFAFA] focus:border-[#4F46E5] focus:outline-none"
+                  className="h-9 text-sm"
                 />
               </div>
 
-              <div>
-                <label
-                  htmlFor="date-format"
-                  className="block text-xs font-medium text-[#A3A3A3]"
-                >
-                  Default Date Format
-                </label>
-                <select
-                  id="date-format"
+              <div className="space-y-1.5">
+                <Label htmlFor="date-format">Default Date Format</Label>
+                <Select
                   value={settings.defaultDateFormat}
-                  onChange={(e) =>
-                    handleUpdate({ defaultDateFormat: e.target.value })
+                  onValueChange={(val) =>
+                    handleUpdate({ defaultDateFormat: val })
                   }
-                  className="mt-1.5 h-9 w-full rounded-lg border border-[#262626] bg-[#0A0A0A] px-3 text-sm text-[#FAFAFA] focus:border-[#4F46E5] focus:outline-none"
                 >
-                  <option value="MMMM D, YYYY">December 9, 2026</option>
-                  <option value="YYYY-MM-DD">2026-12-09 (ISO)</option>
-                  <option value="DD/MM/YYYY">09/12/2026</option>
-                  <option value="MMM D, YYYY">Dec 9, 2026</option>
-                </select>
+                  <SelectTrigger id="date-format" className="h-9 w-full text-sm">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="MMMM D, YYYY">December 9, 2026</SelectItem>
+                    <SelectItem value="YYYY-MM-DD">2026-12-09 (ISO)</SelectItem>
+                    <SelectItem value="DD/MM/YYYY">09/12/2026</SelectItem>
+                    <SelectItem value="MMM D, YYYY">Dec 9, 2026</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
             </div>
 
-            <div className="border-t border-[#262626] pt-2">
-              <ToggleSwitch
-                id="auto-save-toggle"
-                checked={settings.autoSaveDrafts}
-                onChange={(val) => handleUpdate({ autoSaveDrafts: val })}
-                label="Keep local workspace drafts"
-                description="Store recent editor preferences and project metadata locally in your browser."
-              />
-            </div>
+            <Separator />
+            <ToggleSwitch
+              id="auto-save-toggle"
+              checked={settings.autoSaveDrafts}
+              onChange={(val) => handleUpdate({ autoSaveDrafts: val })}
+              label="Keep local workspace drafts"
+              description="Store recent editor preferences and project metadata locally in your browser."
+            />
           </CardContent>
         </Card>
 
@@ -200,44 +179,40 @@ export default function SettingsPage() {
           </CardHeader>
           <CardContent>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div>
-                <label
-                  htmlFor="default-orientation"
-                  className="block text-xs font-medium text-[#A3A3A3]"
-                >
-                  Default Orientation
-                </label>
-                <select
-                  id="default-orientation"
+              <div className="space-y-1.5">
+                <Label htmlFor="default-orientation">Default Orientation</Label>
+                <Select
                   value={settings.defaultOrientation}
-                  onChange={(e) =>
-                    handleUpdate({ defaultOrientation: e.target.value })
+                  onValueChange={(val) =>
+                    handleUpdate({ defaultOrientation: val })
                   }
-                  className="mt-1.5 h-9 w-full rounded-lg border border-[#262626] bg-[#0A0A0A] px-3 text-sm text-[#FAFAFA] focus:border-[#4F46E5] focus:outline-none"
                 >
-                  <option value="landscape">Landscape (842 × 595 px)</option>
-                  <option value="portrait">Portrait (595 × 842 px)</option>
-                </select>
+                  <SelectTrigger id="default-orientation" className="h-9 w-full text-sm">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="landscape">Landscape (842 × 595 px)</SelectItem>
+                    <SelectItem value="portrait">Portrait (595 × 842 px)</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
 
-              <div>
-                <label
-                  htmlFor="default-paper"
-                  className="block text-xs font-medium text-[#A3A3A3]"
-                >
-                  Standard Paper Format
-                </label>
-                <select
-                  id="default-paper"
+              <div className="space-y-1.5">
+                <Label htmlFor="default-paper">Standard Paper Format</Label>
+                <Select
                   value={settings.defaultPaperSize}
-                  onChange={(e) =>
-                    handleUpdate({ defaultPaperSize: e.target.value })
+                  onValueChange={(val) =>
+                    handleUpdate({ defaultPaperSize: val })
                   }
-                  className="mt-1.5 h-9 w-full rounded-lg border border-[#262626] bg-[#0A0A0A] px-3 text-sm text-[#FAFAFA] focus:border-[#4F46E5] focus:outline-none"
                 >
-                  <option value="A4">A4 (297 × 210 mm)</option>
-                  <option value="Letter">US Letter (11 × 8.5 in)</option>
-                </select>
+                  <SelectTrigger id="default-paper" className="h-9 w-full text-sm">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="A4">A4 (297 × 210 mm)</SelectItem>
+                    <SelectItem value="Letter">US Letter (11 × 8.5 in)</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
             </div>
           </CardContent>
@@ -261,9 +236,9 @@ export default function SettingsPage() {
                   <p className="text-sm font-semibold text-[#FAFAFA]">
                     CerTimi
                   </p>
-                  <span className="rounded-md bg-[#1A1A1A] border border-[#262626] px-2 py-0.5 font-mono text-[11px] text-[#A3A3A3] tabular-nums">
+                  <Badge variant="secondary" className="font-mono tabular-nums">
                     v0.1.0
-                  </span>
+                  </Badge>
                 </div>
                 <p className="mt-1 text-xs text-[#A3A3A3] leading-relaxed">
                   Local certificate studio. Runs in your browser so participant

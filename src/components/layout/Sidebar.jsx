@@ -11,6 +11,8 @@ import {
   X,
 } from "lucide-react";
 import Logo from "@/components/ui/Logo";
+import { Button } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator";
 
 const NAV_ITEMS = [
   { label: "Dashboard", href: "/", icon: LayoutDashboard },
@@ -68,12 +70,13 @@ export default function Sidebar({ mobileOpen = false, onClose }) {
           <Logo href="/" showTagline />
         </div>
         <SidebarNav />
-        <div className="p-4 border-t border-[#262626]">
-          <div className="rounded-lg bg-[#141414] border border-[#262626] px-3 py-2.5">
-            <p className="text-xs font-medium text-[#FAFAFA]">
+        <div className="p-4">
+          <Separator className="mb-4" />
+          <div className="rounded-lg bg-popover border border-border px-3 py-2.5">
+            <p className="text-xs font-medium text-foreground">
               Local-first workspace
             </p>
-            <p className="mt-0.5 text-[11px] text-[#A3A3A3] leading-relaxed">
+            <p className="mt-0.5 text-[11px] text-muted-foreground leading-relaxed">
               Runs in your browser with local storage and IndexedDB.
             </p>
           </div>
@@ -91,14 +94,14 @@ export default function Sidebar({ mobileOpen = false, onClose }) {
           <aside className="fixed inset-y-0 left-0 flex w-64 flex-col bg-[#111111] border-r border-[#262626]">
             <div className="flex h-16 items-center justify-between px-4 border-b border-[#262626]">
               <Logo href="/" showTagline />
-              <button
-                type="button"
+              <Button
+                variant="ghost"
+                size="icon"
                 onClick={onClose}
-                className="inline-flex h-8 w-8 items-center justify-center rounded-md text-[#A3A3A3] hover:bg-[#1A1A1A] hover:text-[#FAFAFA]"
                 aria-label="Close navigation menu"
               >
                 <X className="h-4 w-4" />
-              </button>
+              </Button>
             </div>
             <SidebarNav onNavigate={onClose} />
           </aside>

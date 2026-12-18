@@ -13,7 +13,12 @@ import {
   Loader2,
   X,
 } from "lucide-react";
-import Button from "@/components/ui/Button";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { CertificateElementContent } from "@/components/templates/CertificatePreview";
 import { getUnresolvedPlaceholders } from "@/lib/mapping/participantPreview";
 import { validateCertificateIds } from "@/lib/certificateIdGenerator";
@@ -56,22 +61,22 @@ export function PreviewModal({
       : null;
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="preview-modal-title"
+    <Dialog
+      open={open}
+      onOpenChange={(nextOpen) => {
+        if (!nextOpen) onClose();
+      }}
     >
-      <div className="flex max-h-[90vh] w-full max-w-4xl flex-col rounded-xl border border-[#262626] bg-[#141414] shadow-2xl overflow-hidden">
+      <DialogContent
+        showCloseButton={false}
+        className="flex max-h-[90vh] w-full max-w-4xl sm:max-w-4xl flex-col gap-0 overflow-hidden border-[#262626] bg-[#141414] p-0 shadow-2xl"
+      >
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#262626] bg-[#111111] px-5 py-3.5">
           <div className="flex items-center gap-2">
             <Eye className="h-4 w-4 text-[#818CF8]" aria-hidden="true" />
-            <h2
-              id="preview-modal-title"
-              className="text-sm font-semibold text-[#FAFAFA]"
-            >
+            <DialogTitle className="text-sm font-semibold text-[#FAFAFA]">
               Preview — {projectName}
-            </h2>
+            </DialogTitle>
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
@@ -132,14 +137,16 @@ export function PreviewModal({
               </button>
             </div>
 
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="icon-sm"
               onClick={onClose}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-md text-[#A3A3A3] hover:bg-[#1A1A1A] hover:text-[#FAFAFA] cursor-pointer"
+              className="text-[#A3A3A3] hover:bg-[#1A1A1A] hover:text-[#FAFAFA]"
               aria-label="Close preview"
             >
               <X className="h-4 w-4" />
-            </button>
+            </Button>
           </div>
         </div>
 
@@ -190,8 +197,8 @@ export function PreviewModal({
             </div>
           </div>
         </div>
-      </div>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 }
 
@@ -406,12 +413,7 @@ export function ExportModal({
       : 0;
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="export-modal-title"
-    >
+    <>
       {/* Hidden offscreen export surface using exact CertificateElementContent */}
       <div
         aria-hidden="true"
@@ -461,27 +463,35 @@ export function ExportModal({
         </div>
       </div>
 
-      <div className="w-full max-w-md rounded-xl border border-[#262626] bg-[#141414] shadow-2xl overflow-hidden">
-        <div className="flex items-center justify-between border-b border-[#262626] bg-[#111111] px-5 py-3.5">
-          <div className="flex items-center gap-2">
-            <Download className="h-4 w-4 text-[#818CF8]" aria-hidden="true" />
-            <h2
-              id="export-modal-title"
-              className="text-sm font-semibold text-[#FAFAFA]"
+      <Dialog
+        open={open}
+        onOpenChange={(nextOpen) => {
+          if (!nextOpen && !isExporting) onClose();
+        }}
+      >
+        <DialogContent
+          showCloseButton={false}
+          className="w-full max-w-md sm:max-w-md gap-0 overflow-hidden border-[#262626] bg-[#141414] p-0 shadow-2xl"
+        >
+          <div className="flex items-center justify-between border-b border-[#262626] bg-[#111111] px-5 py-3.5">
+            <div className="flex items-center gap-2">
+              <Download className="h-4 w-4 text-[#818CF8]" aria-hidden="true" />
+              <DialogTitle className="text-sm font-semibold text-[#FAFAFA]">
+                Export Certificates
+              </DialogTitle>
+            </div>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              disabled={isExporting}
+              onClick={onClose}
+              className="text-[#A3A3A3] hover:bg-[#1A1A1A] hover:text-[#FAFAFA]"
+              aria-label="Close export dialog"
             >
-              Export Certificates
-            </h2>
+              <X className="h-4 w-4" />
+            </Button>
           </div>
-          <button
-            type="button"
-            disabled={isExporting}
-            onClick={onClose}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-md text-[#A3A3A3] hover:bg-[#1A1A1A] hover:text-[#FAFAFA] disabled:opacity-40 cursor-pointer"
-            aria-label="Close export dialog"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
 
         <div className="p-5 space-y-4">
           <div className="rounded-lg bg-[#1A1A1A] border border-[#262626] p-3 text-xs text-[#A3A3A3] space-y-1">
@@ -748,7 +758,7 @@ export function ExportModal({
           <div className="flex justify-end gap-2 pt-1">
             {isExporting ? (
               <Button
-                variant="danger"
+                variant="destructive"
                 size="sm"
                 onClick={() => {
                   cancelRef.current = true;
@@ -762,7 +772,7 @@ export function ExportModal({
                   Close
                 </Button>
                 <Button
-                  variant="primary"
+                  variant="default"
                   size="sm"
                   onClick={handleStartExport}
                 >
@@ -781,7 +791,8 @@ export function ExportModal({
             )}
           </div>
         </div>
-      </div>
-    </div>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }

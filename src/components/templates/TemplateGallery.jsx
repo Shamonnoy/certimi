@@ -5,7 +5,8 @@ import { LayoutTemplate, Search } from "lucide-react";
 import { CERTIFICATE_TEMPLATES } from "@/lib/mockData";
 import TemplateCard from "./TemplateCard";
 import EmptyState from "@/components/ui/EmptyState";
-import Button from "@/components/ui/Button";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 const ORIENTATION_OPTIONS = [
   { id: "all", label: "All Formats" },
@@ -105,13 +106,13 @@ export default function TemplateGallery() {
               className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#737373]"
               aria-hidden="true"
             />
-            <input
+            <Input
               type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search templates..."
               aria-label="Search templates"
-              className="h-8 w-full sm:w-52 rounded-lg border border-[#262626] bg-[#0A0A0A] pl-8 pr-3 text-xs text-[#FAFAFA] placeholder:text-[#737373] focus:border-[#4F46E5] focus:outline-none"
+              className="h-8 w-full sm:w-52 rounded-lg pl-8 pr-3 text-xs"
             />
           </div>
         </div>

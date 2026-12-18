@@ -9,6 +9,12 @@ import {
   RefreshCw,
   RotateCcw,
 } from "lucide-react";
+import { Checkbox } from "@/components/ui/checkbox";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible";
 import {
   DEFAULT_ID_CONFIG,
   previewCertificateIdSample,
@@ -44,12 +50,18 @@ export default function CertificateIdPanel({
       idValidation.invalidFormatCount > 0);
 
   return (
-    <div className="rounded-lg border border-[#262626] bg-[#1A1A1A] overflow-hidden">
-      <button
-        type="button"
-        onClick={() => setExpanded((v) => !v)}
-        className="flex w-full items-center justify-between px-3 py-2.5 text-left hover:bg-[#222222] transition-colors cursor-pointer"
-        aria-expanded={expanded}
+    <Collapsible
+      open={expanded}
+      onOpenChange={setExpanded}
+      className="rounded-lg border border-[#262626] bg-[#1A1A1A] overflow-hidden"
+    >
+      <CollapsibleTrigger
+        render={
+          <button
+            type="button"
+            className="flex w-full items-center justify-between px-3 py-2.5 text-left hover:bg-[#222222] transition-colors cursor-pointer"
+          />
+        }
       >
         <div className="flex items-center gap-2 min-w-0">
           <Fingerprint className="h-4 w-4 text-[#818CF8] shrink-0" />
@@ -69,10 +81,9 @@ export default function CertificateIdPanel({
         ) : (
           <ChevronRight className="h-3.5 w-3.5 text-[#737373]" />
         )}
-      </button>
+      </CollapsibleTrigger>
 
-      {expanded && (
-        <div className="border-t border-[#262626] p-3 space-y-3">
+      <CollapsibleContent className="border-t border-[#262626] p-3 space-y-3">
           {/* Existing column detection notice */}
           {detectedOriginalColumn && (
             <div className="rounded-md border border-[#4F46E5]/30 bg-[#4F46E5]/10 p-2 text-[11px] text-[#A5B4FC] flex items-center justify-between gap-2">
@@ -252,11 +263,11 @@ export default function CertificateIdPanel({
 
               <div className="grid grid-cols-2 gap-2 items-center">
                 <label className="inline-flex items-center gap-1.5 text-[11px] text-[#E5E5E5] cursor-pointer">
-                  <input
-                    type="checkbox"
+                  <Checkbox
                     checked={Boolean(cfg.includeYear)}
-                    onChange={(e) => update({ includeYear: e.target.checked })}
-                    className="accent-[#4F46E5]"
+                    onCheckedChange={(checked) =>
+                      update({ includeYear: Boolean(checked) })
+                    }
                   />
                   <span>Include Year</span>
                 </label>
@@ -376,8 +387,7 @@ export default function CertificateIdPanel({
               </button>
             </div>
           )}
-        </div>
-      )}
-    </div>
+      </CollapsibleContent>
+    </Collapsible>
   );
 }

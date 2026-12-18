@@ -30,27 +30,41 @@ import {
 } from "lucide-react";
 import { CANVAS_PRESETS, FONT_FAMILIES } from "@/lib/mockData";
 import { readImageFileSafely } from "@/lib/canvasGeometry";
+import { Checkbox } from "@/components/ui/checkbox";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Slider } from "@/components/ui/slider";
+import { Textarea } from "@/components/ui/textarea";
 
 function CollapsibleSection({ title, defaultOpen = true, children }) {
   const [open, setOpen] = useState(defaultOpen);
 
   return (
-    <section className="border-b border-[#262626]">
-      <button
-        type="button"
-        onClick={() => setOpen((prev) => !prev)}
-        className="flex w-full items-center justify-between px-4 py-2.5 text-left text-xs font-semibold uppercase tracking-wider text-[#A3A3A3] hover:bg-[#1A1A1A] cursor-pointer"
-        aria-expanded={open}
-      >
+    <Collapsible open={open} onOpenChange={setOpen} className="border-b border-border">
+      <CollapsibleTrigger className="flex w-full items-center justify-between px-4 py-2.5 text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground hover:bg-secondary cursor-pointer">
         <span>{title}</span>
         {open ? (
           <ChevronDown className="h-3.5 w-3.5 text-[#737373]" />
         ) : (
           <ChevronRight className="h-3.5 w-3.5 text-[#737373]" />
         )}
-      </button>
-      {open && <div className="px-4 pb-4 pt-1 space-y-3">{children}</div>}
-    </section>
+      </CollapsibleTrigger>
+      <CollapsibleContent className="px-4 pb-4 pt-1 space-y-3">
+        {children}
+      </CollapsibleContent>
+    </Collapsible>
   );
 }
 
@@ -80,7 +94,7 @@ function NumberField({
         {label}
       </span>
       <div className="relative flex items-center">
-        <input
+        <Input
           type="number"
           value={isFocused ? draft : formattedValue}
           min={min}
@@ -114,7 +128,7 @@ function NumberField({
               e.currentTarget.blur();
             }
           }}
-          className="h-8 w-full rounded-md border border-[#262626] bg-[#111111] px-2.5 text-xs text-[#FAFAFA] tabular-nums focus:border-[#4F46E5] focus:outline-none"
+          className="h-8 px-2.5 text-xs tabular-nums"
         />
         {suffix && (
           <span className="pointer-events-none absolute right-2 text-[10px] text-[#737373]">
@@ -227,23 +241,22 @@ export default function PropertiesPanel({
         </div>
 
         <CollapsibleSection title="Certificate Dimensions" defaultOpen>
-          <label className="block">
-            <span className="block text-[11px] font-medium text-[#A3A3A3] mb-1">
-              Paper Preset
-            </span>
-            <select
-              value={canvasPreset}
-              onChange={(e) => onChangePreset(e.target.value)}
-              className="h-8 w-full rounded-md border border-[#262626] bg-[#111111] px-2 text-xs text-[#FAFAFA] focus:border-[#4F46E5] focus:outline-none"
-            >
-              {Object.values(CANVAS_PRESETS).map((preset) => (
-                <option key={preset.id} value={preset.id}>
-                  {preset.label}
-                </option>
-              ))}
-              <option value="custom">Custom Size</option>
-            </select>
-          </label>
+          <div className="space-y-1.5">
+            <Label className="text-[11px]">Paper Preset</Label>
+            <Select value={canvasPreset} onValueChange={onChangePreset}>
+              <SelectTrigger className="w-full text-xs">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {Object.values(CANVAS_PRESETS).map((preset) => (
+                  <SelectItem key={preset.id} value={preset.id}>
+                    {preset.label}
+                  </SelectItem>
+                ))}
+                <SelectItem value="custom">Custom Size</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
 
           <div className="grid grid-cols-2 gap-2.5">
             <NumberField
@@ -305,24 +318,14 @@ export default function PropertiesPanel({
             </div>
           </div>
 
-          <div className="space-y-2 pt-1">
+          <div className="space-y-2.5 pt-1">
             <label className="flex items-center justify-between cursor-pointer">
-              <span className="text-xs text-[#E5E5E5]">Show Alignment Grid</span>
-              <input
-                type="checkbox"
-                checked={showGrid}
-                onChange={onToggleGrid}
-                className="accent-[#4F46E5] cursor-pointer"
-              />
+              <span className="text-xs text-foreground">Show Alignment Grid</span>
+              <Checkbox checked={showGrid} onCheckedChange={onToggleGrid} />
             </label>
             <label className="flex items-center justify-between cursor-pointer">
-              <span className="text-xs text-[#E5E5E5]">Snap to Grid (12px)</span>
-              <input
-                type="checkbox"
-                checked={snapToGrid}
-                onChange={onToggleSnap}
-                className="accent-[#4F46E5] cursor-pointer"
-              />
+              <span className="text-xs text-foreground">Snap to Grid (12px)</span>
+              <Checkbox checked={snapToGrid} onCheckedChange={onToggleSnap} />
             </label>
           </div>
         </CollapsibleSection>
@@ -584,25 +587,23 @@ export default function PropertiesPanel({
           </div>
 
           <div>
-            <div className="flex items-center justify-between mb-1">
-              <span className="text-[11px] font-medium text-[#A3A3A3]">
+            <div className="flex items-center justify-between mb-1.5">
+              <span className="text-[11px] font-medium text-muted-foreground">
                 Opacity
               </span>
-              <span className="text-[11px] font-medium text-[#FAFAFA] tabular-nums">
+              <span className="text-[11px] font-medium text-foreground tabular-nums">
                 {element.opacity ?? 100}%
               </span>
             </div>
-            <input
-              type="range"
+            <Slider
               min={0}
               max={100}
-              value={element.opacity ?? 100}
-              onChange={(e) => update({ opacity: Number(e.target.value) }, false)}
-              onPointerUp={() => onCommitHistory?.()}
-              onKeyUp={() => onCommitHistory?.()}
-              onBlur={() => onCommitHistory?.()}
+              step={1}
+              value={[element.opacity ?? 100]}
+              onValueChange={(vals) => update({ opacity: Array.isArray(vals) ? vals[0] : vals }, false)}
+              onValueCommitted={() => onCommitHistory?.()}
               aria-label="Opacity"
-              className="mt-2 h-1.5 w-full cursor-pointer accent-[#4F46E5]"
+              className="mt-2"
             />
           </div>
         </div>
@@ -674,36 +675,32 @@ export default function PropertiesPanel({
               </div>
 
               <div className="grid grid-cols-2 gap-2.5">
-                <div>
-                  <span className="block text-[11px] font-medium text-[#A3A3A3] mb-1">
+                <div className="space-y-1.5">
+                  <span className="block text-[11px] font-medium text-muted-foreground tabular-nums">
                     Crop X ({element.cropX ?? 50}%)
                   </span>
-                  <input
-                    type="range"
+                  <Slider
                     min={0}
                     max={100}
-                    value={element.cropX ?? 50}
-                    onChange={(e) => update({ cropX: Number(e.target.value) }, false)}
-                    onPointerUp={() => onCommitHistory?.()}
-                    onKeyUp={() => onCommitHistory?.()}
-                    onBlur={() => onCommitHistory?.()}
-                    className="h-1.5 w-full cursor-pointer accent-[#4F46E5]"
+                    step={1}
+                    value={[element.cropX ?? 50]}
+                    onValueChange={(vals) => update({ cropX: Array.isArray(vals) ? vals[0] : vals }, false)}
+                    onValueCommitted={() => onCommitHistory?.()}
+                    aria-label="Crop X"
                   />
                 </div>
-                <div>
-                  <span className="block text-[11px] font-medium text-[#A3A3A3] mb-1">
+                <div className="space-y-1.5">
+                  <span className="block text-[11px] font-medium text-muted-foreground tabular-nums">
                     Crop Y ({element.cropY ?? 50}%)
                   </span>
-                  <input
-                    type="range"
+                  <Slider
                     min={0}
                     max={100}
-                    value={element.cropY ?? 50}
-                    onChange={(e) => update({ cropY: Number(e.target.value) }, false)}
-                    onPointerUp={() => onCommitHistory?.()}
-                    onKeyUp={() => onCommitHistory?.()}
-                    onBlur={() => onCommitHistory?.()}
-                    className="h-1.5 w-full cursor-pointer accent-[#4F46E5]"
+                    step={1}
+                    value={[element.cropY ?? 50]}
+                    onValueChange={(vals) => update({ cropY: Array.isArray(vals) ? vals[0] : vals }, false)}
+                    onValueCommitted={() => onCommitHistory?.()}
+                    aria-label="Crop Y"
                   />
                 </div>
               </div>
@@ -716,19 +713,19 @@ export default function PropertiesPanel({
       {isTextLike && (
         <CollapsibleSection title="Typography & Content" defaultOpen>
           <div>
-            <label
+            <Label
               htmlFor="prop-text-content"
-              className="block text-[11px] font-medium text-[#A3A3A3] mb-1"
+              className="block text-[11px] mb-1"
             >
               Text Content (or {"{{placeholder}}"})
-            </label>
-            <textarea
+            </Label>
+            <Textarea
               id="prop-text-content"
               rows={2}
               value={element.text || ""}
               onChange={(e) => update({ text: e.target.value }, false)}
               onBlur={() => onCommitHistory?.()}
-              className="w-full rounded-md border border-[#262626] bg-[#111111] px-2.5 py-1.5 text-xs text-[#FAFAFA] placeholder:text-[#737373] focus:border-[#4F46E5] focus:outline-none resize-y"
+              className="text-xs resize-y"
               placeholder="Enter text or {{placeholder}}"
             />
           </div>

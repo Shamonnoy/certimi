@@ -3,6 +3,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { X } from "lucide-react";
+import { toast } from "sonner";
+import { Badge } from "@/components/ui/badge";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   CANVAS_DIMENSIONS,
   CANVAS_PRESETS,
@@ -729,6 +733,7 @@ export default function EditorWorkspace({
       router.replace(`/editor?project=${encodeURIComponent(projectId)}`);
     }
     setJustSaved(true);
+    toast.success(`Saved "${snapshot.name}"`);
     window.setTimeout(() => setJustSaved(false), 1800);
   }, [
     saveProjectSnapshot,
@@ -1307,7 +1312,7 @@ export default function EditorWorkspace({
               Properties
             </h2>
           </div>
-          <div className="flex-1 overflow-y-auto panel-scroll">
+          <ScrollArea className="flex-1">
             {isWorkspaceReady && (
               <PropertiesPanel
                 selectedElements={selectedElements}
@@ -1339,7 +1344,7 @@ export default function EditorWorkspace({
                 compact={settings.compactInspector}
               />
             )}
-          </div>
+          </ScrollArea>
         </aside>
 
         <PanelResizeHandle
@@ -1476,39 +1481,35 @@ export default function EditorWorkspace({
         <aside
           aria-label="Data, Components and Layers"
           style={{ "--right-panel-width": `${panelWidths.right}px` }}
-          className="hidden lg:flex lg:w-[var(--right-panel-width)] lg:flex-col border-l border-[#262626] bg-[#141414] shrink-0"
+          className="hidden lg:flex lg:w-[var(--right-panel-width)] lg:flex-col border-l border-border bg-card shrink-0"
         >
-          <div className="flex h-10 items-center justify-between border-b border-[#262626] bg-[#111111] px-3">
-            <div className="flex w-full items-center gap-1 rounded-md bg-[#1A1A1A] p-0.5">
-              {[
-                { id: "data", label: "Data" },
-                { id: "components", label: "Components" },
-                { id: "layers", label: "Layers" },
-              ].map((tab) => (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setRightTab(tab.id)}
-                  className={`flex-1 rounded py-1 text-[11px] font-medium transition-colors cursor-pointer ${
-                    rightTab === tab.id
-                      ? "bg-[#141414] text-[#818CF8]"
-                      : "text-[#A3A3A3] hover:text-[#FAFAFA]"
-                  }`}
-                >
-                  {tab.label}
-                  {tab.id === "data" && dataset?.rows?.length > 0 && (
-                    <span className="ml-1 rounded bg-[#4F46E5]/20 px-1 text-[10px] text-[#818CF8]">
+          <div className="flex h-10 items-center justify-between border-b border-border bg-background/60 px-3">
+            <Tabs value={rightTab} onValueChange={setRightTab} className="w-full">
+              <TabsList className="w-full">
+                <TabsTrigger value="data" className="flex-1 text-[11px] gap-1">
+                  <span>Data</span>
+                  {dataset?.rows?.length > 0 && (
+                    <Badge
+                      variant="secondary"
+                      className="px-1 py-0 text-[10px] tabular-nums bg-primary/20 text-[#A5B4FC]"
+                    >
                       {dataset.rows.length}
-                    </span>
+                    </Badge>
                   )}
-                </button>
-              ))}
-            </div>
+                </TabsTrigger>
+                <TabsTrigger value="components" className="flex-1 text-[11px]">
+                  Components
+                </TabsTrigger>
+                <TabsTrigger value="layers" className="flex-1 text-[11px]">
+                  Layers
+                </TabsTrigger>
+              </TabsList>
+            </Tabs>
           </div>
 
-          <div className="flex-1 overflow-y-auto panel-scroll">
+          <ScrollArea className="flex-1">
             {isWorkspaceReady ? rightPanelContent : null}
-          </div>
+          </ScrollArea>
         </aside>
 
         {/* RIGHT PANEL DRAWER (Mobile / Tablet) */}
