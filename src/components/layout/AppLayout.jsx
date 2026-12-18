@@ -19,15 +19,15 @@ export default function AppLayout({
         onClose={() => setMobileMenuOpen(false)}
       />
 
-      <div className="lg:pl-60 flex flex-col min-h-screen">
+      <div className="lg:pl-60 flex flex-col min-h-screen min-w-0 overflow-x-hidden">
         <Header
           title={title}
           subtitle={subtitle}
           action={headerAction}
           onOpenMenu={() => setMobileMenuOpen(true)}
         />
-        <main className="flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
-          <div className="mx-auto max-w-6xl">{children}</div>
+        <main className="flex-1 px-4 py-5 sm:px-6 sm:py-6 lg:px-8 lg:py-8">
+          <div className="mx-auto max-w-6xl min-w-0">{children}</div>
         </main>
       </div>
     </div>

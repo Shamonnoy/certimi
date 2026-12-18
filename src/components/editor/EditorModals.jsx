@@ -69,7 +69,7 @@ export function PreviewModal({
     >
       <DialogContent
         showCloseButton={false}
-        className="flex max-h-[90vh] w-full max-w-4xl sm:max-w-4xl flex-col gap-0 overflow-hidden border-[#262626] bg-[#141414] p-0 shadow-2xl"
+        className="flex max-h-[90vh] w-[95vw] max-w-4xl sm:max-w-4xl flex-col gap-0 overflow-hidden border-[#262626] bg-[#141414] p-0 shadow-2xl"
       >
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#262626] bg-[#111111] px-5 py-3.5">
           <div className="flex items-center gap-2">
@@ -471,7 +471,7 @@ export function ExportModal({
       >
         <DialogContent
           showCloseButton={false}
-          className="w-full max-w-md sm:max-w-md gap-0 overflow-hidden border-[#262626] bg-[#141414] p-0 shadow-2xl"
+          className="w-[95vw] max-h-[90vh] overflow-y-auto max-w-md sm:max-w-md gap-0 border-[#262626] bg-[#141414] p-0 shadow-2xl"
         >
           <div className="flex items-center justify-between border-b border-[#262626] bg-[#111111] px-5 py-3.5">
             <div className="flex items-center gap-2">

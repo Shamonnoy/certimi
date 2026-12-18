@@ -85,7 +85,7 @@ export default function ProjectsPage() {
             title="No saved projects"
             description="Your saved certificate projects will appear here. Start a new design in the editor or load sample projects to explore."
             action={
-              <Button size="lg" render={<Link href="/editor" />}>
+              <Button size="lg" nativeButton={false} render={<Link href="/editor" />}>
                 <Plus className="h-4 w-4" aria-hidden="true" />
                 <span>Create New Certificate</span>
               </Button>
@@ -116,7 +116,7 @@ export default function ProjectsPage() {
             }
           />
         ) : (
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
             {filteredProjects.map((project) => (
               <Card
                 key={project.id}
@@ -156,6 +156,7 @@ export default function ProjectsPage() {
                       variant="secondary"
                       size="sm"
                       className="flex-1 hover:border-primary hover:text-foreground"
+                      nativeButton={false}
                       render={<Link href={`/editor?project=${encodeURIComponent(project.id)}`} />}
                     >
                       <FolderOpen className="h-3.5 w-3.5" aria-hidden="true" />

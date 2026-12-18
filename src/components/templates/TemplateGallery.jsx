@@ -53,9 +53,9 @@ export default function TemplateGallery() {
   return (
     <div className="space-y-6">
       {/* Filter toolbar */}
-      <div className="flex flex-col gap-3 rounded-xl border border-[#262626] bg-[#111111] p-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 rounded-xl border border-[#262626] bg-[#111111] p-3.5 sm:p-4 lg:flex-row lg:items-center lg:justify-between">
         <div
-          className="flex flex-wrap items-center gap-1.5"
+          className="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0"
           role="tablist"
           aria-label="Template categories"
         >
@@ -68,7 +68,7 @@ export default function TemplateGallery() {
                 role="tab"
                 aria-selected={active}
                 onClick={() => setSelectedCategory(category)}
-                className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                className={`shrink-0 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
                   active
                     ? "bg-[#4F46E5]/15 text-[#FAFAFA] border border-[#4F46E5]/40"
                     : "text-[#A3A3A3] border border-transparent hover:bg-[#1A1A1A] hover:text-[#FAFAFA]"
@@ -80,8 +80,8 @@ export default function TemplateGallery() {
           })}
         </div>
 
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-          <div className="inline-flex rounded-lg border border-[#262626] bg-[#0A0A0A] p-0.5">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center shrink-0">
+          <div className="inline-flex self-start sm:self-auto rounded-lg border border-[#262626] bg-[#0A0A0A] p-0.5">
             {ORIENTATION_OPTIONS.map((option) => {
               const active = selectedOrientation === option.id;
               return (
@@ -131,7 +131,7 @@ export default function TemplateGallery() {
           }
         />
       ) : (
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
           {filteredTemplates.map((template) => (
             <TemplateCard key={template.id} template={template} />
           ))}

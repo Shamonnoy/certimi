@@ -119,7 +119,8 @@ export default function EditorToolbar({
   };
 
   return (
-    <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-2 border-b border-[#262626] bg-[#111111] px-3 sm:px-4">
+    <div className="sticky top-0 z-30 border-b border-[#262626] bg-[#111111]">
+      <header className="flex h-14 items-center justify-between gap-1.5 sm:gap-2 px-2.5 sm:px-4">
       <input
         ref={imageInputRef}
         type="file"
@@ -129,18 +130,18 @@ export default function EditorToolbar({
       />
 
       {/* Left: Back, Logo, Project Name */}
-      <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+      <div className="flex items-center gap-1.5 sm:gap-3 min-w-0">
         <ActionTooltip label="Back to Dashboard" position="bottom">
           <Link
             href="/"
-            className={buttonVariants({ variant: "outline", size: "icon" })}
+            className={buttonVariants({ variant: "outline", size: "icon-sm" })}
             aria-label="Back to Dashboard"
           >
             <ArrowLeft className="h-4 w-4" />
           </Link>
         </ActionTooltip>
 
-        <div className="hidden sm:block">
+        <div className="hidden sm:block shrink-0">
           <Logo href="/" compact />
         </div>
 
@@ -155,7 +156,7 @@ export default function EditorToolbar({
             type="text"
             value={projectName}
             onChange={(e) => onProjectNameChange(e.target.value)}
-            className="h-8 w-32 sm:w-44 md:w-56 truncate border-transparent bg-transparent px-2 text-sm font-semibold hover:border-border focus-visible:border-ring focus-visible:bg-card"
+            className="h-8 w-20 sm:w-44 md:w-56 truncate border-transparent bg-transparent px-1.5 sm:px-2 text-xs sm:text-sm font-semibold hover:border-border focus-visible:border-ring focus-visible:bg-card"
             placeholder="Untitled Certificate"
           />
         </div>
@@ -311,34 +312,34 @@ export default function EditorToolbar({
       </div>
 
       {/* Right: Panel toggles (mobile/tablet) + Preview, Save, Export */}
-      <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      <div className="flex items-center gap-1 sm:gap-2 shrink-0">
         <div className="flex items-center gap-1 lg:hidden">
           <ActionTooltip label="Toggle Properties Panel">
             <button
               type="button"
               onClick={onToggleLeftPanel}
-              className={`inline-flex h-8 w-8 items-center justify-center rounded-md border text-xs cursor-pointer ${
+              className={`inline-flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-md border text-xs cursor-pointer ${
                 leftPanelOpen
                   ? "border-primary bg-primary/15 text-[#818CF8]"
                   : "border-border bg-card text-muted-foreground hover:text-foreground"
               }`}
               aria-label="Toggle Properties panel"
             >
-              <PanelLeft className="h-4 w-4" />
+              <PanelLeft className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
             </button>
           </ActionTooltip>
           <ActionTooltip label="Toggle Data, Components & Layers">
             <button
               type="button"
               onClick={onToggleRightPanel}
-              className={`inline-flex h-8 w-8 items-center justify-center rounded-md border text-xs cursor-pointer ${
+              className={`inline-flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-md border text-xs cursor-pointer ${
                 rightPanelOpen
                   ? "border-primary bg-primary/15 text-[#818CF8]"
                   : "border-border bg-card text-muted-foreground hover:text-foreground"
               }`}
               aria-label="Toggle Data, Components and Layers panel"
             >
-              <PanelRight className="h-4 w-4" />
+              <PanelRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
             </button>
           </ActionTooltip>
         </div>
@@ -350,11 +351,11 @@ export default function EditorToolbar({
             onClick={onToggleAiAssistant}
             aria-label="AI Design Assistant"
             aria-pressed={aiAssistantOpen}
-            className={
+            className={`px-2 sm:px-2.5 ${
               aiAssistantOpen
                 ? ""
                 : "border-[#4F46E5]/40 text-[#E0E7FF] hover:border-[#4F46E5]"
-            }
+            }`}
           >
             <Sparkles
               className={`h-3.5 w-3.5 ${
@@ -401,6 +402,7 @@ export default function EditorToolbar({
             <Button
               variant="secondary"
               size="icon-sm"
+              className="hidden sm:inline-flex"
               onClick={onResetWorkspace}
               aria-label="Start fresh project"
             >
@@ -438,6 +440,127 @@ export default function EditorToolbar({
           </button>
         </div>
       )}
-    </header>
+      </header>
+
+      {/* Mobile Secondary Tool Strip (< md) */}
+      <div className="flex md:hidden items-center gap-1.5 overflow-x-auto border-t border-[#262626] px-2.5 py-1.5">
+        <div className="flex items-center rounded-md border border-border bg-card p-0.5 shrink-0">
+          <button
+            type="button"
+            onClick={() => onSetTool("select")}
+            className={`inline-flex h-7 w-7 items-center justify-center rounded cursor-pointer ${
+              activeTool === "select"
+                ? "bg-secondary text-[#818CF8]"
+                : "text-muted-foreground hover:text-foreground"
+            }`}
+            aria-label="Select tool"
+          >
+            <MousePointer2 className="h-3.5 w-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={onAddQuickText}
+            className="inline-flex h-7 w-7 items-center justify-center rounded text-muted-foreground hover:text-foreground cursor-pointer"
+            aria-label="Add text element"
+          >
+            <Type className="h-3.5 w-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={() => imageInputRef.current?.click()}
+            className="inline-flex h-7 w-7 items-center justify-center rounded text-muted-foreground hover:text-foreground cursor-pointer"
+            aria-label="Upload image"
+          >
+            <ImageIcon className="h-3.5 w-3.5" />
+          </button>
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              render={
+                <button
+                  type="button"
+                  className="inline-flex h-7 w-7 items-center justify-center rounded text-muted-foreground hover:text-foreground cursor-pointer"
+                  aria-label="Insert shape"
+                />
+              }
+            >
+              <Shapes className="h-3.5 w-3.5" />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start" className="w-44">
+              {QUICK_SHAPES.map((shape) => (
+                <DropdownMenuItem
+                  key={shape.key}
+                  onClick={() => onAddQuickShape(shape.key)}
+                >
+                  {shape.label}
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+
+        <div className="flex items-center rounded-md border border-border bg-card p-0.5 shrink-0">
+          <button
+            type="button"
+            onClick={onUndo}
+            disabled={!canUndo}
+            className="inline-flex h-7 w-7 items-center justify-center rounded text-muted-foreground hover:text-foreground disabled:opacity-35 cursor-pointer"
+            aria-label="Undo"
+          >
+            <Undo2 className="h-3.5 w-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={onRedo}
+            disabled={!canRedo}
+            className="inline-flex h-7 w-7 items-center justify-center rounded text-muted-foreground hover:text-foreground disabled:opacity-35 cursor-pointer"
+            aria-label="Redo"
+          >
+            <Redo2 className="h-3.5 w-3.5" />
+          </button>
+        </div>
+
+        <div className="flex items-center rounded-md border border-border bg-card p-0.5 shrink-0">
+          <button
+            type="button"
+            onClick={onToggleGrid}
+            className={`inline-flex h-7 w-7 items-center justify-center rounded cursor-pointer ${
+              showGrid
+                ? "bg-secondary text-[#818CF8]"
+                : "text-muted-foreground hover:text-foreground"
+            }`}
+            aria-label="Toggle alignment grid"
+          >
+            <Grid3x3 className="h-3.5 w-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={onZoomOut}
+            className="inline-flex h-7 w-7 items-center justify-center rounded text-muted-foreground hover:text-foreground cursor-pointer"
+            aria-label="Zoom out"
+          >
+            <ZoomOut className="h-3.5 w-3.5" />
+          </button>
+          <span className="px-1.5 text-[11px] font-mono text-muted-foreground tabular-nums">
+            {Math.round(zoom * 100)}%
+          </span>
+          <button
+            type="button"
+            onClick={onZoomIn}
+            className="inline-flex h-7 w-7 items-center justify-center rounded text-muted-foreground hover:text-foreground cursor-pointer"
+            aria-label="Zoom in"
+          >
+            <ZoomIn className="h-3.5 w-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={onFitToScreen}
+            className="inline-flex h-7 w-7 items-center justify-center rounded text-muted-foreground hover:text-foreground cursor-pointer"
+            aria-label="Fit to screen"
+          >
+            <Maximize2 className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      </div>
+    </div>
   );
 }

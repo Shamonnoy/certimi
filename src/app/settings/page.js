@@ -76,7 +76,8 @@ export default function SettingsPage() {
           }}
         >
           <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>Reset Defaults</span>
+          <span className="hidden sm:inline">Reset Defaults</span>
+          <span className="sm:hidden">Reset</span>
         </Button>
       }
     >

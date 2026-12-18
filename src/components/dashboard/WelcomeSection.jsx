@@ -6,7 +6,7 @@ import { Card, CardContent } from "@/components/ui/card";
 export default function WelcomeSection() {
   return (
     <Card aria-labelledby="welcome-heading">
-      <CardContent className="px-6 py-6 sm:px-8 sm:py-7">
+      <CardContent className="px-4 py-5 sm:px-8 sm:py-7">
         <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="max-w-xl">
             <p className="font-mono text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
@@ -25,12 +25,24 @@ export default function WelcomeSection() {
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 shrink-0">
-            <Button variant="secondary" size="lg" render={<Link href="/templates" />}>
+          <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3 shrink-0">
+            <Button
+              variant="secondary"
+              size="lg"
+              className="w-full sm:w-auto"
+              nativeButton={false}
+              render={<Link href="/templates" />}
+            >
               <LayoutTemplate className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
               <span>Browse Templates</span>
             </Button>
-            <Button variant="default" size="lg" render={<Link href="/editor" />}>
+            <Button
+              variant="default"
+              size="lg"
+              className="w-full sm:w-auto"
+              nativeButton={false}
+              render={<Link href="/editor" />}
+            >
               <Plus className="h-4 w-4" aria-hidden="true" />
               <span>Create New Certificate</span>
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />

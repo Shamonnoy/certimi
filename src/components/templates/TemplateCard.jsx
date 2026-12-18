@@ -47,6 +47,7 @@ export default function TemplateCard({ template }) {
           variant="secondary"
           size="sm"
           className="w-full justify-between hover:border-primary hover:text-foreground"
+          nativeButton={false}
           render={<Link href={`/editor?template=${encodeURIComponent(template.id)}`} />}
         >
           <span>Use Template</span>

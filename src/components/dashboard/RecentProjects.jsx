@@ -48,14 +48,14 @@ export default function RecentProjects({
           title="No certificate projects yet"
           description="Create your first certificate design from scratch or choose a ready-to-use layout from the template gallery."
           action={
-            <Button size="lg" render={<Link href="/editor" />}>
+            <Button size="lg" nativeButton={false} render={<Link href="/editor" />}>
               <Plus className="h-4 w-4" aria-hidden="true" />
               <span>Create New Certificate</span>
             </Button>
           }
           secondaryAction={
-            <div className="flex items-center gap-2">
-              <Button variant="secondary" size="lg" render={<Link href="/templates" />}>
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              <Button variant="secondary" size="lg" nativeButton={false} render={<Link href="/templates" />}>
                 <LayoutTemplate className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
                 <span>Browse Templates</span>
               </Button>
@@ -73,7 +73,7 @@ export default function RecentProjects({
           }
         />
       ) : (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {projects.slice(0, 3).map((project) => (
             <Card
               key={project.id}

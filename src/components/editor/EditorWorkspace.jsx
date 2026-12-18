@@ -6,6 +6,7 @@ import { X } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   CANVAS_DIMENSIONS,
@@ -1360,62 +1361,60 @@ export default function EditorWorkspace({
           }
         />
 
-        {/* LEFT PANEL DRAWER (Mobile / Tablet) */}
-        {leftPanelOpen && (
-          <div className="fixed inset-0 top-14 z-40 flex lg:hidden">
-            <aside className="flex w-72 max-w-[85vw] flex-col border-r border-[#262626] bg-[#141414] shadow-2xl">
-              <div className="flex h-10 items-center justify-between border-b border-[#262626] bg-[#111111] px-4">
-                <span className="text-xs font-semibold uppercase tracking-wider text-[#A3A3A3]">
-                  Properties
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setLeftPanelOpen(false)}
-                  className="inline-flex h-7 w-7 items-center justify-center rounded text-[#A3A3A3] hover:bg-[#1A1A1A] hover:text-[#FAFAFA]"
-                  aria-label="Close properties panel"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              </div>
-              <div className="flex-1 overflow-y-auto panel-scroll">
-                <PropertiesPanel
-                  selectedElements={selectedElements}
-                  canvasDimensions={canvasDimensions}
-                  canvasPreset={canvasPreset}
-                  canvasBackground={canvasBackground}
-                  showGrid={showGrid}
-                  snapToGrid={snapToGrid}
-                  onChangePreset={handleChangePreset}
-                  onChangeDimensions={handleChangeDimensions}
-                  onChangeCanvasBackground={setCanvasBackground}
-                  onToggleGrid={() => setShowGrid((g) => !g)}
-                  onToggleSnap={() => setSnapToGrid((s) => !s)}
-                  onChangeElement={handleUpdateSingleElement}
+        {/* LEFT PANEL DRAWER (Mobile / Tablet Sheet) */}
+        <Sheet open={leftPanelOpen} onOpenChange={setLeftPanelOpen}>
+          <SheetContent
+            side="left"
+            showCloseButton={false}
+            className="w-80 max-w-[88vw] p-0 bg-[#141414] border-r border-[#262626] flex flex-col gap-0 lg:hidden"
+          >
+            <SheetTitle className="sr-only">Properties Panel</SheetTitle>
+            <div className="flex h-11 shrink-0 items-center justify-between border-b border-[#262626] bg-[#111111] px-4">
+              <span className="text-xs font-semibold uppercase tracking-wider text-[#A3A3A3]">
+                Properties
+              </span>
+              <button
+                type="button"
+                onClick={() => setLeftPanelOpen(false)}
+                className="inline-flex h-7 w-7 items-center justify-center rounded text-[#A3A3A3] hover:bg-[#1A1A1A] hover:text-[#FAFAFA] cursor-pointer"
+                aria-label="Close properties panel"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <ScrollArea className="flex-1">
+              <PropertiesPanel
+                selectedElements={selectedElements}
+                canvasDimensions={canvasDimensions}
+                canvasPreset={canvasPreset}
+                canvasBackground={canvasBackground}
+                showGrid={showGrid}
+                snapToGrid={snapToGrid}
+                onChangePreset={handleChangePreset}
+                onChangeDimensions={handleChangeDimensions}
+                onChangeCanvasBackground={setCanvasBackground}
+                onToggleGrid={() => setShowGrid((g) => !g)}
+                onToggleSnap={() => setSnapToGrid((s) => !s)}
+                onChangeElement={handleUpdateSingleElement}
                 onCommitHistory={handleCommitCurrentHistory}
-                  onDeleteElements={() => handleDeleteIds(selectedIds)}
-                  onDuplicateElements={() => handleDuplicateIds(selectedIds)}
-                  onAlign={(alignment) => {
-                    const next = alignElements(
-                      elements,
-                      selectedIds,
-                      alignment,
-                      canvasDimensions
-                    );
-                    commitElements(next);
-                  }}
-                  onGroup={handleGroupSelected}
-                  onUngroup={handleUngroupSelected}
-                  compact={settings.compactInspector}
-                />
-              </div>
-            </aside>
-            <div
-              className="flex-1 bg-black/60"
-              onClick={() => setLeftPanelOpen(false)}
-              aria-hidden="true"
-            />
-          </div>
-        )}
+                onDeleteElements={() => handleDeleteIds(selectedIds)}
+                onDuplicateElements={() => handleDuplicateIds(selectedIds)}
+                onAlign={(alignment) => {
+                  const next = alignElements(
+                    elements,
+                    selectedIds,
+                    alignment,
+                    canvasDimensions
+                  );
+                  commitElements(next);
+                }}
+                onGroup={handleGroupSelected}
+                onUngroup={handleUngroupSelected}
+                compact={settings.compactInspector}
+              />
+            </ScrollArea>
+          </SheetContent>
+        </Sheet>
 
         {/* CENTER PANEL — Dark Workspace + Light White Certificate Canvas */}
         {isWorkspaceReady ? (
@@ -1512,51 +1511,56 @@ export default function EditorWorkspace({
           </ScrollArea>
         </aside>
 
-        {/* RIGHT PANEL DRAWER (Mobile / Tablet) */}
-        {rightPanelOpen && (
-          <div className="fixed inset-0 top-14 z-40 flex justify-end lg:hidden">
-            <div
-              className="flex-1 bg-black/60"
-              onClick={() => setRightPanelOpen(false)}
-              aria-hidden="true"
-            />
-            <aside className="flex w-80 max-w-[88vw] flex-col border-l border-[#262626] bg-[#141414] shadow-2xl">
-              <div className="flex h-10 items-center justify-between border-b border-[#262626] bg-[#111111] px-3">
-                <div className="flex flex-1 items-center gap-1 rounded-md bg-[#1A1A1A] p-0.5 mr-2">
-                  {[
-                    { id: "data", label: "Data" },
-                    { id: "components", label: "Components" },
-                    { id: "layers", label: "Layers" },
-                  ].map((tab) => (
-                    <button
-                      key={tab.id}
-                      type="button"
-                      onClick={() => setRightTab(tab.id)}
-                      className={`flex-1 rounded py-1 text-[11px] font-medium cursor-pointer ${
-                        rightTab === tab.id
-                          ? "bg-[#141414] text-[#818CF8]"
-                          : "text-[#A3A3A3] hover:text-[#FAFAFA]"
-                      }`}
-                    >
-                      {tab.label}
-                    </button>
-                  ))}
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setRightPanelOpen(false)}
-                  className="inline-flex h-7 w-7 items-center justify-center rounded text-[#A3A3A3] hover:bg-[#1A1A1A] hover:text-[#FAFAFA]"
-                  aria-label="Close right panel"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              </div>
-              <div className="flex-1 overflow-y-auto panel-scroll">
-                {rightPanelContent}
-              </div>
-            </aside>
-          </div>
-        )}
+        {/* RIGHT PANEL DRAWER (Mobile / Tablet Sheet) */}
+        <Sheet open={rightPanelOpen} onOpenChange={setRightPanelOpen}>
+          <SheetContent
+            side="right"
+            showCloseButton={false}
+            className="w-80 max-w-[90vw] p-0 bg-[#141414] border-l border-[#262626] flex flex-col gap-0 lg:hidden"
+          >
+            <SheetTitle className="sr-only">
+              Data, Components, and Layers Panel
+            </SheetTitle>
+            <div className="flex h-11 shrink-0 items-center justify-between border-b border-[#262626] bg-[#111111] px-3">
+              <Tabs
+                value={rightTab}
+                onValueChange={setRightTab}
+                className="flex-1 mr-2"
+              >
+                <TabsList className="w-full h-7 bg-[#1A1A1A]">
+                  <TabsTrigger value="data" className="flex-1 text-[11px] gap-1">
+                    <span>Data</span>
+                    {dataset && (
+                      <Badge
+                        variant="secondary"
+                        className="h-4 px-1 text-[10px] font-mono bg-[#4F46E5]/20 text-[#818CF8]"
+                      >
+                        {dataset.rows.length}
+                      </Badge>
+                    )}
+                  </TabsTrigger>
+                  <TabsTrigger value="components" className="flex-1 text-[11px]">
+                    Components
+                  </TabsTrigger>
+                  <TabsTrigger value="layers" className="flex-1 text-[11px]">
+                    Layers
+                  </TabsTrigger>
+                </TabsList>
+              </Tabs>
+              <button
+                type="button"
+                onClick={() => setRightPanelOpen(false)}
+                className="inline-flex h-7 w-7 items-center justify-center rounded text-[#A3A3A3] hover:bg-[#1A1A1A] hover:text-[#FAFAFA] cursor-pointer"
+                aria-label="Close right panel"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <ScrollArea className="flex-1">
+              {rightPanelContent}
+            </ScrollArea>
+          </SheetContent>
+        </Sheet>
 
         {/* AI DESIGN ASSISTANT PANEL */}
         {aiAssistantOpen && isWorkspaceReady && (
