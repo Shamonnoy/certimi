@@ -19,11 +19,29 @@ Everything runs locally in your browser—participant spreadsheets, uploaded log
 All steps below run **100% locally in your browser** with no backend uploads:
 
 ```mermaid
-flowchart TD
-  A["1. Upload CSV or Excel (.csv, .xlsx, .xls)"] --> B["2. Map Placeholders & Generate Certificate IDs (participantData.js, mapping/, certificateIdGenerator.js)"]
-  B --> C["3. Edit Canvas & Preview (canvasGeometry.js, projectsStore.js via localStorage / IndexedDB)"]
-  C --> D["4. Offscreen 1:1 Render (exportCertificates.js via html-to-image / jspdf)"]
-  D --> E["5. Download PNG, PDF, or Bulk ZIP (jszip)"]
+flowchart LR
+    subgraph Inputs ["Inputs"]
+        A["CSV / Excel"]
+        B["Template"]
+    end
+
+    A --> C["Map Fields"]
+    B --> D["Canvas Editor"]
+    C --> E["Generate IDs"]
+    E --> D
+
+    D <--> F[("Local Storage /\nIndexedDB")]
+    D --> G["1:1 Render"]
+
+    subgraph Export ["Outputs"]
+        H["PNG"]
+        I["PDF"]
+        J["Bulk ZIP"]
+    end
+
+    G --> H
+    G --> I
+    G --> J
 ```
 
 ---
