@@ -17,6 +17,7 @@ import {
   RotateCcw,
   Save,
   Shapes,
+  Sparkles,
   Type,
   Undo2,
   ZoomIn,
@@ -64,6 +65,8 @@ export default function EditorToolbar({
   rightPanelOpen,
   onToggleLeftPanel,
   onToggleRightPanel,
+  aiAssistantOpen = false,
+  onToggleAiAssistant,
 }) {
   const [shapeMenuOpen, setShapeMenuOpen] = useState(false);
   const [uploadError, setUploadError] = useState(null);
@@ -350,6 +353,29 @@ export default function EditorToolbar({
             </button>
           </Tooltip>
         </div>
+
+        <Tooltip label="AI Design Assistant">
+          <Button
+            variant={aiAssistantOpen ? "primary" : "secondary"}
+            size="sm"
+            onClick={onToggleAiAssistant}
+            aria-label="AI Design Assistant"
+            aria-pressed={aiAssistantOpen}
+            className={
+              aiAssistantOpen
+                ? ""
+                : "border-[#4F46E5]/40 text-[#E0E7FF] hover:border-[#4F46E5]"
+            }
+          >
+            <Sparkles
+              className={`h-3.5 w-3.5 ${
+                aiAssistantOpen ? "text-white" : "text-[#818CF8]"
+              }`}
+              aria-hidden="true"
+            />
+            <span className="hidden sm:inline">AI Design Assistant</span>
+          </Button>
+        </Tooltip>
 
         <Tooltip label="Preview Certificate">
           <Button
