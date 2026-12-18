@@ -14,6 +14,20 @@ Everything runs locally in your browser—participant spreadsheets, uploaded log
 
 ---
 
+## How It Works
+
+All steps below run **100% locally in your browser** with no backend uploads:
+
+```mermaid
+flowchart TD
+  A["1. Upload CSV or Excel (.csv, .xlsx, .xls)"] --> B["2. Map Placeholders & Generate Certificate IDs (participantData.js, mapping/, certificateIdGenerator.js)"]
+  B --> C["3. Edit Canvas & Preview (canvasGeometry.js, projectsStore.js via localStorage / IndexedDB)"]
+  C --> D["4. Offscreen 1:1 Render (exportCertificates.js via html-to-image / jspdf)"]
+  D --> E["5. Download PNG, PDF, or Bulk ZIP (jszip)"]
+```
+
+---
+
 ## Tech Stack
 
 - **Framework**: Next.js `16.5.1` (App Router, Turbopack), React `19.3.1`
