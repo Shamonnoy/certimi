@@ -56,6 +56,16 @@ npm run lint
 
 ---
 
+## Architecture Overview
+
+CerTimi is **100% browser-only and local-first**—all parsing, editing, persistence, and rendering happen client-side with no backend uploads:
+
+1. **Data & CSV/Excel Pipeline**: `src/lib/participantData.js` parses `.csv`, `.xlsx`, and `.xls` files locally; `src/lib/mapping/` handles placeholder extraction, column suggestions, expression evaluation, and date/number/case formatting; `src/lib/certificateIdGenerator.js` generates and validates unique Certificate IDs.
+2. **Certificate Canvas & State Flow**: `src/lib/mockData.js` defines the template schemas and canvas presets; `src/lib/canvasGeometry.js` computes positioning, resizing, alignment, and smart guides; `src/components/editor/` manages workspace state, undo/redo history, and live previews; `src/lib/projectsStore.js` persists projects, settings, and drafts across `localStorage` and IndexedDB (`certimi_storage_v1`).
+3. **Export Pipeline**: `src/lib/exportCertificates.js` (alongside `ExportModal` in `src/components/editor/EditorModals.jsx`) binds participant rows to an isolated 1:1 offscreen artboard, renders 2× PNGs via `html-to-image` or PDFs via `jspdf`, and bundles bulk exports into `.zip` archives via `jszip`.
+
+---
+
 ## Pull Request Guidelines
 
 - **Keep changes focused**: Scope each PR to a single fix, template addition, or feature.
