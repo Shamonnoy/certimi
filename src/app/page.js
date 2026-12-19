@@ -1,7 +1,14 @@
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, HardDrive, ShieldCheck } from "lucide-react";
+import { ArrowRight, ArrowUpRight, HardDrive, Menu, ShieldCheck } from "lucide-react";
 import Logo from "@/components/ui/Logo";
 import { Button } from "@/components/ui/button";
+import {
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
 import LandingShowcase from "@/components/landing/LandingShowcase";
 import WorkflowCarousel from "@/components/landing/WorkflowCarousel";
 import LandingFaq from "@/components/landing/LandingFaq";
@@ -68,23 +75,17 @@ export default function LandingPage() {
 
           <nav
             aria-label="Primary landing navigation"
-            className="hidden md:flex items-center gap-0.5 rounded-full border border-[#262626] bg-[#111111]/95 p-1"
+            className="hidden md:flex items-center gap-0.5 rounded-full border border-[#262626] bg-[#111111]/95 p-1 whitespace-nowrap"
           >
             <Link
               href="/templates"
-              className="rounded-full px-3.5 py-1.5 text-xs font-medium text-[#A3A3A3] hover:bg-[#1F1F1F] hover:text-[#FAFAFA] transition-colors"
+              className="whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-medium text-[#A3A3A3] hover:bg-[#1F1F1F] hover:text-[#FAFAFA] transition-colors"
             >
               Templates
             </Link>
-            <Link
-              href="/dashboard"
-              className="rounded-full px-3.5 py-1.5 text-xs font-medium text-[#A3A3A3] hover:bg-[#1F1F1F] hover:text-[#FAFAFA] transition-colors"
-            >
-              Dashboard
-            </Link>
             <a
               href="#workflow"
-              className="rounded-full px-3.5 py-1.5 text-xs font-medium text-[#A3A3A3] hover:bg-[#1F1F1F] hover:text-[#FAFAFA] transition-colors"
+              className="whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-medium text-[#A3A3A3] hover:bg-[#1F1F1F] hover:text-[#FAFAFA] transition-colors"
             >
               Workflow
             </a>
@@ -92,23 +93,100 @@ export default function LandingPage() {
               href={REPO_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 rounded-full px-3.5 py-1.5 text-xs font-medium text-[#A3A3A3] hover:bg-[#1F1F1F] hover:text-[#FAFAFA] transition-colors"
+              className="inline-flex items-center gap-1 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-medium text-[#A3A3A3] hover:bg-[#1F1F1F] hover:text-[#FAFAFA] transition-colors"
             >
-              <span>Docs</span>
+              <span>GitHub</span>
               <ArrowUpRight className="h-3 w-3 text-[#737373]" aria-hidden="true" />
             </a>
           </nav>
 
-          <div className="flex items-center justify-end">
+          <div className="flex items-center justify-end gap-2">
             <Button
               size="sm"
-              className="sm:h-9 sm:px-4"
+              className="whitespace-nowrap sm:h-9 sm:px-4"
               nativeButton={false}
               render={<Link href="/dashboard" />}
             >
               <span>Open Studio</span>
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Button>
+
+            <Sheet>
+              <SheetTrigger
+                render={
+                  <Button
+                    variant="outline"
+                    size="icon-sm"
+                    className="md:hidden border-[#262626] bg-[#111111] text-[#A3A3A3] hover:bg-[#1F1F1F] hover:text-[#FAFAFA]"
+                    aria-label="Open navigation menu"
+                  />
+                }
+              >
+                <Menu className="h-4 w-4" aria-hidden="true" />
+              </SheetTrigger>
+              <SheetContent
+                side="right"
+                className="w-72 sm:max-w-72 border-l border-[#262626] bg-[#111111] p-0 flex flex-col gap-0 md:hidden"
+              >
+                <SheetTitle className="sr-only">Landing navigation</SheetTitle>
+                <div className="flex h-16 items-center px-5 border-b border-[#262626]">
+                  <Logo href="/" compact />
+                </div>
+                <nav
+                  aria-label="Mobile landing navigation"
+                  className="flex flex-col gap-1 p-3"
+                >
+                  <SheetClose
+                    render={
+                      <Link
+                        href="/templates"
+                        className="rounded-lg px-3 py-2 text-sm font-medium text-[#A3A3A3] hover:bg-[#1A1A1A] hover:text-[#FAFAFA] transition-colors"
+                      />
+                    }
+                  >
+                    Templates
+                  </SheetClose>
+                  <SheetClose
+                    render={
+                      <a
+                        href="#workflow"
+                        className="rounded-lg px-3 py-2 text-sm font-medium text-[#A3A3A3] hover:bg-[#1A1A1A] hover:text-[#FAFAFA] transition-colors"
+                      />
+                    }
+                  >
+                    Workflow
+                  </SheetClose>
+                  <SheetClose
+                    render={
+                      <a
+                        href={REPO_URL}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center justify-between rounded-lg px-3 py-2 text-sm font-medium text-[#A3A3A3] hover:bg-[#1A1A1A] hover:text-[#FAFAFA] transition-colors"
+                      />
+                    }
+                  >
+                    <span>GitHub</span>
+                    <ArrowUpRight className="h-3.5 w-3.5 text-[#737373]" aria-hidden="true" />
+                  </SheetClose>
+                  <div className="pt-2 mt-2 border-t border-[#262626]">
+                    <SheetClose
+                      render={
+                        <Button
+                          size="sm"
+                          className="w-full"
+                          nativeButton={false}
+                          render={<Link href="/dashboard" />}
+                        />
+                      }
+                    >
+                      <span>Open Studio</span>
+                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </SheetClose>
+                  </div>
+                </nav>
+              </SheetContent>
+            </Sheet>
           </div>
         </div>
       </header>
