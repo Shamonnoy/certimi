@@ -16,7 +16,7 @@ import { Separator } from "@/components/ui/separator";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 
 const NAV_ITEMS = [
-  { label: "Dashboard", href: "/", icon: LayoutDashboard },
+  { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
   { label: "Templates", href: "/templates", icon: LayoutTemplate },
   { label: "Editor", href: "/editor", icon: PenTool },
   { label: "Projects", href: "/projects", icon: FolderKanban },
@@ -31,9 +31,7 @@ function SidebarNav({ onNavigate }) {
       {NAV_ITEMS.map((item) => {
         const Icon = item.icon;
         const isActive =
-          item.href === "/"
-            ? pathname === "/"
-            : pathname === item.href || pathname.startsWith(`${item.href}/`);
+          pathname === item.href || pathname.startsWith(`${item.href}/`);
 
         return (
           <Link

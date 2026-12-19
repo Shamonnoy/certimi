@@ -133,7 +133,7 @@ export default function EditorToolbar({
       <div className="flex items-center gap-1.5 sm:gap-3 min-w-0">
         <ActionTooltip label="Back to Dashboard" position="bottom">
           <Link
-            href="/"
+            href="/dashboard"
             className={buttonVariants({ variant: "outline", size: "icon-sm" })}
             aria-label="Back to Dashboard"
           >
