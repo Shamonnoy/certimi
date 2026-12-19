@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, HardDrive, Menu, ShieldCheck } from "lucide-react";
 import Logo from "@/components/ui/Logo";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
 import {
   Sheet,
   SheetClose,
@@ -14,6 +16,27 @@ import WorkflowCarousel from "@/components/landing/WorkflowCarousel";
 import LandingFaq from "@/components/landing/LandingFaq";
 
 const REPO_URL = "https://github.com/shamonnoy/certimi";
+
+const WHY_CERTIMI_POINTS = [
+  {
+    index: "01",
+    title: "No Paywalls or Watermarks",
+    description:
+      "Generate 10 or 1,000 certificates without subscriptions, credit limits, or forced branding.",
+  },
+  {
+    index: "02",
+    title: "100% Browser-Only Privacy",
+    description:
+      "CSV/Excel files, participant names, and exports stay on your machine via localStorage and IndexedDB.",
+  },
+  {
+    index: "03",
+    title: "Built for Real Workflows",
+    description:
+      "Auto-mapped placeholders, unique ID validation, and one-click PNG/PDF/ZIP exports in one studio.",
+  },
+];
 
 const TECHNICAL_SPECS = [
   {
@@ -244,6 +267,58 @@ export default function LandingPage() {
             <div className="relative z-10">
               <LandingShowcase />
             </div>
+          </div>
+        </section>
+
+        {/* Why CerTimi Section */}
+        <section
+          aria-labelledby="why-certimi-heading"
+          className="mx-auto max-w-5xl px-4 py-16 sm:px-6 sm:py-24"
+        >
+          <div className="max-w-2xl">
+            <Badge
+              variant="outline"
+              className="border-[#262626] bg-[#111111] font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-[#A3A3A3]"
+            >
+              WHY CERTIMI
+            </Badge>
+            <h2
+              id="why-certimi-heading"
+              className="mt-4 text-2xl font-semibold tracking-[-0.02em] text-[#FAFAFA] sm:text-3xl"
+            >
+              Bulk certificates shouldn&apos;t require a subscription.
+            </h2>
+            <p className="mt-3 text-sm sm:text-[15px] text-[#A3A3A3] leading-relaxed">
+              Most certificate tools lock bulk generation, CSV/Excel mapping,
+              custom IDs, and ZIP downloads behind paid plans, watermarks, or
+              account walls. CerTimi solves that by running{" "}
+              <span className="font-medium text-[#FAFAFA]">
+                100% locally in your browser
+              </span>
+              : free, unlimited batches, zero logins, and zero data leaving your
+              device.
+            </p>
+          </div>
+
+          <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-3">
+            {WHY_CERTIMI_POINTS.map((point) => (
+              <Card
+                key={point.index}
+                className="border-[#262626] bg-[#111111] py-0"
+              >
+                <CardContent className="p-5 sm:p-6 flex flex-col gap-2">
+                  <span className="font-mono text-[11px] font-medium tracking-wider text-[#818CF8] tabular-nums">
+                    {point.index}
+                  </span>
+                  <h3 className="text-sm font-semibold tracking-[-0.01em] text-[#FAFAFA]">
+                    {point.title}
+                  </h3>
+                  <p className="text-xs sm:text-[13px] text-[#A3A3A3] leading-relaxed">
+                    {point.description}
+                  </p>
+                </CardContent>
+              </Card>
+            ))}
           </div>
         </section>
 
