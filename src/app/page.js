@@ -1,8 +1,9 @@
 import Link from "next/link";
-import { ArrowRight, ExternalLink, LayoutTemplate, PenTool } from "lucide-react";
+import { ArrowRight, ArrowUpRight, HardDrive, ShieldCheck } from "lucide-react";
 import Logo from "@/components/ui/Logo";
 import { Button } from "@/components/ui/button";
 import LandingShowcase from "@/components/landing/LandingShowcase";
+import LandingFaq from "@/components/landing/LandingFaq";
 
 const REPO_URL = "https://github.com/shamonnoy/certimi";
 
@@ -11,49 +12,114 @@ const WORKFLOW_STEPS = [
     index: "01",
     title: "Design",
     description:
-      "Start from a landscape or portrait template, place text, shapes, images, and signature blocks on an exact artboard.",
+      "Built-in templates across 5 categories (Landscape & Portrait), exact pixel artboards (A4, Letter, custom 200–2400 px), layers with lock/hide controls, shapes, and image uploads (PNG, JPG, WebP, SVG up to 8 MB).",
   },
   {
     index: "02",
     title: "Map & IDs",
     description:
-      "Import CSV or Excel sheets, map columns to placeholders, format dates or names, and generate unique Certificate IDs.",
+      "Client-side .csv, .xlsx, and .xls parsing (up to 15 MB), auto-suggested placeholder mapping, formatting rules (case, trim, Excel serial/ISO dates, numbers, affixes, fallback), safe operations (concat, coalesce, initials, first_word), and Certificate ID generation (Sequential, Random Unique, UUID v4, Manual) with duplicate, empty, and format checks.",
   },
   {
     index: "03",
     title: "Export",
     description:
-      "Render single PDF or PNG certificates or batch-export selected and full datasets into a single ZIP archive locally.",
+      "Single PDF or 2× PNG downloads and bulk .zip archives (Current, Selected Participants, All Participants) with font and image readiness checks, live progress, and cancellation.",
   },
 ];
 
+const TECHNICAL_SPECS = [
+  {
+    label: "Canvas Presets & Range",
+    value: "A4 (842×595 / 595×842), Letter (792×612 / 612×792), Custom 200–2400 px",
+  },
+  {
+    label: "Accepted Data Files",
+    value: ".csv, .xlsx, .xls · up to 15 MB · multi-sheet Excel support",
+  },
+  {
+    label: "Image Uploads",
+    value: "PNG, JPG, WebP, SVG · up to 8 MB per asset",
+  },
+  {
+    label: "Certificate ID Modes",
+    value: "Sequential, Random Unique, UUID v4, Manual · duplicate & format validation",
+  },
+  {
+    label: "Output Formats",
+    value: "Single PDF (jsPDF), 2× PNG (html-to-image), Bulk ZIP (JSZip)",
+  },
+  {
+    label: "Editor Ergonomics",
+    value: "Undo / Redo history, 12 px snap grid, smart guides, live record preview",
+  },
+];
+
+const TEMPLATE_CATEGORIES = [
+  { name: "Academic", count: "2 templates" },
+  { name: "Workshop", count: "2 templates" },
+  { name: "Course Completion", count: "2 templates" },
+  { name: "Achievement", count: "2 templates" },
+  { name: "Appreciation", count: "2 templates" },
+];
+
+function GitHubMark({ className = "h-4 w-4" }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden="true"
+      className={className}
+    >
+      <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z" />
+    </svg>
+  );
+}
+
 export default function LandingPage() {
   return (
-    <div className="min-h-screen bg-[#0a0a0a] text-[#fafafa] flex flex-col">
-      {/* Single-row top bar */}
-      <header className="sticky top-0 z-30 border-b border-[#262626] bg-[#0a0a0a]/95 backdrop-blur-sm">
-        <div className="mx-auto flex h-14 sm:h-16 max-w-5xl items-center justify-between gap-3 px-4 sm:px-6">
-          <Logo href="/" compact />
+    <div className="min-h-screen bg-[#0A0A0A] text-[#FAFAFA] flex flex-col">
+      {/* Header bar with centered floating pill */}
+      <header className="sticky top-0 z-30 border-b border-[#262626]/70 bg-[#0A0A0A]/85 backdrop-blur-md">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 md:grid md:grid-cols-[1fr_auto_1fr]">
+          <div className="flex items-center justify-start">
+            <Logo href="/" compact />
+          </div>
 
           <nav
-            aria-label="Landing navigation"
-            className="flex items-center gap-2 sm:gap-5"
+            aria-label="Primary landing navigation"
+            className="hidden md:flex items-center gap-0.5 rounded-full border border-[#262626] bg-[#111111]/95 p-1"
           >
             <Link
               href="/templates"
-              className="hidden sm:inline text-sm font-medium text-[#a3a3a3] hover:text-[#fafafa] transition-colors"
+              className="rounded-full px-3.5 py-1.5 text-xs font-medium text-[#A3A3A3] hover:bg-[#1F1F1F] hover:text-[#FAFAFA] transition-colors"
             >
               Templates
             </Link>
+            <Link
+              href="/dashboard"
+              className="rounded-full px-3.5 py-1.5 text-xs font-medium text-[#A3A3A3] hover:bg-[#1F1F1F] hover:text-[#FAFAFA] transition-colors"
+            >
+              Dashboard
+            </Link>
+            <a
+              href="#workflow"
+              className="rounded-full px-3.5 py-1.5 text-xs font-medium text-[#A3A3A3] hover:bg-[#1F1F1F] hover:text-[#FAFAFA] transition-colors"
+            >
+              Workflow
+            </a>
             <a
               href={REPO_URL}
               target="_blank"
-              rel="noreferrer"
-              className="hidden sm:inline-flex items-center gap-1 text-sm font-medium text-[#a3a3a3] hover:text-[#fafafa] transition-colors"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 rounded-full px-3.5 py-1.5 text-xs font-medium text-[#A3A3A3] hover:bg-[#1F1F1F] hover:text-[#FAFAFA] transition-colors"
             >
-              <span>GitHub</span>
-              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Docs</span>
+              <ArrowUpRight className="h-3 w-3 text-[#737373]" aria-hidden="true" />
             </a>
+          </nav>
+
+          <div className="flex items-center justify-end">
             <Button
               size="sm"
               className="sm:h-9 sm:px-4"
@@ -63,117 +129,260 @@ export default function LandingPage() {
               <span>Open Studio</span>
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Button>
-          </nav>
+          </div>
         </div>
       </header>
 
       <main className="flex-1">
-        {/* Tight Hero */}
-        <section className="mx-auto max-w-5xl px-4 pt-12 pb-10 sm:px-6 sm:pt-16 sm:pb-12">
-          <div className="max-w-2xl">
-            <h1 className="text-3xl font-semibold tracking-tight text-[#fafafa] sm:text-5xl sm:leading-[1.08]">
+        {/* Centered Hero Section */}
+        <section className="mx-auto max-w-5xl px-4 pt-10 pb-8 sm:px-6 sm:pt-14 sm:pb-10 text-center">
+          <div className="mx-auto max-w-2xl flex flex-col items-center">
+            <p className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-[#737373] tabular-nums">
+              Open Source · MIT License
+            </p>
+            <h1 className="mt-3 text-3xl font-semibold tracking-[-0.03em] leading-[1.08] text-[#FAFAFA] sm:text-5xl sm:leading-[1.05]">
               Local-first certificate studio.
             </h1>
-            <p className="mt-4 text-sm sm:text-base text-[#a3a3a3] leading-relaxed">
-              Template editor, CSV/Excel column mapping, unique ID generation,
-              and bulk PDF, PNG, or ZIP export directly in your browser.
+            <p className="mt-3.5 max-w-xl text-sm sm:text-[15px] text-[#A3A3A3] leading-relaxed">
+              Template editor, CSV/Excel mapping, unique ID generation, and bulk
+              PDF, PNG, or ZIP export directly in your browser.
             </p>
 
-            <div className="mt-6 flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-3">
+            <div className="mt-6 flex items-center justify-center">
               <Button
-                variant="default"
+                variant="outline"
                 size="lg"
-                className="w-full sm:w-auto px-4"
+                className="px-5 border-[#333333] bg-[#141414] text-[#FAFAFA] hover:bg-[#1F1F1F] hover:border-[#404040]"
                 nativeButton={false}
-                render={<Link href="/editor" />}
+                render={
+                  <a
+                    href={REPO_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  />
+                }
               >
-                <PenTool className="h-4 w-4" aria-hidden="true" />
-                <span>Open Editor</span>
-              </Button>
-              <Button
-                variant="secondary"
-                size="lg"
-                className="w-full sm:w-auto px-4 border border-[#262626]"
-                nativeButton={false}
-                render={<Link href="/templates" />}
-              >
-                <LayoutTemplate
-                  className="h-4 w-4 text-[#a3a3a3]"
+                <GitHubMark className="h-4 w-4 text-[#FAFAFA]" />
+                <span>View on GitHub</span>
+                <ArrowUpRight
+                  className="h-3.5 w-3.5 text-[#A3A3A3]"
                   aria-hidden="true"
                 />
-                <span>Browse Templates</span>
               </Button>
             </div>
           </div>
         </section>
 
-        {/* Framed Visual Showcase */}
+        {/* Framed Preview Section with Soft Rim Backlight */}
         <section
           aria-label="Certificate artboard preview"
-          className="mx-auto max-w-5xl px-4 pb-12 sm:px-6 sm:pb-16"
+          className="relative overflow-x-clip px-4 pt-4 pb-14 sm:px-6 sm:pt-6 sm:pb-20"
         >
-          <LandingShowcase />
+          <div className="relative isolate overflow-visible mx-auto max-w-5xl">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -inset-x-10 -top-24 bottom-12 z-0 bg-[radial-gradient(ellipse_60%_50%_at_50%_20%,rgba(99,102,241,0.38),rgba(79,70,229,0.16)_45%,transparent_75%)] blur-3xl"
+            />
+            <div className="relative z-10">
+              <LandingShowcase />
+            </div>
+          </div>
         </section>
 
-        {/* Compact 3-Step Workflow Strip */}
+        {/* 1. #workflow — 3-Step Pipeline */}
         <section
-          aria-label="Workflow overview"
-          className="mx-auto max-w-5xl px-4 pb-16 sm:px-6 sm:pb-20"
+          id="workflow"
+          aria-label="Workflow pipeline"
+          className="mx-auto max-w-5xl px-4 pb-14 sm:px-6 sm:pb-16 scroll-mt-20"
         >
-          <div className="grid grid-cols-1 gap-px overflow-hidden rounded-xl border border-[#262626] bg-[#262626] md:grid-cols-3">
+          <div className="mb-4 flex items-baseline justify-between gap-4">
+            <h2 className="text-sm font-semibold tracking-tight text-[#FAFAFA]">
+              End-to-end studio workflow
+            </h2>
+            <span className="font-mono text-[11px] text-[#737373] tabular-nums">
+              01 — 03
+            </span>
+          </div>
+
+          <div className="border-t border-b border-[#262626] grid grid-cols-1 divide-y divide-[#262626] md:grid-cols-3 md:divide-y-0 md:divide-x">
             {WORKFLOW_STEPS.map((step) => (
               <div
                 key={step.index}
-                className="bg-[#111111] p-5 sm:p-6 flex flex-col gap-2"
+                className="py-5 md:py-6 md:px-6 md:first:pl-0 md:last:pr-0 flex flex-col gap-2"
               >
                 <div className="flex items-baseline gap-2.5">
-                  <span className="font-mono text-xs font-medium text-[#818cf8] tabular-nums">
+                  <span className="font-mono text-[11px] font-medium tracking-wider text-[#818CF8] tabular-nums">
                     {step.index}
                   </span>
-                  <h2 className="text-sm font-semibold text-[#fafafa]">
+                  <h3 className="text-sm font-semibold tracking-[-0.01em] text-[#FAFAFA]">
                     {step.title}
-                  </h2>
+                  </h3>
                 </div>
-                <p className="text-xs sm:text-[13px] text-[#a3a3a3] leading-relaxed">
+                <p className="text-xs sm:text-[13px] text-[#A3A3A3] leading-relaxed">
                   {step.description}
                 </p>
               </div>
             ))}
           </div>
         </section>
+
+        {/* 2. Technical Specs & Supported Formats Strip */}
+        <section
+          aria-label="Technical specifications and supported formats"
+          className="mx-auto max-w-5xl px-4 pb-14 sm:px-6 sm:pb-16"
+        >
+          <div className="mb-4 flex items-baseline justify-between gap-4">
+            <h2 className="text-sm font-semibold tracking-tight text-[#FAFAFA]">
+              Technical specifications &amp; formats
+            </h2>
+            <span className="font-mono text-[11px] text-[#737373] tabular-nums">
+              Client-side runtime
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 gap-px overflow-hidden rounded-xl border border-[#262626] bg-[#262626] sm:grid-cols-2 lg:grid-cols-3">
+            {TECHNICAL_SPECS.map((spec) => (
+              <div
+                key={spec.label}
+                className="bg-[#111111] p-4 sm:p-5 flex flex-col gap-1.5"
+              >
+                <p className="font-mono text-[11px] uppercase tracking-wider text-[#737373]">
+                  {spec.label}
+                </p>
+                <p className="text-xs sm:text-[13px] text-[#FAFAFA] leading-relaxed tabular-nums">
+                  {spec.value}
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* 3. Local-First Storage & Privacy Section */}
+        <section
+          aria-label="Local-first storage and privacy"
+          className="mx-auto max-w-5xl px-4 pb-14 sm:px-6 sm:pb-16"
+        >
+          <div className="rounded-xl border border-[#262626] bg-[#111111] p-5 sm:p-6">
+            <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
+              <div className="max-w-xl space-y-2">
+                <div className="flex items-center gap-2 text-xs font-medium text-[#FAFAFA]">
+                  <ShieldCheck className="h-4 w-4 text-[#818CF8]" aria-hidden="true" />
+                  <h2>Local-first storage &amp; privacy</h2>
+                </div>
+                <p className="text-xs sm:text-[13px] text-[#A3A3A3] leading-relaxed">
+                  CerTimi executes entirely inside your browser. Zero backend
+                  uploads, zero user accounts, zero telemetry, and zero AI
+                  dependencies—licensed under MIT.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:max-w-lg w-full">
+                <div className="rounded-lg border border-[#262626] bg-[#141414] p-3.5 space-y-1">
+                  <p className="font-mono text-[11px] font-medium text-[#FAFAFA]">
+                    localStorage
+                  </p>
+                  <p className="text-[11px] text-[#A3A3A3] leading-relaxed font-mono">
+                    certimi.projects.v1 · certimi.settings.v1 · certimi.ui_session.v1.*
+                  </p>
+                </div>
+                <div className="rounded-lg border border-[#262626] bg-[#141414] p-3.5 space-y-1">
+                  <div className="flex items-center gap-1.5">
+                    <HardDrive className="h-3.5 w-3.5 text-[#737373]" aria-hidden="true" />
+                    <p className="font-mono text-[11px] font-medium text-[#FAFAFA]">
+                      IndexedDB
+                    </p>
+                  </div>
+                  <p className="text-[11px] text-[#A3A3A3] leading-relaxed">
+                    Offloads heavy drafts, spreadsheets, and embedded images to{" "}
+                    <span className="font-mono text-[#FAFAFA]">certimi_storage_v1</span>.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* 4. Built-in Template Categories Row */}
+        <section
+          aria-label="Built-in template categories"
+          className="mx-auto max-w-5xl px-4 pb-14 sm:px-6 sm:pb-16"
+        >
+          <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="text-sm font-semibold tracking-tight text-[#FAFAFA]">
+              10 built-in templates across 5 categories
+            </h2>
+            <Link
+              href="/templates"
+              className="inline-flex items-center gap-1 text-xs font-medium text-[#A3A3A3] hover:text-[#FAFAFA] transition-colors"
+            >
+              <span>Browse all Landscape &amp; Portrait</span>
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
+            {TEMPLATE_CATEGORIES.map((category) => (
+              <Link
+                key={category.name}
+                href="/templates"
+                className="group rounded-lg border border-[#262626] bg-[#111111] px-4 py-3 transition-colors hover:border-[#3F3F46] hover:bg-[#141414]"
+              >
+                <p className="text-xs font-medium text-[#FAFAFA] group-hover:text-[#818CF8] transition-colors">
+                  {category.name}
+                </p>
+                <p className="mt-0.5 font-mono text-[11px] text-[#737373] tabular-nums">
+                  {category.count}
+                </p>
+              </Link>
+            ))}
+          </div>
+        </section>
+
+        {/* 5. Concise Practical FAQ */}
+        <section
+          aria-label="Frequently asked questions"
+          className="mx-auto max-w-5xl px-4 pb-16 sm:px-6 sm:pb-20"
+        >
+          <div className="mb-4">
+            <h2 className="text-sm font-semibold tracking-tight text-[#FAFAFA]">
+              Frequently asked questions
+            </h2>
+          </div>
+          <LandingFaq />
+        </section>
       </main>
 
       {/* Minimal Footer */}
-      <footer className="border-t border-[#262626] bg-[#0a0a0a]">
-        <div className="mx-auto flex max-w-5xl flex-col gap-3 px-4 py-6 text-xs text-[#a3a3a3] sm:flex-row sm:items-center sm:justify-between sm:px-6">
+      <footer className="border-t border-[#262626] bg-[#0A0A0A]">
+        <div className="mx-auto flex max-w-5xl flex-col gap-3 px-4 py-6 text-xs text-[#737373] sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <p className="tabular-nums">
             100% browser-only · Zero AI · MIT License
           </p>
           <nav
             aria-label="Footer navigation"
-            className="flex flex-wrap items-center gap-x-5 gap-y-2"
+            className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[#A3A3A3]"
           >
             <Link
               href="/dashboard"
-              className="hover:text-[#fafafa] transition-colors"
+              className="hover:text-[#FAFAFA] transition-colors"
             >
               Dashboard
             </Link>
             <Link
               href="/templates"
-              className="hover:text-[#fafafa] transition-colors"
+              className="hover:text-[#FAFAFA] transition-colors"
             >
               Templates
             </Link>
             <Link
               href="/editor"
-              className="hover:text-[#fafafa] transition-colors"
+              className="hover:text-[#FAFAFA] transition-colors"
             >
               Editor
             </Link>
             <Link
               href="/settings"
-              className="hover:text-[#fafafa] transition-colors"
+              className="hover:text-[#FAFAFA] transition-colors"
             >
               Settings
             </Link>
