@@ -58,7 +58,7 @@ function GitHubMark({ className = "h-4 w-4" }) {
 
 export default function LandingPage() {
   return (
-    <div className="min-h-screen bg-[#0A0A0A] text-[#FAFAFA] flex flex-col">
+    <div className="min-h-screen overflow-x-clip bg-[#0A0A0A] text-[#FAFAFA] flex flex-col">
       {/* Header bar with centered floating pill */}
       <header className="sticky top-0 z-30 border-b border-[#262626]/70 bg-[#0A0A0A]/85 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 md:grid md:grid-cols-[1fr_auto_1fr]">
@@ -173,7 +173,7 @@ export default function LandingPage() {
         <section
           id="workflow"
           aria-label="Workflow pipeline"
-          className="mx-auto max-w-5xl px-4 pb-14 sm:px-6 sm:pb-16 scroll-mt-20"
+          className="mx-auto max-w-5xl overflow-x-clip px-4 pb-14 sm:px-6 sm:pb-16 scroll-mt-20"
         >
           <WorkflowCarousel />
         </section>

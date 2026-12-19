@@ -161,26 +161,29 @@ export default function WorkflowCarousel() {
         </span>
       </div>
 
-      {/* 3-card active-center focus track */}
-      <CarouselContent className="-ml-3 items-center py-3">
-        {WORKFLOW_SLIDES.map((slide, idx) => {
-          const Icon = slide.icon;
-          const isActive = idx === activeIndex;
-          return (
-            <CarouselItem
-              key={slide.index}
-              className="pl-3 basis-[84%] sm:basis-[58%] md:basis-[40%] lg:basis-[36%]"
-            >
-              <article
-                onClick={() => {
-                  if (!isActive) api?.scrollTo(idx);
-                }}
-                className={`relative flex flex-col justify-between overflow-hidden rounded-xl border transition-all duration-300 ${
-                  isActive
-                    ? "min-h-[248px] border-[#404040] bg-[#141414] p-6 opacity-100 scale-100 z-10 shadow-[0_16px_48px_-16px_rgba(0,0,0,0.8)]"
-                    : "min-h-[224px] border-[#262626] bg-[#111111] p-5 opacity-55 scale-[0.94] hover:opacity-80 cursor-pointer"
-                }`}
+      {/* 3-card active-center focus track with symmetric viewport mask */}
+      <div
+        className="relative w-full overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_12%,black_88%,transparent)] [-webkit-mask-image:linear-gradient(to_right,transparent,black_12%,black_88%,transparent)]"
+      >
+        <CarouselContent className="ml-0 items-center py-3">
+          {WORKFLOW_SLIDES.map((slide, idx) => {
+            const Icon = slide.icon;
+            const isActive = idx === activeIndex;
+            return (
+              <CarouselItem
+                key={slide.index}
+                className="px-2 basis-[82%] sm:basis-[56%] md:basis-[42%] lg:basis-[38%]"
               >
+                <article
+                  onClick={() => {
+                    if (!isActive) api?.scrollTo(idx);
+                  }}
+                  className={`pointer-events-auto relative flex flex-col justify-between overflow-hidden rounded-xl border transition-all duration-300 ${
+                    isActive
+                      ? "min-h-[248px] border-[#404040] bg-[#141414] p-6 opacity-100 scale-100 z-10 shadow-[0_16px_48px_-16px_rgba(0,0,0,0.8)]"
+                      : "min-h-[224px] border-[#262626] bg-[#111111] p-5 opacity-45 scale-95 hover:opacity-75 cursor-pointer"
+                  }`}
+                >
                 {/* Subtle #4F46E5 top rim on active center card */}
                 {isActive && (
                   <div
@@ -233,14 +236,15 @@ export default function WorkflowCarousel() {
             </CarouselItem>
           );
         })}
-      </CarouselContent>
+        </CarouselContent>
+      </div>
 
       {/* Bottom centered control bar: <  [pill + dots]  >  |  Play/Pause */}
       <div className="mt-5 flex items-center justify-center gap-3">
-        <CarouselPrevious className="static inset-auto my-0 translate-x-0 translate-y-0 h-8 w-8 rounded-full border-[#262626] bg-[#111111] text-[#A3A3A3] hover:border-[#404040] hover:bg-[#1A1A1A] hover:text-[#FAFAFA]" />
+        <CarouselPrevious className="static inset-auto my-0 shrink-0 translate-x-0 translate-y-0 h-8 w-8 rounded-full border-[#262626] bg-[#111111] text-[#A3A3A3] hover:border-[#404040] hover:bg-[#1A1A1A] hover:text-[#FAFAFA]" />
 
         <div
-          className="flex items-center gap-1.5 px-1"
+          className="flex shrink-0 items-center gap-1.5 px-1"
           role="tablist"
           aria-label="Workflow steps"
         >
@@ -264,9 +268,9 @@ export default function WorkflowCarousel() {
           })}
         </div>
 
-        <CarouselNext className="static inset-auto my-0 translate-x-0 translate-y-0 h-8 w-8 rounded-full border-[#262626] bg-[#111111] text-[#A3A3A3] hover:border-[#404040] hover:bg-[#1A1A1A] hover:text-[#FAFAFA]" />
+        <CarouselNext className="static inset-auto my-0 shrink-0 translate-x-0 translate-y-0 h-8 w-8 rounded-full border-[#262626] bg-[#111111] text-[#A3A3A3] hover:border-[#404040] hover:bg-[#1A1A1A] hover:text-[#FAFAFA]" />
 
-        <span className="h-3.5 w-px bg-[#262626]" aria-hidden="true" />
+        <span className="h-3.5 w-px shrink-0 bg-[#262626]" aria-hidden="true" />
 
         <Button
           type="button"
@@ -275,7 +279,7 @@ export default function WorkflowCarousel() {
           onClick={togglePlayPause}
           aria-label={isPlaying ? "Pause workflow autoplay" : "Play workflow autoplay"}
           aria-pressed={!isPlaying}
-          className="h-8 w-8 rounded-full border-[#262626] bg-[#111111] text-[#A3A3A3] hover:border-[#404040] hover:bg-[#1A1A1A] hover:text-[#FAFAFA]"
+          className="h-8 w-8 shrink-0 rounded-full border-[#262626] bg-[#111111] text-[#A3A3A3] hover:border-[#404040] hover:bg-[#1A1A1A] hover:text-[#FAFAFA]"
         >
           {isPlaying ? (
             <Pause className="h-3.5 w-3.5" aria-hidden="true" />
