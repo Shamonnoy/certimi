@@ -3,30 +3,10 @@ import { ArrowRight, ArrowUpRight, HardDrive, ShieldCheck } from "lucide-react";
 import Logo from "@/components/ui/Logo";
 import { Button } from "@/components/ui/button";
 import LandingShowcase from "@/components/landing/LandingShowcase";
+import WorkflowCarousel from "@/components/landing/WorkflowCarousel";
 import LandingFaq from "@/components/landing/LandingFaq";
 
 const REPO_URL = "https://github.com/shamonnoy/certimi";
-
-const WORKFLOW_STEPS = [
-  {
-    index: "01",
-    title: "Design",
-    description:
-      "Built-in templates across 5 categories (Landscape & Portrait), exact pixel artboards (A4, Letter, custom 200–2400 px), layers with lock/hide controls, shapes, and image uploads (PNG, JPG, WebP, SVG up to 8 MB).",
-  },
-  {
-    index: "02",
-    title: "Map & IDs",
-    description:
-      "Client-side .csv, .xlsx, and .xls parsing (up to 15 MB), auto-suggested placeholder mapping, formatting rules (case, trim, Excel serial/ISO dates, numbers, affixes, fallback), safe operations (concat, coalesce, initials, first_word), and Certificate ID generation (Sequential, Random Unique, UUID v4, Manual) with duplicate, empty, and format checks.",
-  },
-  {
-    index: "03",
-    title: "Export",
-    description:
-      "Single PDF or 2× PNG downloads and bulk .zip archives (Current, Selected Participants, All Participants) with font and image readiness checks, live progress, and cancellation.",
-  },
-];
 
 const TECHNICAL_SPECS = [
   {
@@ -189,41 +169,13 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* 1. #workflow — 3-Step Pipeline */}
+        {/* 1. #workflow — Moving End-to-End Studio Workflow Carousel */}
         <section
           id="workflow"
           aria-label="Workflow pipeline"
           className="mx-auto max-w-5xl px-4 pb-14 sm:px-6 sm:pb-16 scroll-mt-20"
         >
-          <div className="mb-4 flex items-baseline justify-between gap-4">
-            <h2 className="text-sm font-semibold tracking-tight text-[#FAFAFA]">
-              End-to-end studio workflow
-            </h2>
-            <span className="font-mono text-[11px] text-[#737373] tabular-nums">
-              01 — 03
-            </span>
-          </div>
-
-          <div className="border-t border-b border-[#262626] grid grid-cols-1 divide-y divide-[#262626] md:grid-cols-3 md:divide-y-0 md:divide-x">
-            {WORKFLOW_STEPS.map((step) => (
-              <div
-                key={step.index}
-                className="py-5 md:py-6 md:px-6 md:first:pl-0 md:last:pr-0 flex flex-col gap-2"
-              >
-                <div className="flex items-baseline gap-2.5">
-                  <span className="font-mono text-[11px] font-medium tracking-wider text-[#818CF8] tabular-nums">
-                    {step.index}
-                  </span>
-                  <h3 className="text-sm font-semibold tracking-[-0.01em] text-[#FAFAFA]">
-                    {step.title}
-                  </h3>
-                </div>
-                <p className="text-xs sm:text-[13px] text-[#A3A3A3] leading-relaxed">
-                  {step.description}
-                </p>
-              </div>
-            ))}
-          </div>
+          <WorkflowCarousel />
         </section>
 
         {/* 2. Technical Specs & Supported Formats Strip */}
